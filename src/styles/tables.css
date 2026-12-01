@@ -134,12 +134,15 @@
   outline-offset: -1px;
 }
 
+/* The grid is an auto-layout table sized like `.ss-plain-table` (font, line
+   height, cell padding and width limits below match it), so a sheet's columns
+   shrink to fit the editor and wrap where the plain table's do. */
 .spreadsheet .ss-grid {
   border-collapse: separate;
   border-spacing: 0;
   width: auto;
-  table-layout: fixed;
   font-size: 13px;
+  line-height: 1.45;
   outline: none;
 }
 
@@ -149,11 +152,23 @@
   position: relative;
 }
 
+/* Each cell draws only its right and bottom edges (the first row and column
+   add the outer ones), so the separated borders are 1px lines like the plain
+   table's collapsed ones. */
 .spreadsheet .ss-grid th,
 .spreadsheet .ss-grid td {
-  border: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
   padding: 4px 8px;
   box-sizing: border-box;
+}
+
+.spreadsheet .ss-grid thead th {
+  border-top: 1px solid var(--border);
+}
+
+.spreadsheet .ss-grid tr > :first-child {
+  border-left: 1px solid var(--border);
 }
 
 .spreadsheet .ss-grid thead th {
@@ -239,8 +254,12 @@
 .spreadsheet .ss-grid td {
   position: relative;
   overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  padding: 5px 10px;
+  min-width: 48px;
+  max-width: 420px;
+  overflow-wrap: anywhere;
+  text-align: left;
+  vertical-align: top;
   color: var(--text-primary);
 }
 
@@ -336,14 +355,8 @@
   user-select: text;
 }
 
-/* Cell content is wrapped so column auto-sizes measure the real content
-   width (max-content) instead of the column's own fixed width. */
 .spreadsheet .ss-grid .ss-cell-content {
   display: block;
-  width: max-content;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 /* A cell link whose text does not match its href (the clickjacking heuristic)
@@ -353,22 +366,13 @@
   color: var(--danger);
 }
 
-/* Column alignment from the GFM delimiter row (`| :---: | ---: |`). The cell
-   content is a max-content block, so it is placed with auto margins rather
-   than `text-align` (which would not move a block child). */
-.spreadsheet .ss-grid td[data-align='center'] .ss-cell-content {
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.spreadsheet .ss-grid td[data-align='right'] .ss-cell-content {
-  margin-left: auto;
-}
-
+/* Column alignment from the GFM delimiter row (`| :---: | ---: |`). */
+.spreadsheet .ss-grid td[data-align='center'],
 .spreadsheet .ss-grid td[data-align='center'] .ss-edit-input {
   text-align: center;
 }
 
+.spreadsheet .ss-grid td[data-align='right'],
 .spreadsheet .ss-grid td[data-align='right'] .ss-edit-input {
   text-align: right;
 }
@@ -389,7 +393,7 @@
   inset: 0;
   width: 100%;
   border: none;
-  padding: 4px 8px;
+  padding: 5px 10px;
   box-sizing: border-box;
   font: inherit;
   color: inherit;

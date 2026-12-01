@@ -163,9 +163,10 @@ export function autofillLastRow(
   return last
 }
 
+/** The narrowest and widest a column grows to fit a cell being typed into.
+ * They match the cell `min-width`/`max-width` in `tables.css`. */
 export const MIN_COL_WIDTH = 48
-export const MAX_COL_WIDTH = 480
-export const COL_PAD = 22
+export const MAX_COL_WIDTH = 420
 export const ROW_GUTTER_WIDTH = 30
 export const EDIT_INPUT_PAD = 20
 /** How far (px) from a row/column boundary in the spreadsheet chrome the

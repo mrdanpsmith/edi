@@ -152,6 +152,43 @@ describe('the Escape ladder', () => {
   })
 })
 
+describe('column widths in a live sheet', () => {
+  function rect(el: Element): DOMRect {
+    return el.getBoundingClientRect()
+  }
+
+  it('wraps a long cell where its plain table does', async () => {
+    // Columns are left to table layout with the plain table's cell rules, so
+    // opening the sheet does not reflow the text. A sheet that sized columns
+    // itself ran a long cell out to one line and scrolled sideways.
+    const long = 'The installer fails on machines where the home directory sits on a network share.'
+    await app.setDocument(`| Ticket | Notes | Due |\n| --- | --- | --- |\n| CONT-1 | ${long} | 2026-12-04 |\n`)
+    const plain = plainTables(app)[0]!
+    const plainNotes = plainCell(plain, long)
+    const plainWidth = rect(plainNotes).width
+    const plainHeight = rect(plainNotes).height
+    // Wrapped: a one-line row is about 30px.
+    expect(plainHeight).toBeGreaterThan(40)
+
+    await openSheetAt(app, plainCell(plain, 'CONT-1'))
+    await waitFor(() => liveSheet(app) !== null, { message: 'the sheet never opened' })
+    const notes = sheetCell(app, 1, 1)
+    expect(Math.abs(rect(notes).width - plainWidth)).toBeLessThanOrEqual(2)
+    expect(rect(notes).height).toBe(plainHeight)
+    expect(rect(notes).width).toBeLessThanOrEqual(420)
+  })
+
+  it('shrinks a wide sheet to the editor width instead of scrolling sideways', async () => {
+    const long = 'word '.repeat(40).trim()
+    const header = '| A | B | C | D | E |'
+    await app.setDocument(`${header}\n| --- | --- | --- | --- | --- |\n| ${Array(5).fill(long).join(' | ')} |\n`)
+    await openSheetAt(app, plainCell(plainTables(app)[0]!, 'A'))
+    await waitFor(() => liveSheet(app) !== null, { message: 'the sheet never opened' })
+    const scroll = liveSheet(app)!.querySelector<HTMLElement>('.ss-table-scroll')!
+    expect(scroll.scrollWidth).toBeLessThanOrEqual(scroll.clientWidth)
+  })
+})
+
 describe('the document beside a live sheet', () => {
   it('a press in a paragraph moves the caret there and leaves the grid selection alone', async () => {
     // The grid's anchor/active/range are the reader's work; a press outside the

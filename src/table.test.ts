@@ -1292,14 +1292,13 @@ describe('TableNodeView grid', () => {
     view.destroy()
   })
 
-  it('sizes columns to their content', () => {
+  it('leaves data column widths to table layout and fixes only the row gutter', () => {
+    // Widths from content are the browser's job, as for a plain table
+    // (tests/browser/sheet-mode.browser.test.ts checks the real layout).
     const view = createEditor('| A | B |\n| --- | --- |\n| 1 | 2 |')
     const grid = tableGrid(view)
-    const cols = grid.querySelectorAll('colgroup col')
-    expect(cols.length).toBe(3)
-    for (const col of Array.from(cols)) {
-      expect((col as HTMLTableColElement).style.width).not.toBe('')
-    }
+    const cols = Array.from(grid.querySelectorAll<HTMLTableColElement>('colgroup col'))
+    expect(cols.map((col) => col.style.width)).toEqual(['30px', '', ''])
     view.destroy()
   })
 

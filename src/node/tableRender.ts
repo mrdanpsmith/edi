@@ -8,10 +8,8 @@ import { colToLetters } from '../cellRef'
 import { solve, isFormula, type SpreadsheetSolution } from '../spreadsheet'
 import { formulaEnvFor } from '../formulaDefs'
 import {
-  COL_PAD,
   INSERT_CORRIDOR,
   INSERT_EDGE,
-  MIN_COL_WIDTH,
   ROW_GUTTER_WIDTH,
   bindMaskedPillsIn,
   cellKey,
@@ -279,9 +277,10 @@ export class TableRenderer {
     if (oldWrap && oldWrap.parentNode === this.host.dom) this.host.dom.replaceChild(wrap, oldWrap)
     else this.host.dom.appendChild(wrap)
 
-    // Measure against real layout so defaults follow the cell content
+    // No column widths: the browser lays the grid out as it does a plain
+    // table, with the same cell rules (tables.css), so a sheet wraps where its
+    // plain table does. Only a cell being typed into sets its column's width.
     this.fillCellContents()
-    this.applySizing(cols)
 
     grid.addEventListener('mousedown', (event) => this.host.onGridMouseDown(event))
     grid.addEventListener('focus', () => this.host.onGridFocus())
@@ -453,27 +452,6 @@ export class TableRenderer {
     this.hideInsertGuide()
     if (!target) return
     this.host.insertAt(target.axis, target.index)
-  }
-
-  /** Fit each column to its content. Widths are never persisted to markdown,
-   * so they are recomputed from the cells on every rebuild. */
-  private applySizing(cols: number): void {
-    for (let c = 0; c < cols; c++) {
-      const colEl = this.colEls[c]
-      if (!colEl) continue
-      colEl.style.width = `${this.measureColDefault(c)}px`
-    }
-  }
-
-  private measureColDefault(col: number): number {
-    let max = 0
-    for (let r = 0; r < this.host.rows().length; r++) {
-      const inner = this.cells[r]?.[col]?.querySelector<HTMLElement>('.ss-cell-content')
-      if (inner) max = Math.max(max, inner.offsetWidth)
-    }
-    const head = this.headCells[col]?.querySelector<HTMLElement>('.ss-cell-content')
-    if (head) max = Math.max(max, head.offsetWidth)
-    return Math.max(MIN_COL_WIDTH, Math.ceil(max) + COL_PAD)
   }
 
   fillCellContents(): void {
