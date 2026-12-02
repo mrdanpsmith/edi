@@ -12,9 +12,9 @@ There are four:
   ([history.md](history.md)).
 
 The shipped defaults are 100%, on, on and on. They are declared in both `DEFAULTS`
-and `frontend/preferences.ts`'s `DEFAULT_PREFERENCES`, and both are checked against
+and `frontend/app/preferences.ts`'s `DEFAULT_PREFERENCES`, and both are checked against
 `shared/edi-contract.json`'s `preferences` section by `tests/test_contract.py`
-and `frontend/contract.test.ts`. That manifest is where the four values are written
+and `frontend/shell/contract.test.ts`. That manifest is where the four values are written
 down once.
 
 ## Why not localStorage
@@ -41,7 +41,7 @@ first paint, and a `QWebChannel` round trip cannot be awaited there.
 
 `backend/window.py` adds a second document-creation `QWebEngineScript`
 (`edi-preferences`, `MainWorld`) that assigns `window.ediPreferences` before
-the bundle runs. `frontend/preferences.ts` reads that global **at module load**.
+the bundle runs. `frontend/app/preferences.ts` reads that global **at module load**.
 
 The script is a static string, so `set_preference` rebuilds it on every write
 and replaces the page's copy by name (`scripts().find` / `remove` / `insert`).
@@ -126,7 +126,7 @@ order) and `session/active`, so a launch reopens them. This matters most for
 upgrades: `install.sh` quits the running Edi before it swaps in the new one,
 then starts the new one ([macos-installer.md](macos-installer.md)).
 
-- **Kept as they change.** `frontend/session.ts`'s `trackOpenFiles` sends
+- **Kept as they change.** `frontend/app/session.ts`'s `trackOpenFiles` sends
   `setOpenFiles` whenever the open documents or the tab in view change, and
   `backend/session.py` writes it at once. A crash keeps them as well as a quit.
   Tracking starts only after the restore has finished, so a half-done restore

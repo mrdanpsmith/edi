@@ -1,5 +1,5 @@
-import { hasBridge, invoke } from '../bridge'
-import { execCommandCopy } from '../clipboard'
+import { hasBridge, invoke } from '../shell/bridge'
+import { execCommandCopy } from '../shell/clipboard'
 
 export interface TableClipboardPayload {
   html: string

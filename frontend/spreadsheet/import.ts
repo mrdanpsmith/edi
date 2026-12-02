@@ -1,4 +1,4 @@
-import { invoke } from '../bridge'
+import { invoke } from '../shell/bridge'
 
 export interface ParsedTable {
   name: string

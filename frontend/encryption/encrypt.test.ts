@@ -4,7 +4,7 @@ import type { EditorView } from 'prosemirror-view'
 import { createBlockEditor, type BlockEditor } from '../editor/editor'
 import { decryptField, encryptField } from './crypto'
 import { promptForEncrypt } from './password-dialog'
-import { showError } from '../bridge'
+import { showError } from '../shell/bridge'
 import { NESTED_BLOCK_REFUSAL, encryptBlockAt, encryptSelection, encryptTarget } from './encrypt'
 import { markdownToProse } from '../markdown/markdown'
 import { schema } from '../markdown/schema'
@@ -14,7 +14,7 @@ vi.mock('./password-dialog', () => ({
   promptForNewPassword: vi.fn(),
   promptForEncrypt: vi.fn(),
 }))
-vi.mock('../bridge', () => ({
+vi.mock('../shell/bridge', () => ({
   confirmAction: vi.fn(),
   showError: vi.fn(),
 }))

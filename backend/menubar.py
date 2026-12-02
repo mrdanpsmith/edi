@@ -34,7 +34,7 @@ from PySide6.QtWidgets import QMainWindow, QMenu
 from .files import trash_name
 from .recents import Recents
 
-# Mirrors ``ZOOM_LEVELS`` in ``frontend/zoom.ts``. The page clamps zoom; this is
+# Mirrors ``ZOOM_LEVELS`` in ``frontend/app/zoom.ts``. The page clamps zoom; this is
 # only the View › Zoom submenu's list of rungs.
 ZOOM_LEVELS = (0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3)
 

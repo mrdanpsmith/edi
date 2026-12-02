@@ -97,7 +97,7 @@ groups already exclude their own character.
 `Ctrl+Alt+C` (`Alt-Mod-c` in `formattingKeymap`) is the only keyboard shortcut
 for inline code. `formattingKeymap` also has `Mod-b`/`Mod-i`.
 
-`Mod-Shift-C` is **copy selection as Markdown** in `frontend/editController.ts`,
+`Mod-Shift-C` is **copy selection as Markdown** in `frontend/app/edit-controller.ts`,
 not a formatting toggle. Copy file path is `Ctrl+Alt+Shift+C`, and `Mod-L` and
 `Ctrl-G` are Go to Line ([line-numbers.md](line-numbers.md)). Do not reach for
 any of them when adding an inline-mark shortcut, nor for `Mod-Shift-L`, which

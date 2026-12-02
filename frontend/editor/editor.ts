@@ -41,7 +41,7 @@ import { codeBlockMousePlugin } from '../code/mouse'
 import { mermaidNodeViewPlugin } from '../mermaid/node-view'
 import { tableNodeViewPlugin } from '../spreadsheet/table/table'
 import { formulaDefsPlugin, formulaEnvFor } from '../spreadsheet/formulas/definitions'
-import { rebaseLinksTransaction, referenceTargets, type Exists } from '../relink'
+import { rebaseLinksTransaction, referenceTargets, type Exists } from '../documents/relink'
 import { maskedFieldNodeViewPlugin } from '../encryption/masked-field'
 import {
   discardOpenReveals,
@@ -52,7 +52,7 @@ import {
 import { highlight } from '../markdown/remark/highlight'
 import { subscript } from '../markdown/remark/sub'
 import { superscript } from '../markdown/remark/sup'
-import { taskClickPlugin, toggleTaskItems, blockTypeSelectPlugin } from '../toolbar'
+import { taskClickPlugin, toggleTaskItems, blockTypeSelectPlugin } from '../app/toolbar'
 import { markExitPlugin, stopMarking } from './mark-exit'
 import { selectionExpandKeymap, selectionExpandPlugin, selectionHighlightPlugin, clipboardTextPlugin, isSelectionAtom } from './selection-expand'
 import { forgetPlainTableSelection } from '../spreadsheet/table-text-selection'
@@ -207,7 +207,7 @@ export interface BlockEditor {
   /**
    * The document as it reads once moved from `fromPath` to `toPath`: every
    * relative image, link and definition rebased to name the same file from the
-   * new folder (`frontend/relink.ts`). Computed, not dispatched — a move writes
+   * new folder (`frontend/documents/relink.ts`). Computed, not dispatched — a move writes
    * `markdown` and only then calls `apply`, so a move that fails leaves the
    * editor as it was. `null` when the move rewrites nothing. With `exists`, a
    * reference whose target is not there is left as written.
@@ -384,7 +384,7 @@ export function createBlockEditor(
         // handler only filters on `button == 0` for the drag/selection paths,
         // not before calling us), so a right-click has to be turned away here
         // or it opens the link *and* offers the context menu. The context menu
-        // is where a link is edited (`contextMenuController.ts`), on right-click.
+        // is where a link is edited (`app/context-menu-controller.ts`), on right-click.
         if (event.button !== 0) return false
         const link = linkRangeAt(view.state.doc, pos)
         if (!link) return false

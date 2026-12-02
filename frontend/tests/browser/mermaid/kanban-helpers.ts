@@ -7,7 +7,7 @@
 
 import { expect } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { center, pointer, settle, waitFor, type BootedApp, type Point } from '../app'
+import { center, pointer, settle, waitFor, type BootedApp, type Point } from '../../support/app'
 
 // --- Boards -------------------------------------------------------------------
 

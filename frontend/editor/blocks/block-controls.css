@@ -99,7 +99,7 @@
    control the pointer can aim at, and it does not move when the button's word
    changes (`Source` → `Visual` used to resize the pill, and so did `Copy` →
    `Copied!`). The words did not go away — they are `aria-label`/`title` — see
-   `frontend/icons.ts`. */
+   `frontend/app/icons.ts`. */
 .block-control {
   display: inline-flex;
   align-items: center;

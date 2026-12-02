@@ -1,7 +1,7 @@
-// The in-page link dialog (`promptForLink` in `frontend/urlDialog.ts`), driven from
+// The in-page link dialog (`promptForLink` in `frontend/app/dialogs.ts`), driven from
 // the toolbar with real input.
 //
-// `frontend/urlDialog.test.ts` resolves the promise by clicking buttons in jsdom.
+// `frontend/app/dialogs.test.ts` resolves the promise by clicking buttons in jsdom.
 // These open it the way a reader does, find its fields by their accessible
 // names (the labels are associated with the inputs, which they were not), and
 // check what a real browser adds: focus on open, a click on a label focusing
@@ -9,8 +9,8 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
-import { bootApp, center, pointer, settle, waitFor, type BootedApp } from '../app'
-import { caretAfter, charBox, press, type } from '../edit-helpers'
+import { bootApp, center, pointer, settle, waitFor, type BootedApp } from '../../support/app'
+import { caretAfter, charBox, press, type } from '../../support/edit-helpers'
 
 let app: BootedApp
 

@@ -53,7 +53,7 @@ save byte for byte.
 
 A Mermaid file (`.mmd`, `.mermaid`) is the exception to "plain markdown": it
 holds bare diagram source, and the editor sees it as a single fenced diagram.
-`frontend/documentFormat.ts` does that conversion at every load and save; see
+`frontend/documents/document-format.ts` does that conversion at every load and save; see
 [mermaid.md](mermaid.md), "Mermaid files".
 
 The bytes around the text are the file's too. `backend/files.py` reads with
@@ -75,13 +75,13 @@ Alt+Shift+Left/Right on a focused tab. The drag uses pointer events, not HTML5
 drag and drop, so it never meets the window's file drops. Nothing in the DOM
 moves mid-drag: the dragged tab follows the pointer by transform and its
 neighbours slide aside (a transition on `.tab`), measured against the layout at
-drag start. `moveSession` in `frontend/state.ts` changes the order only on release,
+drag start. `moveSession` in `frontend/app/state.ts` changes the order only on release,
 and the re-rendered tab glides from the release point into its slot. A reorder
 never touches the editor or switches tabs.
 
 ### The launcher and launcher tabs
 
-The launcher (`frontend/home.ts`, `#home-screen` in `index.html`) shows in two places:
+The launcher (`frontend/app/home.ts`, `#home-screen` in `index.html`) shows in two places:
 
 - **The home screen** (`#app[data-view='home']`), when no tab is open. It has an
   Exit button and no tab strip.
@@ -90,7 +90,7 @@ The launcher (`frontend/home.ts`, `#home-screen` in `index.html`) shows in two p
   stays; the toolbar, the editor and Exit are hidden. `Ctrl+N`, File › New and
   the toolbar's New still open a blank document straight away.
 
-A launcher tab is a session with `launcher: true` (`frontend/state.ts`). It has no path
+A launcher tab is a session with `launcher: true` (`frontend/app/state.ts`). It has no path
 and never becomes dirty, so it is left out of the reopened session and closes
 without asking. The shared editor still holds an empty state for it, so the tab
 machinery treats it like any other tab. `getActiveDocument()` returns no session
@@ -101,7 +101,7 @@ Anything that opens a document while a launcher tab is active opens it **in** th
 tab (`Tabs.addSession`), as a browser's new-tab page becomes the page you go to.
 Otherwise every pick from the launcher would leave a stray launcher behind. If
 the file is already open in another tab, Edi switches to that tab and closes the
-launcher tab (`openDocument` in `frontend/fileController.ts`).
+launcher tab (`openDocument` in `frontend/documents/file-controller.ts`).
 
 ## What a document can make the machine do
 
@@ -199,10 +199,10 @@ reaches outside it have explicit limits:
 1. `backend/main.py` creates the QApplication and `MainWindow`.
 2. `backend/window.py` creates the `QWebEngineView`, loads `dist/index.html`
    and builds the native menubar (`backend/menubar.py`).
-3. `frontend/entry.ts` resolves the root elements and calls `init` in `frontend/main.ts`,
+3. `frontend/app/entry.ts` resolves the root elements and calls `init` in `frontend/app/main.ts`,
    which creates the editor and binds menu commands. Importing `main.ts` has no
    side effects; its controllers receive one `AppContext`.
-4. Page → Python calls go through `frontend/bridge.ts`; Python answers through
+4. Page → Python calls go through `frontend/shell/bridge.ts`; Python answers through
    `Bridge._handlers` in `backend/bridge.py`.
 5. Python → page notifications go over the bridge's `notify` channel, and
    menu commands are pushed as `window.ediMenuCommand("…")`.
@@ -217,17 +217,16 @@ bridge methods and preference defaults are declared in
 | Path | Contents |
 | --- | --- |
 | `frontend/` | TypeScript frontend. `entry.ts` is the page entry point; `main.ts` boots from `init(roots)`; `node/` holds node views; `tests/` holds the browser tests and the window-test harness. |
-| `frontend/appContext.ts` | The shared `AppContext`, roots and app-chrome updates (title, status, menu state). |
-| `frontend/fileController.ts` | File lifecycle: open, save, rename or move, move to Trash, revert, version history, import and export. |
-| `frontend/relink.ts` | Rebases a moved document's relative images, links and link definitions so they still name the same files. A reference that names nothing at the old location is left as written. |
-| `frontend/editController.ts` | Clipboard, paste, select-all and menu undo/redo. |
-| `frontend/contextMenuController.ts` | Document, input, source-editor and block context menus. |
-| `frontend/zoomController.ts` | Document zoom commands, wheel handling and the status indicator. |
+| `frontend/app/app-context.ts` | The shared `AppContext`, roots and app-chrome updates (title, status, menu state). |
+| `frontend/documents/file-controller.ts` | File lifecycle: open, save, rename or move, move to Trash, revert, version history, import and export. |
+| `frontend/documents/relink.ts` | Rebases a moved document's relative images, links and link definitions so they still name the same files. A reference that names nothing at the old location is left as written. |
+| `frontend/app/edit-controller.ts` | Clipboard, paste, select-all and menu undo/redo. |
+| `frontend/app/context-menu-controller.ts` | Document, input, source-editor and block context menus. |
+| `frontend/app/zoom-controller.ts` | Document zoom commands, wheel handling and the status indicator. |
 | `frontend/editor/editor.ts` | Builds the ProseMirror editor. |
 | `frontend/lines/source-lines.ts`, `frontend/lines/go-to-line.ts`, `frontend/lines/commands.ts` | File line numbers mapped onto the document and back, for Go to Line and Copy Line Reference; see [line-numbers.md](line-numbers.md). |
 | `frontend/code/delete.ts`, `frontend/code/mouse.ts` | Selecting and deleting code blocks from the keyboard, and the frame press and drags across them; see [code-blocks.md](code-blocks.md). |
-| `frontend/styles.css` | Application stylesheet entry; imports the component sheets in cascade order. |
-| `frontend/styles/` | One stylesheet per component (`tabs`, `toolbar`, `block-controls`, `tables`, `mermaid`, …). |
+| `frontend/styles.css` | Application stylesheet entry; imports the component sheets in cascade order. Each sheet lives beside its feature (`frontend/mermaid/mermaid.css`); the app-wide ones (`base`, `tabs`, `toolbar`, `dialogs`, …) are in `frontend/app/styles/`. |
 | `frontend/help/` | The Edi Guide and the Welcome document: their Markdown and the code that opens them. |
 | `backend/` | Python shell: `main.py`, `window.py` (the main window, with its menus in `menubar.py`, native prompts and pickers in `nativedialogs.py`, About, Settings and update checks in `appactions.py`, and the icon in `about.py`), `bridge.py`, file IO, version history (`history.py`, recovering deleted documents in `recovery.py`, and a tracked document's git commits in `githistory.py`), code execution, table import, printing, preferences (and the Settings dialog in `settingsdialog.py`), recent documents (`recents.py`, and the Manage dialog in `recentsmanager.py`) and theming. |
 | `shared/edi-contract.json` | Single source of truth for menu-command, bridge-method and preference names. |

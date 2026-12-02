@@ -5,7 +5,7 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { loadMermaid } from '../../../mermaid/mermaid'
-import { bootApp, settle, waitFor, type BootedApp } from '../app'
+import { bootApp, settle, waitFor, type BootedApp } from '../../support/app'
 
 const HEADER = 'sequenceDiagram\n  participant A as Alice\n  participant B as Bob\n'
 const MESSAGES = '  A->>B: Hello\n  B-->>A: Hi\n  A->>A: Think\n'

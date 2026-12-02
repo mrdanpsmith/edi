@@ -1,7 +1,7 @@
 import { describe, expect, it, beforeEach, afterEach } from 'vitest'
 import { vi } from 'vitest'
 
-vi.mock('../bridge', () => ({
+vi.mock('../shell/bridge', () => ({
   invoke: vi.fn(),
   invokeStream: vi.fn(),
   hasBridge: () => true,

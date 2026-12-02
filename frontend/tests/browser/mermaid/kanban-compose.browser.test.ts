@@ -14,7 +14,7 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
-import { bootApp, nextFrames, settle, waitFor, type BootedApp } from '../app'
+import { bootApp, nextFrames, settle, waitFor, type BootedApp } from '../../support/app'
 import {
   KANBAN,
   KANBAN_BARE,

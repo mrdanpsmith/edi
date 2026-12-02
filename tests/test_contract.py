@@ -5,7 +5,7 @@ one of them used to drift silently: a renamed menu command left a menu item
 that did nothing, a renamed bridge method answered ``Unknown method``, and a
 changed preference default disagreed between the store and the page. The
 manifest is the single source of truth for the *names*; this file is the
-Python half of that gate and ``frontend/contract.test.ts`` is the TypeScript half
+Python half of that gate and ``frontend/shell/contract.test.ts`` is the TypeScript half
 (failing ``tsc --noEmit``, so a rename breaks ``npm run check`` rather than the
 running app).
 

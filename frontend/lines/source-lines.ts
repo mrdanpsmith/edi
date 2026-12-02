@@ -39,7 +39,7 @@ export interface LineMap {
   lineCount: number
   /**
    * Markdown lines before the file's first line: 1 for a Mermaid file, whose
-   * opening fence exists only in the editor (`documentFormat.ts`), else 0.
+   * opening fence exists only in the editor (`documents/document-format.ts`), else 0.
    */
   offset: number
 }

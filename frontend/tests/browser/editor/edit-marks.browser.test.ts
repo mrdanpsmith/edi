@@ -9,8 +9,8 @@
 // press really moves the DOM caret rather than a test setting a selection.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { bootApp, type BootedApp } from '../app'
-import { MOD, caretAfter, chord, emptyDocument, md, press, runs, type } from '../edit-helpers'
+import { bootApp, type BootedApp } from '../../support/app'
+import { MOD, caretAfter, chord, emptyDocument, md, press, runs, type } from '../../support/edit-helpers'
 
 let app: BootedApp
 

@@ -1,5 +1,5 @@
-import { hasBridge, invoke } from '../bridge'
-import { pickImageSavePath, writeBinaryFile } from '../files'
+import { hasBridge, invoke } from '../shell/bridge'
+import { pickImageSavePath, writeBinaryFile } from '../documents/files'
 import { MERMAID_LABEL_WRAP_CSS } from './dom'
 import {
   MERMAID_THEME_LIGHT,

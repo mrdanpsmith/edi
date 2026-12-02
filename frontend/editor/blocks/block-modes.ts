@@ -14,7 +14,7 @@ import {
   UNLOCK_ICON,
   VISUAL_ICON,
   paintIcon,
-} from '../../icons'
+} from '../../app/icons'
 
 /**
  * The press-facing names are **`frontend/editor/blocks/press.ts`'s**, and they are re-exported here because they

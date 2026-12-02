@@ -8,8 +8,8 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
-import { bootApp, settle, waitFor, type BootedApp } from '../app'
-import { MOD, caretAfter, press, runs, type } from '../edit-helpers'
+import { bootApp, settle, waitFor, type BootedApp } from '../../support/app'
+import { MOD, caretAfter, press, runs, type } from '../../support/edit-helpers'
 
 let app: BootedApp
 

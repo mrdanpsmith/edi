@@ -11,7 +11,7 @@ import {
 import type { KanbanDoc } from './kanban-model'
 import { patchLabel, diagramFamily, graphLabelRefusal, type LabelTarget, type LabelRef, type DiagramFamily, labelElementIn } from './patch'
 import { cardPieces, sectionGroupOf } from './dom'
-import { effectiveZoom } from '../zoom'
+import { effectiveZoom } from '../app/zoom'
 
 export const EDITABLE_CLASS = 'mermaid-editables'
 export const COLUMN_SLOT_CLASS = 'mermaid-kanban-column-slot'

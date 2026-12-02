@@ -10,7 +10,7 @@ import {
   setActiveCellHost,
 } from '../cell-formatting'
 import { bindCellMaskedField } from '../../encryption/masked-field'
-import { SHEET_ICON, TABLE_ICON, paintIcon } from '../../icons'
+import { SHEET_ICON, TABLE_ICON, paintIcon } from '../../app/icons'
 
 
 export interface CellRef {

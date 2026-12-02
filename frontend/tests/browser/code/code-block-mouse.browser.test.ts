@@ -7,9 +7,9 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { bootApp, pointer, settle, type BootedApp, type Point } from '../app'
-import { dirtyCalls } from '../block-helpers'
-import { charBox } from '../edit-helpers'
+import { bootApp, pointer, settle, type BootedApp, type Point } from '../../support/app'
+import { dirtyCalls } from '../../support/block-helpers'
+import { charBox } from '../../support/edit-helpers'
 
 let app: BootedApp
 

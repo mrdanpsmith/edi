@@ -1432,7 +1432,7 @@ def _altclick_below_document(win):
 
 
 def _zoom(win, level):
-    """Set the document's own zoom (``frontend/zoom.ts``) to ``level``.
+    """Set the document's own zoom (``frontend/app/zoom.ts``) to ``level``.
 
     There is no per-diagram zoom left to press: the drawing is sized at its
     natural width and this is what scales it, so a test that needs the whole

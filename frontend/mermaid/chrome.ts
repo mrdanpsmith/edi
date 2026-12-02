@@ -1,5 +1,5 @@
 import type { DiagramSession, RenderScope } from './session'
-import { effectiveZoom } from '../zoom'
+import { effectiveZoom } from '../app/zoom'
 import {
   ADD_SLOT_CLASS,
   COLUMN_SLOT_CLASS,

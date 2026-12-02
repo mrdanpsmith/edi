@@ -16,7 +16,7 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { bootApp, pointer, settle, waitFor, type BootedApp } from '../app'
+import { bootApp, pointer, settle, waitFor, type BootedApp } from '../../support/app'
 import {
   MOD,
   charLeft,

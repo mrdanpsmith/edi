@@ -2,14 +2,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { createBlockEditor } from '../editor/editor'
 import { decryptField, encryptField, openEnvelope, openWithKey } from './crypto'
 import { promptForPassword } from './password-dialog'
-import { confirmAction } from '../bridge'
+import { confirmAction } from '../shell/bridge'
 import { getActiveEncryptedBlockView } from './encrypted-block'
 
 vi.mock('./password-dialog', () => ({
   promptForPassword: vi.fn(),
   promptForEncrypt: vi.fn(),
 }))
-vi.mock('../bridge', () => ({
+vi.mock('../shell/bridge', () => ({
   confirmAction: vi.fn(),
 }))
 

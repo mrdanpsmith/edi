@@ -2021,7 +2021,7 @@ def test_a_code_block_runs_only_after_the_reader_agrees(visible, tmp_path):
     window._bridge.approvals.forget()
 
 
-# --- Right-click on a link (frontend/editor/editor.ts, frontend/main.ts) ---------------------------
+# --- Right-click on a link (frontend/editor/editor.ts, frontend/app/main.ts) ---------------------------
 
 
 @pytest.mark.parametrize("shebang", ["#!/usr/bin/env python3", "#!/bin/sh"])
@@ -5498,7 +5498,7 @@ def test_preferences_reach_the_page_before_its_own_bundle_runs(window):
     """The injected snapshot is on the page, whole, and already applied.
 
     Ordering is the claim: `window.ediPreferences` has to exist by the time the
-    bundle executes, because `frontend/preferences.ts` reads it at module load and
+    bundle executes, because `frontend/app/preferences.ts` reads it at module load and
     `init()` applies zoom synchronously right after. A snapshot that arrived a
     tick later would be a document painted at 100% and then resized under the
     reader.
@@ -10813,7 +10813,7 @@ def test_a_raw_block_takes_code_block_keys_with_real_key_events(window):
 def test_a_move_rebases_only_references_that_name_something(window, tmp_path, monkeypatch):
     """Moving a draft next to the file it links keeps that link as written.
 
-    `frontend/relink.ts` rebases a relative reference so it names the same file from
+    `frontend/documents/relink.ts` rebases a relative reference so it names the same file from
     the new folder, but only where that file exists: a draft written for its
     destination links `block-modes.md` before it sits beside it. The page asks the
     shell (`pathsExist`); this is that whole route, through the real bridge.

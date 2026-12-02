@@ -5,8 +5,8 @@
 // render real diagrams rather than hand-built SVG.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { applyColorScheme } from '../../../theme'
-import { bootApp, settle, waitFor, type BootedApp } from '../app'
+import { applyColorScheme } from '../../../app/theme'
+import { bootApp, settle, waitFor, type BootedApp } from '../../support/app'
 
 const AUTONUMBER =
   'sequenceDiagram\n  autonumber\n  participant A as Alice\n  participant B as Bob\n' +

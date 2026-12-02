@@ -11,7 +11,7 @@ import {
 import { TABLE_TYPE, plainTableViews, tableFormOf } from './shared'
 export { tableFormOf, TABLE_TYPE } from './shared'
 import { TablePlainView } from './plain'
-import { ContextMenuEntry } from '../../contextmenu'
+import { ContextMenuEntry } from '../../app/context-menu'
 import { TableNodeView, spreadsheetViews } from './sheet'
 
 

@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { invoke, invokeStream } from '../bridge'
+import { invoke, invokeStream } from '../shell/bridge'
 
 // Replace the bridge invoke so the node view's run() resolves without any
 // real QWebChannel. We assert on the arguments and return a known result.
-vi.mock('../bridge', () => ({
+vi.mock('../shell/bridge', () => ({
   invoke: vi.fn(),
   invokeStream: vi.fn(),
   hasBridge: () => true,
@@ -139,7 +139,7 @@ describe('runnable code block node view', () => {
   })
 
   it('shows nothing and returns to Run when the reader declines in the shell', async () => {
-    const { BridgeError } = await import('../bridge')
+    const { BridgeError } = await import('../shell/bridge')
     const handle = streamHandle(undefined)
     handle.result = Promise.reject(new BridgeError('The run was cancelled', 'runDeclined'))
     invokeStreamMock.mockReturnValue(handle)
@@ -157,7 +157,7 @@ describe('runnable code block node view', () => {
   })
 
   it('names the document a run comes from, or the untitled tab', async () => {
-    const { activateSession, closeSession, createSession, setActivePath } = await import('../state')
+    const { activateSession, closeSession, createSession, setActivePath } = await import('../app/state')
     const id = createSession()
     activateSession(id)
     invokeStreamMock.mockReturnValue(streamHandle({ exitCode: 0, stdout: '', stderr: '', timedOut: false }))

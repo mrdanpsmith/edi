@@ -755,7 +755,7 @@ the value the user has.
 **A delete asks first, and says what it is taking.**
 
 Deleting a card or a column runs `promptForKanbanDelete(subject, consequence)`
-in `frontend/urlDialog.ts`:
+in `frontend/app/dialogs.ts`:
 
 - `Cancel`/`Delete`, with Delete in `toolbar-danger`;
 - a note naming what goes and, for a column with cards, how many go with it;
@@ -824,7 +824,7 @@ runnable diagram:
 Unwritable names are dropped, repeats are suffixed ` (2)`, and it returns `''`
 when nothing survives.
 
-`promptForKanbanColumns()` in `frontend/urlDialog.ts` asks for the names, one per
+`promptForKanbanColumns()` in `frontend/app/dialogs.ts` asks for the names, one per
 line. It is a textarea, so plain Enter is a *newline* and Ctrl/Cmd+Enter (or
 Add) confirms.
 

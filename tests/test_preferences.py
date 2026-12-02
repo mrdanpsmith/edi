@@ -138,7 +138,7 @@ def test_a_hand_edited_level_survives_only_if_it_is_a_number(prefs, tmp_path):
 def test_a_level_is_stored_as_asked_and_clamped_by_the_page(prefs):
     """``Edi.conf`` holds what was asked for; the ladder is the frontend's.
 
-    The zoom ladder lives in ``frontend/zoom.ts`` and the View submenu's rungs are a
+    The zoom ladder lives in ``frontend/app/zoom.ts`` and the View submenu's rungs are a
     mirror of it, so the store does not second-guess a level — a future rung the
     frontend adds must be storable without a change here. A level off the ladder
     is clamped on the way back in to the editor, which is where the ladder is.

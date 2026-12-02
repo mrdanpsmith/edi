@@ -15,8 +15,8 @@
 
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { bootApp, center, pointer, settle, waitFor, type BootedApp } from '../app'
-import { charBox, middleOf, topBlocks, waitForDiagrams } from '../block-helpers'
+import { bootApp, center, pointer, settle, waitFor, type BootedApp } from '../../support/app'
+import { charBox, middleOf, topBlocks, waitForDiagrams } from '../../support/block-helpers'
 
 let app: BootedApp
 

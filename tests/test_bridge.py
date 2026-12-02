@@ -1406,7 +1406,7 @@ def _refused(message: dict) -> bool:
 
 
 def test_paths_exist_answers_for_a_document_the_page_may_move(bridge, tmp_path):
-    """A move rebases only references that name something (`frontend/relink.ts`); the
+    """A move rebases only references that name something (`frontend/documents/relink.ts`); the
     shell says which do, one boolean per path and nothing more."""
     bridge_obj, _window, result = bridge
     doc = tmp_path / "draft.md"

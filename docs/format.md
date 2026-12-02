@@ -173,7 +173,7 @@ bundled Mermaid version, so a Mermaid upgrade is a format change to check.
 
 A `.mmd` or `.mermaid` file holds bare diagram source, with no fence. Edi
 opens it as one diagram block and writes the source back without a fence
-(`frontend/documentFormat.ts`; [mermaid.md](mermaid.md), "Mermaid files").
+(`frontend/documents/document-format.ts`; [mermaid.md](mermaid.md), "Mermaid files").
 
 ## Bytes on disk
 

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { inNativeShell, invoke } from '../bridge'
+import { inNativeShell, invoke } from '../shell/bridge'
 import { applyImageSrc, BLOCKED_IMAGE_SRC, remoteImageHost } from './image'
 import {
   blockedImageHosts,
@@ -10,7 +10,7 @@ import {
   type RemoteImagesBar,
 } from './remote-images'
 
-vi.mock('../bridge')
+vi.mock('../shell/bridge')
 
 const flush = () => new Promise<void>((resolve) => queueMicrotask(resolve))
 

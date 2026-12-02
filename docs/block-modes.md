@@ -146,7 +146,7 @@ the caret on load would let an HTML comment under the title swallow `Ctrl+A`
 and Edit → Select All.
 
 `Ctrl+A` and Edit → Select All are one command (`editSelectAll` in
-`frontend/editController.ts`; the key is taken in the capture phase in `main.ts`). It
+`frontend/app/edit-controller.ts`; the key is taken in the capture phase in `main.ts`). It
 acts on what has focus: a CodeMirror selects its own text, a live sheet its cells,
 an open encrypted block its reveal, and otherwise the whole document.
 

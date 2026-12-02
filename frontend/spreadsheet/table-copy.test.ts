@@ -12,7 +12,7 @@ const bridgeState = vi.hoisted(() => ({
   invoke: vi.fn().mockResolvedValue(undefined),
 }))
 
-vi.mock('../bridge', () => ({
+vi.mock('../shell/bridge', () => ({
   hasBridge: () => bridgeState.hasBridge(),
   invoke: bridgeState.invoke,
 }))

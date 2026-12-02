@@ -13,11 +13,11 @@
  * the block's paint tree and nothing to reason about at the far end of it.
  *
  * The answer is persisted in the shell's settings store, on by default; see
- * `frontend/preferences.ts` for why it is not `localStorage`. The shell's Settings
+ * `frontend/app/preferences.ts` for why it is not `localStorage`. The shell's Settings
  * dialog writes it there itself and tells the page with a `preferenceChanged`
- * event, which `frontend/fileController.ts` applies with `applyHoverBand`.
+ * event, which `frontend/documents/file-controller.ts` applies with `applyHoverBand`.
  */
-import { currentPreferences, savePreference } from '../../preferences'
+import { currentPreferences, savePreference } from '../../app/preferences'
 
 const OFF_CLASS = 'edi-hover-band-off'
 

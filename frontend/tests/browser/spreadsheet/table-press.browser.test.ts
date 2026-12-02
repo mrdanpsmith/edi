@@ -10,7 +10,7 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { bootApp, center, pointer, settle, waitFor, type BootedApp, type Point } from '../app'
+import { bootApp, center, pointer, settle, waitFor, type BootedApp, type Point } from '../../support/app'
 import { MOD, filledCells, liveSheet, modKey, plainTables, sheetGrid } from './table-helpers'
 
 let app: BootedApp

@@ -132,10 +132,10 @@ npx playwright install --only-shell chromium   # once per Playwright version
 npm run test:browser
 ```
 
-`frontend/tests/browser/app.ts` boots the real page: the `index.html` shell markup,
-the shipped stylesheets and `init` from `frontend/main.ts`. Only Python is
+`frontend/tests/support/app.ts` boots the real page: the `index.html` shell markup,
+the shipped stylesheets and `init` from `frontend/app/main.ts`. Only Python is
 replaced. It sets `window.bridge` to a fake before `init` runs, so
-`frontend/bridge.ts` uses it instead of opening a QWebChannel. Use it like this:
+`frontend/shell/bridge.ts` uses it instead of opening a QWebChannel. Use it like this:
 
 ```ts
 let app: BootedApp
@@ -166,7 +166,7 @@ it('opens a link on click', async () => {
   modifiers: ['Alt'] })`, `move`, `wheel`, and a drag that can be inspected
   before it lands (`startDrag`, `dragTo`, `release`). Read coordinates with
   `getBoundingClientRect` or `center(element)`. It is backed by the `input`
-  command in `frontend/tests/browser/commands.ts`, which runs Playwright's
+  command in `frontend/tests/support/commands.ts`, which runs Playwright's
   `page.mouse`/`page.keyboard` on the Node side and translates the test
   iframe's coordinates into page coordinates.
 - `settle()` waits two frames and a short timer after input, like the window
@@ -329,7 +329,7 @@ double click.
 
 The app boots a home screen (`#app[data-view='home']`) rather than a welcome
 tab. The smoke loads the page with `?selftest=1` (the backend adds the query
-when `EDI_SELFTEST=1`), and `init` in `frontend/main.ts` opens the Welcome document
+when `EDI_SELFTEST=1`), and `init` in `frontend/app/main.ts` opens the Welcome document
 so `__selftest.title` still reads `Untitled — Edi`.
 
 A 45-second watchdog prints `SELFTEST_TIMEOUT` and exits 1. The smoke uses

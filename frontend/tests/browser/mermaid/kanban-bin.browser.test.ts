@@ -9,7 +9,7 @@
 
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { bootApp, center, pointer, settle, waitFor, type BootedApp, type Point } from '../app'
+import { bootApp, center, pointer, settle, waitFor, type BootedApp, type Point } from '../../support/app'
 import {
   KANBAN,
   KANBAN_CARD_SLOT,

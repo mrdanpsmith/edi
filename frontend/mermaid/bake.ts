@@ -4,7 +4,7 @@
 
 import { resolvedTextFill } from './colors'
 import { isHtmlLabel, textElements } from './dom'
-import { DOC_ZOOM_EVENT } from '../zoom'
+import { DOC_ZOOM_EVENT } from '../app/zoom'
 
 /**
  * Rasterize the live diagram into a displayed bitmap and swap it in.
@@ -64,7 +64,7 @@ function previewOf(holder: HTMLElement, svg: SVGSVGElement): HTMLElement {
 /**
  * Re-bake every baked diagram when the document's zoom changes.
  *
- * The document's zoom (`--doc-zoom`, `frontend/zoom.ts`) is the only zoom there is,
+ * The document's zoom (`--doc-zoom`, `frontend/app/zoom.ts`) is the only zoom there is,
  * and it changes without the diagram being re-rendered at all — so a bitmap made
  * for 100% would be magnified rather than redrawn. `bakeDensity` covers the bake
  * itself; this covers the ladder step after it.

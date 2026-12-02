@@ -13,8 +13,8 @@
 // space), not a one-line change.
 
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { bootApp, type BootedApp } from '../app'
-import { MOD, NBSP, emptyDocument, press, type } from '../edit-helpers'
+import { bootApp, type BootedApp } from '../../support/app'
+import { MOD, NBSP, emptyDocument, press, type } from '../../support/edit-helpers'
 
 let app: BootedApp
 

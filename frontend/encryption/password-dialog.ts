@@ -1,6 +1,6 @@
 import { validateMaskedLabel } from './masked-field'
 import { passwordStrength } from './password-strength'
-import { labelControl } from '../utils'
+import { labelControl } from '../app/utils'
 
 function createDialog(): {
   overlay: HTMLDivElement

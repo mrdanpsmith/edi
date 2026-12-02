@@ -3,11 +3,11 @@
 // ProseMirror maps a press to a document position with `posAtCoords`, which
 // needs the browser's hit test; jsdom has none (`frontend/tests/unit-setup.ts` stubs
 // `elementFromPoint` to `null`). These presses are trusted mouse input at
-// exact coordinates, through `pointer` in `frontend/tests/browser/app.ts`.
+// exact coordinates, through `pointer` in `frontend/tests/support/app.ts`.
 
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { bootApp, pointer, settle, type BootedApp } from '../app'
+import { bootApp, pointer, settle, type BootedApp } from '../../support/app'
 
 let app: BootedApp
 

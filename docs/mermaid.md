@@ -27,17 +27,17 @@ stay with the modules that own them.
 `enterDiagramEditMode()`, `exitDiagramEditMode()` and
 `toggleDiagramEditMode()`. They are registered into `BLOCK_MODE_HANDLERS`, so
 they are wired to the cluster's Edit/Done button, Alt+click, and the Edit/Done
-context-menu items in `frontend/contextMenuController.ts`.
+context-menu items in `frontend/app/context-menu-controller.ts`.
 
 **A diagram has no zoom of its own.** It is drawn at its natural width
-(`responsifySvg`) and the document's one zoom (`frontend/zoom.ts`,
+(`responsifySvg`) and the document's one zoom (`frontend/app/zoom.ts`,
 `Ctrl`+`+`/`-`/`0`) scales it. `MermaidDiagramOptions` carries no control sink,
 and the block's cluster holds only its mode buttons.
 
 ## Mermaid files
 
 A `.mmd` or `.mermaid` file is bare diagram source, with no fence, because
-that is what other Mermaid tools read. `frontend/documentFormat.ts` converts between
+that is what other Mermaid tools read. `frontend/documents/document-format.ts` converts between
 the file's text and the editor's markdown, and every load and save goes through
 it: open, save and Save As, rename, revert, the changed-on-disk reload, Take
 theirs and Compare, version history (its diff and restore), Insert text file and
@@ -57,7 +57,7 @@ the status bar's word count.
 - Saving a Mermaid file under a `.md` name writes the fenced markdown, and a
   markdown document that is a single diagram saves to `.mmd` as bare source.
 
-`frontend/documentFormat.test.ts` covers the byte-for-byte cases through a real
+`frontend/documents/document-format.test.ts` covers the byte-for-byte cases through a real
 editor.
 
 ## `DiagramSession`
@@ -206,7 +206,7 @@ the zoom. A `left`/`top`/`width` written on an absolutely positioned child is in
 *document* pixels, which the browser multiplies again on the way out.
 
 `place()` therefore divides every viewport measurement by
-`effectiveZoom(this.preview)` (`frontend/zoom.ts` returns the product of the computed
+`effectiveZoom(this.preview)` (`frontend/app/zoom.ts` returns the product of the computed
 `zoom` of every ancestor, since `zoom` is not inherited and a descendant
 reports `1`). `scrollLeft` is left alone because it is already in document
 pixels.

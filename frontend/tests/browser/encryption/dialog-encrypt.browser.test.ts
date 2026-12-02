@@ -8,7 +8,7 @@
 
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
-import { bootApp, center, pointer, waitFor, type BootedApp } from '../app'
+import { bootApp, center, pointer, waitFor, type BootedApp } from '../../support/app'
 import {
   BLOCK_PASSWORD,
   blockWith,
@@ -17,7 +17,7 @@ import {
   press,
   revealedText,
   type,
-} from '../edit-helpers'
+} from '../../support/edit-helpers'
 
 let app: BootedApp
 

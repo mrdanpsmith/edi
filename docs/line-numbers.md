@@ -26,7 +26,7 @@ document as it would be saved; the dialog and the copy's status message both
 say so.
 
 A Mermaid file (`.mmd`, `.mermaid`) is bare diagram source on disk, but the
-editor sees it with an opening fence (`frontend/documentFormat.ts`). The map's
+editor sees it with an opening fence (`frontend/documents/document-format.ts`). The map's
 `offset` of 1 takes that line off both directions.
 
 Go to Line commits an open source buffer first (`commitSourceMode`): its edit
@@ -86,7 +86,7 @@ shell enables it with Copy File Path (`canCopyPath`).
 
 Both commands are page commands in the Edit menu, so their `QAction`s carry no
 shortcut (see the module docstring of `backend/menubar.py`). The page takes Go to
-Line's keys in the **capture phase** (`onLineKey` in `frontend/main.ts`), as it does
+Line's keys in the **capture phase** (`onLineKey` in `frontend/app/main.ts`), as it does
 `Ctrl+A`: inside a code block CodeMirror binds `Mod-l` to "select line", and the
 dialog opens on that CodeMirror's selection. `Ctrl+G` is the Windows and Linux
 convention for Go to Line; on macOS it is the Control key, and `Cmd+G` is left

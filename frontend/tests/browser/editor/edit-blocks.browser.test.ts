@@ -7,8 +7,8 @@
 // (block keymaps before the base keymap, history before the input-rule undo).
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { bootApp, settle, type BootedApp } from '../app'
-import { MOD, blockTypes, caretAfter, emptyDocument, md, press, type } from '../edit-helpers'
+import { bootApp, settle, type BootedApp } from '../../support/app'
+import { MOD, blockTypes, caretAfter, emptyDocument, md, press, type } from '../../support/edit-helpers'
 
 let app: BootedApp
 

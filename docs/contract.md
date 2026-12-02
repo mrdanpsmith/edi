@@ -4,7 +4,7 @@
 the Python ↔ TypeScript boundary as bare strings:
 
 - **menu commands** — `window.ediMenuCommand("…")` from `backend/menubar.py`
-  into `MenuCommands` in `frontend/menus.ts`;
+  into `MenuCommands` in `frontend/app/menus.ts`;
 - **bridge methods** — the `invoke('…')`/`invokeStream('…')` names against
   `Bridge._handlers` in `backend/bridge.py`;
 - **the preference defaults**;
@@ -28,7 +28,7 @@ Each side checks itself against the manifest:
 
 - `tests/test_contract.py` checks Python's `_handlers`, the **built menubar**,
   `DEFAULTS`/`NAMES` and the bridge's error codes;
-- `frontend/contract.ts` and `frontend/contract.test.ts` check the page at typecheck
+- `frontend/shell/contract.ts` and `frontend/shell/contract.test.ts` check the page at typecheck
   time.
 
 Payload *schemas* are deliberately not in the manifest. It is names only.

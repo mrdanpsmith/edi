@@ -7,11 +7,11 @@
 
 import { EditorView as CMEditorView } from '@codemirror/view'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { bootApp, settle, waitFor, type BootedApp } from '../app'
-import { MOD, caretAfter, contextMenuItem, press, type } from '../edit-helpers'
+import { bootApp, settle, waitFor, type BootedApp } from '../../support/app'
+import { MOD, caretAfter, contextMenuItem, press, type } from '../../support/edit-helpers'
 import { BLOCK_MODE_SOURCE_CLASS } from '../../../editor/blocks/block-modes'
 import { LINE_FLASH_CLASS } from '../../../lines/flash'
-import { getActive } from '../../../state'
+import { getActive } from '../../../app/state'
 
 const PATH = '/docs/review.md'
 

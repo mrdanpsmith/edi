@@ -8,7 +8,7 @@ import {
   removeKanbanCard,
 } from './kanban-model'
 import type { KanbanDoc, KanbanSlots } from './kanban-model'
-import { promptForKanbanDelete } from '../urlDialog'
+import { promptForKanbanDelete } from '../app/dialogs'
 import {
   DRAG_CARD_CLASS,
   DRAG_COLUMN_CLASS,

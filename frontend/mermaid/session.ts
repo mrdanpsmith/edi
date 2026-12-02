@@ -43,7 +43,7 @@
  * have moved an overlay, and keeps asking while a placement moves something.
  */
 
-import { effectiveZoom } from '../zoom'
+import { effectiveZoom } from '../app/zoom'
 
 // ── the field's own classes and sizes ─────────────────────────────────────
 

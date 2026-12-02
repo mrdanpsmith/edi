@@ -3,7 +3,7 @@
  *
  * A run's output is drawn by the block's node view, and node views do not
  * outlive the state they were built for: switching tabs swaps the editor state
- * (`frontend/tabs.ts` keeps one per tab), which rebuilds every node view, and the
+ * (`frontend/app/tabs.ts` keeps one per tab), which rebuilds every node view, and the
  * output went with them. Kept here, in plugin state, the record travels with
  * its tab's state and the rebuilt view draws it again (`RunnableBlockNodeView`).
  *

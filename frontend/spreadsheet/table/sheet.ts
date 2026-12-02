@@ -7,7 +7,7 @@ import { documentFunctionsFor, formulaEnvFor, subscribeFormulaEnv } from '../for
 import { subscribeSearchChanges } from '../../find/search'
 import { undoNoScroll, redoNoScroll, undoDepth, redoDepth } from 'prosemirror-history'
 import { deleteFormulaRefs, insertFormulaRefs, remapFormulaRefs } from '../series'
-import { copyText, readText } from '../../clipboard'
+import { copyText, readText } from '../../shell/clipboard'
 import { showsSource } from '../../editor/blocks/block-view'
 import {
   attachBlockControls,
@@ -21,7 +21,7 @@ import {
 } from '../cell-formatting'
 import { caretBeside } from '../../editor/blocks/press'
 import { maskedFieldToMarkdown, primeMaskedFieldReveal, promptForNewSecret } from '../../encryption/masked-field'
-import { ContextMenu, type ContextMenuEntry } from '../../contextmenu'
+import { ContextMenu, type ContextMenuEntry } from '../../app/context-menu'
 import { TableSelection } from './selection'
 import { CellEditingController, type CellEditingHost } from './editing'
 import { TableRenderer, type TableRenderHost } from './render'
@@ -735,7 +735,7 @@ export class TableNodeView implements NodeView, InlineCellHost {
     const key = event.key
 
     // `Ctrl+A` never arrives: the window takes it first and routes it, like Edit →
-    // Select All, to `selectAllCells` (`editController.ts`).
+    // Select All, to `selectAllCells` (`app/edit-controller.ts`).
 
     if (mod && key.toLowerCase() === 'd') {
       event.preventDefault()

@@ -11,7 +11,7 @@
 // `pointer.startDrag` so the preview can be read before the release.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { bootApp, center, pointer, settle, waitFor, type BootedApp } from '../app'
+import { bootApp, center, pointer, settle, waitFor, type BootedApp } from '../../support/app'
 import {
   KANBAN,
   KANBAN_TRAILING_EMPTY,

@@ -16,7 +16,7 @@
  * Settings › Forget Allowed Image Sites… takes the answers back. Outside the shell
  * (`vite dev` in a browser) nothing is held back.
  */
-import { inNativeShell, invoke } from '../bridge'
+import { inNativeShell, invoke } from '../shell/bridge'
 import { BLOCKED_IMAGE_SRC, remoteImageHost } from './image'
 
 const allowed = new Set<string>()

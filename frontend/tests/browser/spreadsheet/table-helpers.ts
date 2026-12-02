@@ -4,7 +4,7 @@
 // every gesture is trusted input through `pointer` / `userEvent`.
 
 import { userEvent } from 'vitest/browser'
-import { center, pointer, settle, waitFor, type BootedApp, type Point } from '../app'
+import { center, pointer, settle, waitFor, type BootedApp, type Point } from '../../support/app'
 
 /**
  * The platform's command modifier. ProseMirror's `Mod-` keymaps read Meta on a

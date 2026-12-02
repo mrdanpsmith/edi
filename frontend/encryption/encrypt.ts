@@ -18,7 +18,7 @@
  */
 import { NodeSelection, type EditorState } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
-import { showError } from '../bridge'
+import { showError } from '../shell/bridge'
 import { deriveSealingKey, sealWithKey } from './crypto'
 import { promptForEncrypt } from './password-dialog'
 import { formulaEnvFor } from '../spreadsheet/formulas/definitions'

@@ -24,17 +24,17 @@ import {
   spreadsheetMenuEntries,
   tableFormOf,
 } from './table'
-import { ContextMenu, type ContextMenuEntry } from '../../contextmenu'
+import { ContextMenu, type ContextMenuEntry } from '../../app/context-menu'
 import { formulaDefsPlugin } from '../formulas/definitions'
 import { getActiveCellHost } from '../cell-formatting'
 import { encryptField } from '../../encryption/crypto'
 import { createBlockEditor } from '../../editor/editor'
-import { copyText, readText } from '../../clipboard'
+import { copyText, readText } from '../../shell/clipboard'
 
 // The cell menu writes through the app's clipboard bridge, which jsdom has no
 // bridge (or navigator.clipboard) for.
-vi.mock('../../clipboard', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../clipboard')>()
+vi.mock('../../shell/clipboard', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../shell/clipboard')>()
   return { ...actual, copyText: vi.fn(() => Promise.resolve(true)), readText: vi.fn(() => Promise.resolve('1')) }
 })
 

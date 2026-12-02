@@ -4,7 +4,7 @@ import { NodeSelection, TextSelection } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 
 import { blockModeFor, commitSourceMode, enterSourceMode, modeFor } from '../editor/blocks/block-modes'
-import { documentFormat } from '../documentFormat'
+import { documentFormat } from '../documents/document-format'
 import { markdownWithSpans } from '../editor/editor'
 import { flashNodes } from './flash'
 import {

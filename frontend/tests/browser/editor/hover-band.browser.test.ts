@@ -8,7 +8,7 @@
 // `getComputedStyle(block, '::before')` with real layout, which jsdom lacks.
 
 import { afterEach, describe, expect, it } from 'vitest'
-import { bootApp, center, pointer, settle, waitFor, type BootedApp } from '../app'
+import { bootApp, center, pointer, settle, waitFor, type BootedApp } from '../../support/app'
 import {
   bandOf,
   hasBand,
@@ -18,7 +18,7 @@ import {
   topBlocks,
   waitForDiagrams,
   waitForSelector,
-} from '../block-helpers'
+} from '../../support/block-helpers'
 
 let app: BootedApp
 

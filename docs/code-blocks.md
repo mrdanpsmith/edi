@@ -25,7 +25,7 @@ stays that until Edi renders HTML.
   is never run, whatever its first line.
 - Backspace at its start turns it into paragraphs, as for any code block.
 - Moving a document rebases the relative references in its text
-  (`frontend/relink.ts`), as for a link.
+  (`frontend/documents/relink.ts`), as for a link.
 - The clipboard's HTML marks it `pre[data-raw]`, so it pastes back raw.
   `[data-source-block]`, the form older builds wrote, is read as raw too.
 
@@ -112,7 +112,7 @@ Inside a code block that splice would merge the first line into the code and
 put the rest after the block, so code blocks are answered before it.
 
 `pasteIntoCode` (`frontend/editor/paste.ts`) answers first on every route (Edit → Paste
-in `editController.ts`, Paste as Markdown, and the URL-linking `handlePaste`):
+in `frontend/app/edit-controller.ts`, Paste as Markdown, and the URL-linking `handlePaste`):
 when the selection is wholly inside one code block, the clipboard's characters
 go in as text, line endings normalised to `\n`, nothing linked or parsed. Edit →
 Paste prefers the `text/plain` leg there, because an Edi copy's markdown leg
@@ -267,7 +267,7 @@ Markdown and "is anything selected" ask it before the editor; Cut does nothing
 there, and the context menu disables it.
 
 **A right-click in the output opens the context menu without moving focus**
-(`preserveFocus`, `onContextMenu` in `frontend/main.ts`), as one in a spreadsheet
+(`preserveFocus`, `onContextMenu` in `frontend/app/main.ts`), as one in a spreadsheet
 cell's input does. The menu otherwise takes focus and hands it back when an item
 is picked, and the editor getting focus back writes its own selection into the
 page: the reader's selection goes, and QtWebEngine scrolls to the editor's caret,

@@ -227,7 +227,7 @@ class MainWindow(QMainWindow):
     def _preferences_source(self) -> str:
         """The page's preferences, as one line of JavaScript.
 
-        A global rather than a call: ``frontend/preferences.ts`` reads it at module
+        A global rather than a call: ``frontend/app/preferences.ts`` reads it at module
         load, before the bridge exists. Every value is a float or a bool and
         every key the store's own name, so ``json.dumps`` is safe to inline.
         """

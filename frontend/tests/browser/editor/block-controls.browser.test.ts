@@ -13,7 +13,7 @@
 // jsdom has no layout, so none of this can live in a unit test.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { bootApp, center, pointer, settle, waitFor, type BootedApp } from '../app'
+import { bootApp, center, pointer, settle, waitFor, type BootedApp } from '../../support/app'
 import {
   control,
   controlLabels,
@@ -26,7 +26,7 @@ import {
   topBlocks,
   waitForDiagrams,
   waitForSelector,
-} from '../block-helpers'
+} from '../../support/block-helpers'
 
 let app: BootedApp
 

@@ -13,12 +13,12 @@ import {
   saveMermaidAsImage,
 } from './mermaid'
 
-vi.mock('../bridge', () => ({
+vi.mock('../shell/bridge', () => ({
   hasBridge: vi.fn(() => true),
   invoke: vi.fn(() => Promise.resolve()),
 }))
 
-vi.mock('../files', () => ({
+vi.mock('../documents/files', () => ({
   pickImageSavePath: vi.fn(() => Promise.resolve('/tmp/diagram.png')),
   writeBinaryFile: vi.fn(() => Promise.resolve()),
 }))
@@ -30,11 +30,11 @@ vi.mock('mermaid', () => ({
   },
 }))
 
-import { applyZoom } from '../zoom'
+import { applyZoom } from '../app/zoom'
 
 import * as mermaidModule from 'mermaid'
-import * as bridgeModule from '../bridge'
-import * as filesModule from '../files'
+import * as bridgeModule from '../shell/bridge'
+import * as filesModule from '../documents/files'
 
 const mermaid = vi.mocked(mermaidModule.default)
 

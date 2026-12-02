@@ -10,7 +10,7 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { bootApp, center, pointer, settle, waitFor, type BootedApp } from '../app'
+import { bootApp, center, pointer, settle, waitFor, type BootedApp } from '../../support/app'
 import {
   caretParagraphText,
   charBox,
@@ -18,7 +18,7 @@ import {
   pressControl,
   topBlocks,
   waitForSelector,
-} from '../block-helpers'
+} from '../../support/block-helpers'
 
 let app: BootedApp
 

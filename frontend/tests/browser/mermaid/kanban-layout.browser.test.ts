@@ -13,7 +13,7 @@
 // the unwrapped text.
 
 import { afterEach, beforeEach, expect, it } from 'vitest'
-import { bootApp, waitFor, type BootedApp } from '../app'
+import { bootApp, waitFor, type BootedApp } from '../../support/app'
 
 const UNBREAKABLE = 'VERY LONG TEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEXT'
 

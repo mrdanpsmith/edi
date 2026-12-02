@@ -31,8 +31,8 @@ import { MERMAID_TYPE } from '../markdown/remark/mermaid'
 import { markdownToProse, serializeBlock } from '../markdown/markdown'
 import { createBlockCodeMirror } from '../code/codemirror'
 import type { BlockCodeMirror } from '../code/codemirror'
-import { showError } from '../bridge'
-import { promptForKanbanColumns } from '../urlDialog'
+import { showError } from '../shell/bridge'
+import { promptForKanbanColumns } from '../app/dialogs'
 
 export const mermaidSchema = {
   group: 'block',

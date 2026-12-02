@@ -12,8 +12,8 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { bootApp, center, pointer, settle, waitFor, type BootedApp } from '../app'
-import { MOD, press, type } from '../edit-helpers'
+import { bootApp, center, pointer, settle, waitFor, type BootedApp } from '../../support/app'
+import { MOD, press, type } from '../../support/edit-helpers'
 
 const FLOW = 'graph TD\n  A[Alpha]\n  B[Beta]\n  A -->|Yes| B'
 const SEQUENCE =

@@ -7,7 +7,7 @@
 import { defineConfig, mergeConfig } from 'vitest/config'
 import { playwright } from '@vitest/browser-playwright'
 import viteConfig from './vite.config.ts'
-import { browserCommands } from './frontend/tests/browser/commands.ts'
+import { browserCommands } from './frontend/tests/support/commands.ts'
 
 const TEST_EXCLUDE = ['**/node_modules/**', '**/.cache/**', '**/.npm/**', '**/dist/**', '**/dist-app/**', '**/build/**', '**/coverage-py/**']
 
@@ -38,8 +38,8 @@ export default mergeConfig(
             name: 'browser',
             include: ['frontend/tests/browser/**/*.browser.test.ts'],
             // Installs window.bridge before any test file (and so before
-            // frontend/bridge.ts) loads; see frontend/tests/browser/fake-bridge.ts.
-            setupFiles: ['./frontend/tests/browser/fake-bridge.ts'],
+            // frontend/shell/bridge.ts) loads; see frontend/tests/support/fake-bridge.ts.
+            setupFiles: ['./frontend/tests/support/fake-bridge.ts'],
             browser: {
               enabled: true,
               headless: true,

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { MERMAID_CDN_INTEGRITY, MERMAID_CDN_URL, MERMAID_CDN_VERSION } from './cdn'
-import { buildExportHtml } from '../export'
+import { buildExportHtml } from '../documents/export'
 
 const MERMAID_DIR = resolve(import.meta.dirname, '../../node_modules/mermaid')
 
