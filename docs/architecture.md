@@ -114,7 +114,7 @@ reaches outside it have explicit limits:
   `index.html` carries a Content-Security-Policy that allows only the app's own
   bundle (`script-src 'self'`, no inline script, handlers or string evaluation)
   and no plugins, frames, `<base>` or form posts. It is the backstop behind every
-  place the page builds HTML; `backend/tests/window/test_window.py`
+  place the page builds HTML; `backend/tests/window/test_shell.py`
   (`test_page_refuses_injected_script`) checks it in the real WebEngine. Test
   probes go through `runJavaScript`, which the policy does not cover, never
   through an `eval` in the page.

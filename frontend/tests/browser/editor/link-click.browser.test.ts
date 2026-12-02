@@ -1,7 +1,7 @@
 // Link clicks with real, trusted mouse input.
 //
 // Ported from `test_right_click_edits_a_link_and_never_opens_it` in
-// `backend/tests/window/test_window.py`. jsdom cannot run this: ProseMirror resolves a
+// `backend/tests/window/test_editing.py`. jsdom cannot run this: ProseMirror resolves a
 // click through `posAtCoords`, which needs a hit test, and the Qt suite has to
 // synthesise the events in JavaScript because `QTest` input never reaches the
 // page. Here Playwright presses the real mouse buttons.

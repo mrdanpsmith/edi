@@ -26,7 +26,7 @@ upgrade changing its SVG markup or grammar. Narrow it with ``-k``, e.g.
 ``pytest backend/tests/window/test_mermaid_templates.py -k "label_renames and Kanban"``.
 
 The render helpers live in backend/tests/window/mermaid_render.py: the mermaid visual editing
-tests at the end of tests/test_window.py share them, rendering in that module's
+tests in backend/tests/window/test_mermaid.py share them, rendering in the session's
 already-open window instead of paying for another WebEngine page.
 
 Requires ``dist/`` (see AGENTS.md) and a headless Qt (conftest handles both).

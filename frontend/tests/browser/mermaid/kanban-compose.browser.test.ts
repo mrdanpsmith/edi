@@ -7,7 +7,7 @@
 // `test_kanban_drawn_slot_composes_a_wrapping_title`,
 // `test_kanban_titles_holding_delimiters_stay_editable` (the slot half) and
 // the add half of `test_kanban_menu_and_drawn_add_and_delete_columns` in
-// `backend/tests/window/test_window.py`. The slots are laid out by mermaid, the field
+// `backend/tests/window/test_mermaid.py`. The slots are laid out by mermaid, the field
 // is placed over them from real boxes, and the keys are real keystrokes, so
 // Shift+Enter is a real Shift held over a real Enter rather than a flag on a
 // synthesised event.

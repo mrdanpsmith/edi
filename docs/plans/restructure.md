@@ -414,7 +414,8 @@ rather than at one of 760 import lines.
 6. **Docs, and clearing up.** Trim the repository map in
    `docs/architecture.md`, update the documentation map and rules in
    `AGENTS.md`, and fix the moved paths in `docs/development.md`. Delete the
-   move script, `scripts/moves/` and this plan: they describe the move, not the
+   move script, `scripts/moves/`, the split script
+   (`scripts/split_window_tests.py`) and this plan: they describe the move, not the
    project, and git history keeps them.
 
 Steps 2 and 3 are independent; 4 to 6 need 2.

@@ -1,6 +1,6 @@
 // Kanban drag and drop with a real, trusted mouse.
 //
-// Ported from the card and column drag tests in `backend/tests/window/test_window.py`
+// Ported from the card and column drag tests in `backend/tests/window/test_mermaid.py`
 // (`test_kanban_label_edit_and_card_drag`, `..._drag_shows_the_slot_before_the_release`,
 // `..._drop_line_stays_above_the_drawn_slot`, `..._column_drag_reorders_the_board`,
 // `..._column_line_stays_left_of_the_drawn_column_slot`,

@@ -83,7 +83,7 @@ afterEach(() => {
  *
  * The markers go on real nodes rather than a stand-in, because what is under test is the
  * *question* — content first, then margin — and `TablePlainView` writes exactly these two class
- * names onto exactly these two elements (`tests/test_window.py` pins that wiring end to end).
+ * names onto exactly these two elements (`backend/tests/window/test_editing.py` pins that wiring end to end).
  *
  * **On a list item, and that is not incidental**: the element has to be able to *contain* another
  * element and still be findable by `posAtDOM`, and a `<table>` or a `<p>` cannot — a child

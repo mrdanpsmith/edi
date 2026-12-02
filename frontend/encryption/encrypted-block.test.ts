@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import type { EditorView } from 'prosemirror-view'
 import { createBlockEditor } from '../editor/editor'
 import { decryptField, encryptField, openEnvelope, openWithKey } from './crypto'
 import { promptForPassword } from './password-dialog'
@@ -244,33 +245,53 @@ describe('encrypted_block', () => {
   })
 })
 
+// Unlocking derives the key (PBKDF2, 600,000 iterations), and a persist is a
+// 600 ms debounce and then an encryption, so how long these take depends on the
+// machine: seconds under the CI image's emulation. They wait for what they
+// assert, not for a fixed time, and allow for the derivation.
+const PERSIST_TIMEOUT = 15_000
+
+/** Open the block's Show view and tick its first checkbox. */
+async function editInsideShow(): Promise<void> {
+  interactionButton().click()
+  const input = await vi.waitFor(
+    () => {
+      const found = document.querySelector<HTMLInputElement>('.encrypted-block-reveal input[data-task-check]')
+      if (!found) throw new Error('the Show view has not opened')
+      return found
+    },
+    { timeout: PERSIST_TIMEOUT },
+  )
+  input.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+}
+
+/** Wait until the block's stored ciphertext is no longer `before`. */
+async function persisted(view: EditorView, before: string): Promise<string> {
+  return vi.waitFor(
+    () => {
+      const after = String(view.state.doc.firstChild?.attrs.content ?? '')
+      expect(after).not.toBe(before)
+      return after
+    },
+    { timeout: PERSIST_TIMEOUT, interval: 50 },
+  )
+}
+
 it('editing inside Show persists by re-encrypting the block', async () => {
   const editor = await editorWithEncrypted('- [ ] one\n- [x] two')
   const view = editor.getView()
   const before = String(view.state.doc.firstChild?.attrs.content ?? '')
-  const toggleBtn = interactionButton()
-  toggleBtn.click()
-  await tick()
-  const input = document.querySelector<HTMLInputElement>('.encrypted-block-reveal input[data-task-check]')!
-  input.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-  // persist debounce is 600 ms; encryption adds time on top.
-  await new Promise((r) => setTimeout(r, 1500))
-  const after = String(view.state.doc.firstChild?.attrs.content ?? '')
-  expect(after).not.toBe(before)
+  await editInsideShow()
+  expect(await persisted(view, before)).not.toBe(before)
   editor.destroy()
-})
+}, 2 * PERSIST_TIMEOUT)
 
 it('Show view stays open across the persist cycle', async () => {
   const editor = await editorWithEncrypted('- [ ] one\n- [x] two')
   const view = editor.getView()
   const before = String(view.state.doc.firstChild?.attrs.content ?? '')
-  interactionButton().click()
-  await tick()
-  const input = document.querySelector<HTMLInputElement>('.encrypted-block-reveal input[data-task-check]')!
-  input.dispatchEvent(new MouseEvent('click', { bubbles: true }))
-  await new Promise((r) => setTimeout(r, 1500))
+  await editInsideShow()
+  await persisted(view, before)
   expect(document.querySelector('.encrypted-block-reveal')).toBeTruthy()
-  const after = String(view.state.doc.firstChild?.attrs.content ?? '')
-  expect(after).not.toBe(before)
   editor.destroy()
-})
+}, 2 * PERSIST_TIMEOUT)

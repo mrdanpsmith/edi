@@ -3,7 +3,7 @@
 // Ported from `test_kanban_editors_sit_on_their_slots_when_the_document_is_magnified`,
 // the zoom half of `test_kanban_drawn_slot_creates_a_card` and
 // `test_the_chrome_follows_the_board_when_the_window_is_resized` in
-// `backend/tests/window/test_window.py`. `zoom:` makes `getBoundingClientRect()` answer
+// `backend/tests/window/test_mermaid.py`. `zoom:` makes `getBoundingClientRect()` answer
 // in viewport pixels while an overlay's `left`/`top`/`width` are document
 // pixels; only a real layout engine applies both, so this is where a placement
 // that mixes the two spaces shows.

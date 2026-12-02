@@ -1,7 +1,7 @@
 """Where the app actions (About, Check for Updates, Settings, Quit) go, per platform.
 
 Built with ``sys.platform`` set to each value, so both layouts are checked on
-every host: `backend/tests/window/test_window.py` sees only the one it runs on.
+every host: `backend/tests/window/test_shell.py` sees only the one it runs on.
 """
 
 from __future__ import annotations

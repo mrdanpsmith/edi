@@ -30,7 +30,17 @@ def window(qapp):
     win = MainWindow()
     win.resize(1280, 800)
     win.show()
+    wait_for_page(win)
+    yield win
+    win.close()
 
+
+def wait_for_page(win) -> None:
+    """Wait until the page's bridge answers, then inject the test harness.
+
+    Run once the window first loads, and again after any reload, which starts a
+    page with no harness in it.
+    """
     state = {"ready": False}
 
     def probe():
@@ -59,9 +69,6 @@ def window(qapp):
 
     win._web.page().runJavaScript(harness_js(), _on_injected)
     _pump_until(lambda: injected["done"], timeout=5.0)
-
-    yield win
-    win.close()
 
 
 #: Moves the page's clock past ProseMirror's double-click window (500ms) and

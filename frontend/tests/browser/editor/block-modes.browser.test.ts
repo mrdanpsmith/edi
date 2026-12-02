@@ -5,7 +5,7 @@
 // `test_a_non_visual_mode_is_a_dashed_outline_whatever_the_mode`,
 // `test_a_block_in_a_non_visual_mode_is_never_marked_in_red` and
 // `test_alt_click_outside_a_working_state_closes_it` in
-// `backend/tests/window/test_window.py`, which dispatch synthetic MouseEvents with
+// `backend/tests/window/test_editing.py`, which dispatch synthetic MouseEvents with
 // `altKey: true`. Here the press goes through hit testing (which element is
 // under the pointer decides which block toggles), which jsdom cannot do.
 //

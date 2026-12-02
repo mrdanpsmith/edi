@@ -1,7 +1,7 @@
 // The hover band: the faint row behind the block under the pointer, which
 // answers "which block would Alt+click alter?".
 //
-// Ported from the `test_the_hover_band_*` tests in `backend/tests/window/test_window.py`.
+// Ported from the `test_the_hover_band_*` tests in `backend/tests/window/test_editing.py`.
 // The Qt suite cannot hover (a synthesised event never sets `:hover`), so it
 // re-injects the band's declarations under a probe class. Here the mouse
 // really hovers, so these read the band the shipped `:hover` rule generates:

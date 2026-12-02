@@ -99,7 +99,12 @@ also reports coverage from `pyproject.toml`'s `addopts`:
 - `coverage-py/cobertura-coverage.xml`;
 - browsable HTML at `coverage-py/html/index.html`.
 
-`backend/tests/window/test_window.py` is the real-WebEngine suite. It needs `dist/` and
+`backend/tests/window/` is the real-WebEngine suite: `test_shell.py` (menus,
+dialogs, Settings, recents and what the page may load and run), `test_editing.py`
+(the page itself) and `test_mermaid.py` (diagrams and boards). They share one
+window for the whole session (`conftest.py`), so a test must not rely on what
+an earlier one left open; `test_shell.py` reloads the page before its tests,
+because several of them check what an empty window offers. The suite needs `dist/` and
 the harness the tests inject into the page, `dist/harness.js`; `npm run
 build:test` builds both, and the suite fails fast with a clear message if
 either is missing. `npm run build` alone does not build the harness: it is
@@ -116,13 +121,13 @@ There are three tiers of tests, from cheapest to most faithful:
 | Tier | Where | Runs in | Use it for |
 | --- | --- | --- | --- |
 | Unit | `frontend/**/*.test.ts` | Vitest + jsdom (`unit` project) | Logic, document transforms, anything without layout. |
-| Browser | `frontend/tests/browser/*.browser.test.ts` | Vitest browser mode, headless Chromium via Playwright (`browser` project) | Frontend behaviour that needs real layout or input: hit tests (`posAtCoords`), geometry, Mermaid/kanban drawing, real mouse buttons and keys. |
+| Browser | `frontend/tests/browser/**/*.browser.test.ts` | Vitest browser mode, headless Chromium via Playwright (`browser` project) | Frontend behaviour that needs real layout or input: hit tests (`posAtCoords`), geometry, Mermaid/kanban drawing, real mouse buttons and keys. |
 | Window | `backend/tests/window/` | pytest + real QtWebEngine | Anything that needs the Python shell: the bridge, menus, dialogs, file IO, preferences, QtWebEngine-specific behaviour. |
 
 Prefer the cheapest tier that can observe the behaviour. jsdom has no layout,
 which is why `frontend/tests/unit-setup.ts` stubs `elementFromPoint`, `scrollIntoView`
 and `ResizeObserver`; a test that needs those to be real belongs in the browser
-tier, not in `test_window.py`.
+tier, not in `backend/tests/window/`.
 
 `install-deps.sh` downloads the browser. After a Playwright upgrade, or on a
 checkout set up before this existed, fetch it again:

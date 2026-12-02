@@ -301,7 +301,7 @@ and its output is not kept.
 | Raw blocks and raw inline code: parse, serialize, paste | `frontend/markdown/markdown.test.ts`, `frontend/markdown/schema.test.ts` | `frontend/tests/browser/code/code-block-keys.browser.test.ts`, `frontend/tests/browser/code/code-block-mouse.browser.test.ts` (`raw block`) |
 | Frame press and drags | — | `frontend/tests/browser/code/code-block-mouse.browser.test.ts` |
 | Run output: colors, `\r` and cursor moves, the error mark | `frontend/code/terminal.test.ts`, `frontend/code/runnable-block.test.ts` | — (the run's terminal: `backend/tests/running/test_exec.py`) |
-| Selecting and copying run output | `frontend/code/run-output-selection.test.ts` | `frontend/tests/browser/code/run-output.browser.test.ts`; the scroll in QtWebEngine: `backend/tests/window/test_window.py` |
+| Selecting and copying run output | `frontend/code/run-output-selection.test.ts` | `frontend/tests/browser/code/run-output.browser.test.ts`; the scroll in QtWebEngine: `backend/tests/window/test_editing.py` |
 | Run output kept across a tab switch | `frontend/code/runnable-block.test.ts` (`a finished run kept with its tab`) | — |
 
 The focus, caret and pointer behaviour only exists with real layout and input,
@@ -310,7 +310,7 @@ CodeMirror line's text is split across highlight tokens, so those tests aim at
 `.cm-line` boxes rather than `charBox`.
 
 **The keys are also gated in QtWebEngine with real key events**:
-`backend/tests/window/test_window.py::test_code_block_keys_with_real_key_events`, for
+`backend/tests/window/test_editing.py::test_code_block_keys_with_real_key_events`, for
 both renderers. Real keys reach the page when they are sent to the web view's
 `focusProxy()`, the widget QtWebEngine reads input from; `qtbot.keyClick` on the
 window does not reach it. A synthetic `KeyboardEvent` only exercises

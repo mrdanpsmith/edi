@@ -3,7 +3,7 @@
 // Ported from `test_a_press_in_a_document_with_nowhere_to_type_creates_nothing`,
 // `test_every_press_in_every_block_classifies_and_the_two_refusals_hold` and
 // `test_a_block_marker_typed_in_front_of_a_paragraph_keeps_its_words` in
-// `backend/tests/window/test_window.py`. Those synthesise MouseEvents at an element and
+// `backend/tests/window/test_editing.py`. Those synthesise MouseEvents at an element and
 // `execCommand('insertText')`; here the presses are trusted mouse input at
 // exact coordinates (so `posAtCoords` and the hit test decide, as for a
 // person) and the keys are real keystrokes. jsdom has no hit test.

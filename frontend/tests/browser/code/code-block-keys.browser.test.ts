@@ -1,7 +1,7 @@
 // Arrow keys leave a code block's CodeMirror views, with real key presses.
 //
 // Ported from `test_arrow_keys_leave_a_code_blocks_visual_and_source_views`
-// in `backend/tests/window/test_window.py`, which dispatches synthetic keydowns. A
+// in `backend/tests/window/test_editing.py`, which dispatches synthetic keydowns. A
 // grammar-backed code block is an embedded CodeMirror whose own arrow keymap
 // prevents the default even where its cursor cannot move, so the exit has to
 // come from `arrowExitBindings` (`frontend/code/codemirror.ts`) and

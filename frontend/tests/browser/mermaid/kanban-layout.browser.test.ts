@@ -1,7 +1,7 @@
 // Kanban card geometry, measured by a real layout engine.
 //
 // Ported from `test_unbreakable_kanban_titles_stay_inside_their_cards` in
-// `backend/tests/window/test_window.py`. jsdom computes no boxes, so this could only
+// `backend/tests/window/test_mermaid.py`. jsdom computes no boxes, so this could only
 // run against QtWebEngine before.
 //
 // A card is a fixed width (`kanban.sectionWidth`), so its title has to wrap

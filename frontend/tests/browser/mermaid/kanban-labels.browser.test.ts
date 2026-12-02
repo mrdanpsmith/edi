@@ -2,7 +2,7 @@
 //
 // Ported from the rename halves of `test_kanban_label_edit_and_card_drag` and
 // `test_kanban_titles_holding_delimiters_stay_editable` in
-// `backend/tests/window/test_window.py`, plus the field-to-field gestures the window
+// `backend/tests/window/test_mermaid.py`, plus the field-to-field gestures the window
 // suite cannot make: its synthesised clicks never move the focus, so the blur a
 // real press causes (or, on the drawing, does not cause) never happens there.
 

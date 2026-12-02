@@ -1,7 +1,7 @@
 // Deleting a card by dropping it on the bin, with a real mouse.
 //
 // Ported from `test_a_card_dropped_on_the_board_s_slot_column_is_deleted` and
-// `test_kanban_card_delete_asks_first` in `backend/tests/window/test_window.py`. The
+// `test_kanban_card_delete_asks_first` in `backend/tests/window/test_mermaid.py`. The
 // bin is the card slot in the drawn column at the end of the board: invisible
 // at rest, dressed for the length of a card's drag. Whether it is painted,
 // whether its words fit the box mermaid sized and whether the held card is

@@ -2,7 +2,7 @@
 
 The dialog on its own, with stand-ins for the setters and actions the window
 hands it. The window's wiring (which preference each option writes, what the
-page hears) is in `backend/tests/window/test_window.py`.
+page hears) is in `backend/tests/window/test_shell.py`.
 """
 
 from __future__ import annotations
