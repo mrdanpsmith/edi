@@ -10065,7 +10065,7 @@ def test_the_space_beside_a_table_is_white_space_not_part_of_the_table(window):
 
     # **A click in a cell is the browser's** — the cells are claimed, because a range inside
     # `contenteditable=false` is the browser's selection and the app's painter is per cell
-    # (`tableTextSelection.ts`). So a cell click is not how a table gets selected, and the
+    # (`frontend/spreadsheet/table-text-selection.ts`). So a cell click is not how a table gets selected, and the
     # claim here is only that it does not drag the block along with it.
     hit = _click_where(in_grid)
     assert hit.get("missing") is not True, hit

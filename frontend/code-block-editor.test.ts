@@ -16,7 +16,7 @@ import { Plugin } from 'prosemirror-state'
 import { blockNodeView, BLOCK_NODE_TYPES } from './blockview'
 import { codeBlockNodeViewPlugin } from './node/execblock'
 import { blockModePlugin } from './block-modes'
-import { formulaDefsPlugin } from './formulaDefs'
+import { formulaDefsPlugin } from './spreadsheet/formulas/definitions'
 import { EditorView as CMEditorView } from '@codemirror/view'
 
 function makeView(md: string) {

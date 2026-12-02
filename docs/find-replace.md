@@ -38,7 +38,7 @@ The document focus follows the search:
 - `SearchPanel.refresh()` re-applies only after a document swap;
 - Enter and Shift+Enter step through matches;
 - spreadsheet and plain-view tables scroll the cell under the match into view
-  (`onSearchChange`/`scrollActiveCellIntoView` in `frontend/node/table.ts`).
+  (`onSearchChange`/`scrollActiveCellIntoView` in `frontend/spreadsheet/table/table.ts`).
 
 Esc closes the bar. `Ctrl+F` opens find (the replace row hidden),
 `Ctrl+H` opens find and replace. The

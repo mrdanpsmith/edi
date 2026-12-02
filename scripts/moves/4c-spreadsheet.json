@@ -1,0 +1,42 @@
+{
+  "moves": [
+    ["frontend/spreadsheet.ts", "frontend/spreadsheet/spreadsheet.ts"],
+    ["frontend/spreadsheet-util.ts", "frontend/spreadsheet/pipe-table.ts"],
+    ["frontend/cellRef.ts", "frontend/spreadsheet/cell-ref.ts"],
+    ["frontend/series.ts", "frontend/spreadsheet/series.ts"],
+    ["frontend/import.ts", "frontend/spreadsheet/import.ts"],
+    ["frontend/inline-format.ts", "frontend/spreadsheet/cell-formatting.ts"],
+    ["frontend/inline-md.ts", "frontend/spreadsheet/cell-markdown.ts"],
+    ["frontend/tablecopy.ts", "frontend/spreadsheet/table-copy.ts"],
+    ["frontend/tableTextSelection.ts", "frontend/spreadsheet/table-text-selection.ts"],
+    ["frontend/styles/tables.css", "frontend/spreadsheet/tables.css"],
+
+    ["frontend/node/table.ts", "frontend/spreadsheet/table/table.ts"],
+    ["frontend/table.test.ts", "frontend/spreadsheet/table/table.test.ts"],
+    ["frontend/node/tableEditing.ts", "frontend/spreadsheet/table/editing.ts"],
+    ["frontend/node/tablePlain.ts", "frontend/spreadsheet/table/plain.ts"],
+    ["frontend/node/tableRender.ts", "frontend/spreadsheet/table/render.ts"],
+    ["frontend/node/tableSelection.ts", "frontend/spreadsheet/table/selection.ts"],
+    ["frontend/node/tableShared.ts", "frontend/spreadsheet/table/shared.ts"],
+    ["frontend/node/tableSheet.ts", "frontend/spreadsheet/table/sheet.ts"],
+
+    ["frontend/formulas.ts", "frontend/spreadsheet/formulas/formulas.ts"],
+    ["frontend/formula-builtins.ts", "frontend/spreadsheet/formulas/builtins.ts"],
+    ["frontend/formula-types.ts", "frontend/spreadsheet/formulas/types.ts"],
+    ["frontend/formula-values.ts", "frontend/spreadsheet/formulas/values.ts"],
+    ["frontend/formulaScanner.ts", "frontend/spreadsheet/formulas/scanner.ts"],
+    ["frontend/formulaDsl.ts", "frontend/spreadsheet/formulas/dsl.ts"],
+    ["frontend/formulaDefs.ts", "frontend/spreadsheet/formulas/definitions.ts"],
+    ["frontend/formulaAutocomplete.ts", "frontend/spreadsheet/formulas/autocomplete.ts"],
+    ["frontend/ediFormulaLanguage.ts", "frontend/spreadsheet/formulas/language.ts"],
+    ["frontend/formulaReference.ts", "frontend/spreadsheet/formulas/reference.ts"],
+    ["frontend/docs/formula-reference.md", "frontend/spreadsheet/formulas/reference.md"],
+
+    ["frontend/tests/browser/table-helpers.ts", "frontend/tests/browser/spreadsheet/table-helpers.ts"],
+    ["frontend/tests/browser/sheet-clipboard.browser.test.ts", "frontend/tests/browser/spreadsheet/sheet-clipboard.browser.test.ts"],
+    ["frontend/tests/browser/sheet-editing.browser.test.ts", "frontend/tests/browser/spreadsheet/sheet-editing.browser.test.ts"],
+    ["frontend/tests/browser/sheet-mode.browser.test.ts", "frontend/tests/browser/spreadsheet/sheet-mode.browser.test.ts"],
+    ["frontend/tests/browser/table-press.browser.test.ts", "frontend/tests/browser/spreadsheet/table-press.browser.test.ts"],
+    ["frontend/tests/browser/table-selection.browser.test.ts", "frontend/tests/browser/spreadsheet/table-selection.browser.test.ts"]
+  ]
+}

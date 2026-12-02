@@ -7,7 +7,7 @@ import type { ToolbarContext } from './toolbar'
 import type { ToolbarEntry } from './toolbar'
 import { markdownToProse, proseToMarkdown } from './markdown'
 import { promptForLink } from './urlDialog'
-import { getActiveCellHost, setActiveCellHost } from './inline-format'
+import { getActiveCellHost, setActiveCellHost } from './spreadsheet/cell-formatting'
 
 vi.mock('./urlDialog')
 

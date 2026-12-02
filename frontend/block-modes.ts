@@ -305,7 +305,7 @@ function blockModeDecorations(state: EditorState): Decoration[] {
  * and the table — both import this module, and what entering costs is a
  * subsystem concern: finishing a pending label before an interaction mode
  * changes is an ordering rule of `mermaid/edit.ts`, and switching a table's
- * rendered form is a document edit of `node/table.ts`.
+ * rendered form is a document edit of `spreadsheet/table/table.ts`.
  */
 export interface BlockModeHandlers {
   /** Enter the interaction axis, in that subsystem's own order. */

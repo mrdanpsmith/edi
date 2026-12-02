@@ -182,7 +182,7 @@
  *
  * **And the selection is the browser's own**, because the model cannot hold one here: a
  * `table` node is `atom: true` with no content, so "three characters of that cell" is
- * not a pair of positions that exist (`frontend/tableTextSelection.ts`). That is what the
+ * not a pair of positions that exist (`frontend/spreadsheet/table-text-selection.ts`). That is what the
  * first rule is for — it makes the cells selectable text rather than leaving it to
  * whatever `user-select: auto` resolves to inside a `contenteditable=false` subtree.
  *

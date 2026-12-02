@@ -1,6 +1,6 @@
 import { Schema } from 'prosemirror-model'
 import type { SchemaSpec } from 'prosemirror-model'
-import { domTableToPipes, richTableDom } from './spreadsheet-util'
+import { domTableToPipes, richTableDom } from './spreadsheet/pipe-table'
 import { isScriptUrl } from './linkSecurity'
 
 export function headingSlug(text: string): string | undefined {

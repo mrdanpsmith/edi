@@ -15,7 +15,7 @@ import { go } from '@codemirror/lang-go'
 import { php } from '@codemirror/lang-php'
 import { StreamLanguage } from '@codemirror/language'
 import { shell } from '@codemirror/legacy-modes/mode/shell'
-import { ediFormulaLanguage } from './ediFormulaLanguage'
+import { ediFormulaLanguage } from './spreadsheet/formulas/language'
 
 // A fenced code block's `language` attribute and the interpreter named by a
 // runnable block's shebang both select a CodeMirror grammar via this table.

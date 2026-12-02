@@ -49,7 +49,7 @@ A GFM pipe table is a spreadsheet. A cell whose trimmed text starts with `=`
 is a formula and is written raw, without markdown escaping, because it is the
 formula's source. Cells are addressed A1-style: the header row is row 1, so
 the first body row is row 2. The functions, operators and their results are
-listed in [`frontend/docs/formula-reference.md`](../src/docs/formula-reference.md);
+listed in [`frontend/spreadsheet/formulas/reference.md`](../frontend/spreadsheet/formulas/reference.md);
 for format purposes a function's **name, arity and result** are part of this
 specification.
 
@@ -66,7 +66,7 @@ after the table, separated by one blank line:
 ```
 
 The payload is a JSON object from cell reference to formula
-(`formatTableCarrier` in `frontend/spreadsheet-util.ts`). On load, a table
+(`formatTableCarrier` in `frontend/spreadsheet/pipe-table.ts`). On load, a table
 followed by such a comment gets its formulas back; a reference outside the
 table is skipped, so a resolved table edited elsewhere still opens. Other
 tools show the computed values and hide the comment.
@@ -84,7 +84,7 @@ TAX(amount) = ROUND(amount * 0.2, 2)  # a comment
 A definition is `NAME(params) = expression`, where names and parameters match
 `[A-Za-z_][A-Za-z0-9_]*` and names are case-insensitive. `#` starts a comment
 outside a string literal. Every block in the document contributes to one set
-(`frontend/formulaDsl.ts`), validated together:
+(`frontend/spreadsheet/formulas/dsl.ts`), validated together:
 
 - A name that is also a built-in is rejected.
 - A repeated name keeps its first definition.

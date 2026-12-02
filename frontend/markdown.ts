@@ -13,8 +13,8 @@ import {
   maskedFieldToMarkdown,
 } from './encryption/masked-field'
 import { shebangFromFenceInfo } from './exec'
-import { isFormula } from './spreadsheet'
-import { BUILTIN_ENV, type FormulaEnv } from './formulas'
+import { isFormula } from './spreadsheet/spreadsheet'
+import { BUILTIN_ENV, type FormulaEnv } from './spreadsheet/formulas/formulas'
 import { headingSlug, rawBlockLanguage } from './schema'
 import {
   formatTableCarrier,
@@ -23,7 +23,7 @@ import {
   resolveTableValue,
   tableToPipes,
   type TableAlign,
-} from './spreadsheet-util'
+} from './spreadsheet/pipe-table'
 
 export interface BlockOffset {
   id: string

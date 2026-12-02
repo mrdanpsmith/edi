@@ -19,7 +19,7 @@ import {
 import { blockNodeView, BLOCK_NODE_TYPES } from './blockview'
 import { enterDiagramEditMode, exitDiagramEditMode, mermaidNodeViewPlugin } from './mermaid/node-view'
 import { codeBlockNodeViewPlugin } from './node/execblock'
-import { tableNodeViewPlugin } from './node/table'
+import { tableNodeViewPlugin } from './spreadsheet/table/table'
 import { serializeBlock } from './markdown'
 import { Plugin } from 'prosemirror-state'
 

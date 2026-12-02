@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { BUILTIN_FORMULAS } from './formulas'
+import { BUILTIN_FORMULAS } from './spreadsheet/formulas/formulas'
 import { buildWelcomeMarkdown } from './welcomeDoc'
 
 describe('buildWelcomeMarkdown', () => {

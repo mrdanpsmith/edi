@@ -10,7 +10,7 @@
 @import './styles/block-controls.css';
 @import './styles/block-selection.css';
 @import './styles/markdown.css';
-@import './styles/tables.css';
+@import './spreadsheet/tables.css';
 @import './mermaid/mermaid.css';
 @import './styles/code.css';
 @import './styles/statusbar.css';

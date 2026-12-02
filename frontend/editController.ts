@@ -8,12 +8,12 @@ import { hasBridge, invoke } from './bridge'
 import { copyText, readText, writeClipboard } from './clipboard'
 import { selectionMarkdownFor } from './editor'
 import { getActiveEncryptedBlockView } from './encryption/encrypted-block'
-import { selectAllInSpreadsheet } from './node/table'
+import { selectAllInSpreadsheet } from './spreadsheet/table/table'
 import { insertPastedText, pasteAsMarkdown, pasteIntoCode } from './paste'
 import { snapshotMermaidHtml } from './mermaid/export'
-import { computeSpreadsheet } from './spreadsheet'
-import { formulaEnvFor } from './formulaDefs'
-import { plainTableSelectionText } from './tableTextSelection'
+import { computeSpreadsheet } from './spreadsheet/spreadsheet'
+import { formulaEnvFor } from './spreadsheet/formulas/definitions'
+import { plainTableSelectionText } from './spreadsheet/table-text-selection'
 import { runOutputSelectionText } from './runOutputSelection'
 import type { AppContext } from './appContext'
 
@@ -120,7 +120,7 @@ function richSelectionHtml(
  * range can, and it is what the reader is looking at when they press the key.
  * `plainTableSelectionText()` asks whether that is the selection in question and returns
  * the text a normal editor would have put on the clipboard; see
- * `frontend/tableTextSelection.ts` for the measurement behind it, which is also why the text
+ * `frontend/spreadsheet/table-text-selection.ts` for the measurement behind it, which is also why the text
  * comes from the range rather than from `Selection.toString()`.
  *
  * It is deliberately **text, not the table's markdown**: what is selected is what was
@@ -333,7 +333,7 @@ export function createEditController(ctx: AppContext): EditController {
    * Is there a selection to copy or cut?
    *
    * **Or one the editor cannot see.** A Visual table's cells are selected by the browser,
-   * because the document model cannot hold that at all (`frontend/tableTextSelection.ts`), so
+   * because the document model cannot hold that at all (`frontend/spreadsheet/table-text-selection.ts`), so
    * asking the editor alone leaves Edit → Copy greyed out at the exact moment the reader
    * has something selected — and it would be *enabled* by the stale selection a drag like
    * that leaves behind, which is worse.

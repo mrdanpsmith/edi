@@ -39,8 +39,8 @@ import { codeBlockExitPlugin } from './codeBlockExit'
 import { codeBlockDeleteKeymap } from './codeBlockDelete'
 import { codeBlockMousePlugin } from './codeBlockMouse'
 import { mermaidNodeViewPlugin } from './mermaid/node-view'
-import { tableNodeViewPlugin } from './node/table'
-import { formulaDefsPlugin, formulaEnvFor } from './formulaDefs'
+import { tableNodeViewPlugin } from './spreadsheet/table/table'
+import { formulaDefsPlugin, formulaEnvFor } from './spreadsheet/formulas/definitions'
 import { rebaseLinksTransaction, referenceTargets, type Exists } from './relink'
 import { maskedFieldNodeViewPlugin } from './encryption/masked-field'
 import {
@@ -55,7 +55,7 @@ import { superscript } from './remark/sup'
 import { taskClickPlugin, toggleTaskItems, blockTypeSelectPlugin } from './toolbar'
 import { markExitPlugin, stopMarking } from './markExit'
 import { selectionExpandKeymap, selectionExpandPlugin, selectionHighlightPlugin, clipboardTextPlugin, isSelectionAtom } from './selectionExpand'
-import { forgetPlainTableSelection } from './tableTextSelection'
+import { forgetPlainTableSelection } from './spreadsheet/table-text-selection'
 import { emojiPlugin } from './emojiPlugin'
 import { insertPastedText, containsRawUrl } from './paste'
 import { isMisleadingLink } from './linkSecurity'
@@ -517,7 +517,7 @@ export function createBlockEditor(
     if (transaction.docChanged) {
       // A Visual table's cells are selected by the browser, because the document cannot
       // hold that at all, so the app remembers the selection itself
-      // (`tableTextSelection.ts`). Text moving under it is the one thing that ends it.
+      // (`spreadsheet/table-text-selection.ts`). Text moving under it is the one thing that ends it.
       forgetPlainTableSelection()
       options.onChange?.()
     }

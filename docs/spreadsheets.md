@@ -2,8 +2,8 @@
 
 ## The function registry
 
-`frontend/formulas.ts` is the single source of truth for the function registry and
-the value/coercion helpers. `frontend/spreadsheet.ts` is the parser/evaluator and
+`frontend/spreadsheet/formulas/formulas.ts` is the single source of truth for the function registry and
+the value/coercion helpers. `frontend/spreadsheet/spreadsheet.ts` is the parser/evaluator and
 evaluates through a `FormulaEnv`:
 
 ```ts
@@ -32,8 +32,8 @@ Where Excel has an answer, the builtins follow it:
 Any path that re-serializes a resolved table must thread the document's env
 through: the editor's `getMarkdown`, export and the table node view all do.
 
-`frontend/series.ts` derives `FORMULA_FUNCTIONS` from `BUILTIN_FUNCTION_NAMES`, and
-`frontend/formulaReference.ts` generates the Help → Formula Reference document from
+`frontend/spreadsheet/series.ts` derives `FORMULA_FUNCTIONS` from `BUILTIN_FUNCTION_NAMES`, and
+`frontend/spreadsheet/formulas/reference.ts` generates the Help → Formula Reference document from
 `BUILTIN_FORMULAS`. A new builtin therefore cannot drift between the evaluator,
 reference-shifting and the documentation.
 
@@ -43,19 +43,19 @@ Document-local functions come from `code_block` nodes with
 `language === 'edi-formula'`, one `NAME(params) = expression` per line. `#`
 starts a comment.
 
-`frontend/formulaDsl.ts` parses and compiles them. It rejects:
+`frontend/spreadsheet/formulas/dsl.ts` parses and compiles them. It rejects:
 
 - builtin-name collisions;
 - duplicate names;
 - cycles.
 
-A builtin-name collision is also returned in `conflicts`, and `frontend/formulaDefs.ts`
+A builtin-name collision is also returned in `conflicts`, and `frontend/spreadsheet/formulas/definitions.ts`
 maps each such name to `conflictFunction`, which answers every call with
 `#NAME?`. In that document neither the builtin nor the definition runs, so a
 document cannot pass its own `SUM` off as Edi's, and a new builtin cannot
 silently change a document's results ([format.md](format.md)).
 
-`frontend/formulaDefs.ts` is an editor plugin that compiles every such block
+`frontend/spreadsheet/formulas/definitions.ts` is an editor plugin that compiles every such block
 (document-wide) into a `FormulaEnv` in plugin state. It decorates rejected
 blocks with `.edi-formula-invalid` and exposes the environment through
 `formulaEnvFor(state)` and `documentFunctionsFor(state)`.
@@ -63,7 +63,7 @@ blocks with `.edi-formula-invalid` and exposes the environment through
 Builtins are never overridable. A rejected definition makes cells that call it
 resolve the usual `#NAME?` error.
 
-Function-name autocomplete lives in `frontend/formulaAutocomplete.ts` and is fed by
+Function-name autocomplete lives in `frontend/spreadsheet/formulas/autocomplete.ts` and is fed by
 the table node view's `formulaFunctions()` — builtins plus document
 definitions.
 
@@ -73,11 +73,11 @@ There are two recursive-descent parsers:
 
 - `FormulaParser` in `spreadsheet.ts`, which reads a cell expression such as
   `=B2*2`;
-- `BodyParser` in `formulaDsl.ts`, which reads the right-hand side of a
+- `BodyParser` in `formulas/dsl.ts`, which reads the right-hand side of a
   definition.
 
 They are separate because a body has to mean in a body exactly what it means in
-a cell. What they share is the **lexing**, in `frontend/formulaScanner.ts`:
+a cell. What they share is the **lexing**, in `frontend/spreadsheet/formulas/scanner.ts`:
 
 - `pos`;
 - `match`/`peek`/`skipWs`;
@@ -117,7 +117,7 @@ can run in validate-only mode. `atom`/`comparison` therefore stay in each
 subclass.
 
 The A1 conversions (`lettersToCol`/`colToLetters`) are shared in
-`frontend/cellRef.ts`, not exported from `spreadsheet.ts`. That lets `series.ts`'s
+`frontend/spreadsheet/cell-ref.ts`, not exported from `spreadsheet.ts`. That lets `series.ts`'s
 reference shifter use them without importing the grid and the DOM table
 rendering.
 

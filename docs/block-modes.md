@@ -46,7 +46,7 @@ pins the gesture that found it.
 
 The one exception is a table's text ⇄ sheet **form**. It is per-block, not
 exclusive, and it outlives a visit, so it stays the session-only `_plain`
-document attribute (`tableFormOf`/`setTableForm` in `frontend/node/table.ts`).
+document attribute (`tableFormOf`/`setTableForm` in `frontend/spreadsheet/table/table.ts`).
 
 ## Transitions
 
@@ -377,7 +377,7 @@ completion keymap also claims Escape for the ~100ms a completion is merely
 *pending* after each keystroke, so Escape straight after typing did nothing.
 
 A live sheet's grid runs its own ladder (`onGridKeydown` in
-`frontend/node/tableSheet.ts`): the suggestion list, then the cell edit, then a
+`frontend/spreadsheet/table/sheet.ts`): the suggestion list, then the cell edit, then a
 pending cut, and the last rung leaves the sheet. Leaving puts the caret beside
 the table (after it, via `caretBeside`) and focuses the editor, as Alt+click
 does; the grid that held focus is torn down with the sheet.

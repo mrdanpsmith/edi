@@ -10,7 +10,7 @@ import { blockNodeView, BLOCK_NODE_TYPES } from './blockview'
 import { codeBlockNodeViewPlugin } from './node/execblock'
 import { encryptedBlockNodeViewPlugin } from './encryption/encrypted-block'
 import { enterDiagramEditMode, mermaidNodeViewPlugin } from './mermaid/node-view'
-import { enterSpreadsheetMode, tableNodeViewPlugin } from './node/table'
+import { enterSpreadsheetMode, tableNodeViewPlugin } from './spreadsheet/table/table'
 import {
   BLOCK_CONTROLS_CLASS,
   BLOCK_MODE_CLASS,

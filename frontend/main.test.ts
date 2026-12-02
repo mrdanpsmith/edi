@@ -235,8 +235,8 @@ vi.mock('./mermaid/mermaid', () => ({
 
 // The grid's editing commands come from the live node view; the menu itself
 // stays owned by main so the block actions can be appended below them.
-vi.mock('./node/table', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('./node/table')>()
+vi.mock('./spreadsheet/table/table', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./spreadsheet/table/table')>()
   return {
     ...actual,
     spreadsheetMenuEntries: mainState.spreadsheetMenuEntries,
@@ -357,7 +357,7 @@ async function stateModule(): Promise<typeof import('./state')> {
  */
 type MainSideNodeViews = {
   modes: typeof import('./block-modes')
-  table: typeof import('./node/table')
+  table: typeof import('./spreadsheet/table/table')
   plugins: Plugin[]
 }
 
@@ -372,7 +372,7 @@ async function mainSideNodeViews(): Promise<MainSideNodeViews> {
     import('./block-modes'),
     vi.importActual<typeof import('./blockview')>('./blockview'),
     import('./mermaid/node-view'),
-    vi.importActual<typeof import('./node/table')>('./node/table'),
+    vi.importActual<typeof import('./spreadsheet/table/table')>('./spreadsheet/table/table'),
     vi.importActual<typeof import('./node/execblock')>('./node/execblock'),
     // `importActual` because this is the module that registers
     // `encrypted_block`'s **own vocabulary** into `BLOCK_MODE_HANDLERS`, so the
@@ -2867,7 +2867,7 @@ describe('context menu', () => {
     const view = await mountDoc('| A |\n| --- |\n| 1 |')
     // A table opens as text; the grid is one click away.
     //
-    // Taken through `modes`, not through the mocked `./node/table`: the real
+    // Taken through `modes`, not through the mocked `./spreadsheet/table/table`: the real
     // `enterSpreadsheetMode` has to write to the same `blockModePlugin` this view
     // carries, because a mode is identified by its key. The mocked table module
     // is only there to stub the grid's own menu entries.

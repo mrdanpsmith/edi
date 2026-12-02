@@ -4,7 +4,7 @@
  * function list is generated from the registry (`formulas.ts`) so it can never
  * drift from what the evaluator actually supports.
  */
-import { BUILTIN_FORMULAS } from './formulas'
+import { BUILTIN_FORMULAS } from './spreadsheet/formulas/formulas'
 import welcomeMarkdown from './docs/welcome.md?raw'
 
 /** Every builtin name as inline code, for the template's `{{BUILTIN_FUNCTIONS}}`. */
