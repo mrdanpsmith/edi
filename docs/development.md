@@ -30,12 +30,12 @@ it is not the app.
 | `npm run check` | Typecheck, ESLint, frontend unit tests and the duplicate-code scan. The local full frontend gate. |
 | `npm run build` | Node version check, `tsc --noEmit`, Vite build of the app into `dist/`. This is what ships. |
 | `npm run build:harness` | Adds the window-test harness, `dist/harness.js` (`frontend/tests/harness/index.ts`), to an existing `dist/`. Test-only. |
-| `npm run build:test` | `build` then `build:harness`: everything `pytest tests/` needs. |
+| `npm run build:test` | `build` then `build:harness`: everything `pytest` needs. |
 | `npm run coverage` | Frontend unit tests with the Cobertura and HTML coverage reports. |
 | `npm run test:browser` | Browser-mode tests in headless Chromium (see [Browser tests](#browser-tests)). Not part of `npm run check`. |
 | `npm run dupcheck` | `jscpd .` at the 5% threshold in `.jscpd.json`. It scans Python and scripts too, not just `frontend/`. |
 | `npm run audit` | `scripts/audit.mjs` (needs network): npm's audit at `high`. See [The npm audit gate](#the-npm-audit-gate). The Vitest toolchain is pinned to patched 4.1.11, so do not drift below it. `package.json` `overrides` forces `minimatch ^11.0.10` (GHSA-g3hv-75wg-m249, and GHSA-cf2h-pxjq-68xw in 11.0.0–11.0.6) under ESLint, whose releases still ask for `^10`; drop it once they don't. |
-| `.venv/bin/pytest tests/` | Python tests (needs `npm run build:test`; see below). |
+| `.venv/bin/pytest` | Python tests, `backend/tests/` and `scripts/tests/` (needs `npm run build:test`; see below). |
 | `./scripts/version.sh check` | Version agreement plus the Python-pin guard (pins only in `requirements*.txt`). |
 
 ### Static analysis
@@ -92,20 +92,20 @@ npm's own suggested fix for an allowlisted advisory can be a downgrade
 
 ## Tests
 
-`npm run check` is the frontend gate. `pytest tests/` is the backend gate and
+`npm run check` is the frontend gate. `pytest` is the backend gate and
 also reports coverage from `pyproject.toml`'s `addopts`:
 
 - terminal summary;
 - `coverage-py/cobertura-coverage.xml`;
 - browsable HTML at `coverage-py/html/index.html`.
 
-`tests/window/test_window.py` is the real-WebEngine suite. It needs `dist/` and
+`backend/tests/window/test_window.py` is the real-WebEngine suite. It needs `dist/` and
 the harness the tests inject into the page, `dist/harness.js`; `npm run
 build:test` builds both, and the suite fails fast with a clear message if
 either is missing. `npm run build` alone does not build the harness: it is
 test code, so it stays out of the `edi-web` artifact the releases are packaged
 from and out of the Docker images. CI builds it inside the `test` jobs. The shared
-WebEngine helpers live in `tests/mermaid_render.py`, which is not named
+WebEngine helpers live in `backend/tests/window/mermaid_render.py`, which is not named
 `test_*.py` so pytest does not collect it. `QTest` mouse injection never
 reaches the page; those tests dispatch JavaScript-synthesised `PointerEvent`s.
 
@@ -117,7 +117,7 @@ There are three tiers of tests, from cheapest to most faithful:
 | --- | --- | --- | --- |
 | Unit | `frontend/**/*.test.ts` | Vitest + jsdom (`unit` project) | Logic, document transforms, anything without layout. |
 | Browser | `frontend/tests/browser/*.browser.test.ts` | Vitest browser mode, headless Chromium via Playwright (`browser` project) | Frontend behaviour that needs real layout or input: hit tests (`posAtCoords`), geometry, Mermaid/kanban drawing, real mouse buttons and keys. |
-| Window | `tests/window/` | pytest + real QtWebEngine | Anything that needs the Python shell: the bridge, menus, dialogs, file IO, preferences, QtWebEngine-specific behaviour. |
+| Window | `backend/tests/window/` | pytest + real QtWebEngine | Anything that needs the Python shell: the bridge, menus, dialogs, file IO, preferences, QtWebEngine-specific behaviour. |
 
 Prefer the cheapest tier that can observe the behaviour. jsdom has no layout,
 which is why `frontend/tests/unit-setup.ts` stubs `elementFromPoint`, `scrollIntoView`
@@ -193,7 +193,7 @@ the CI `test` job inside the `edi-builder:jammy` image (built from
 `Dockerfile.ci` on demand). It runs the Python 3.10 `compileall` check, `npm
 ci`, lint, typecheck, dupcheck, frontend coverage, the browser tests (against
 the image's baked Chromium), `npm run build:test`, bandit,
-`/opt/edi/venv/bin/pytest tests/` and the network audits.
+`/opt/edi/venv/bin/pytest` and the network audits.
 
 Use it before pushing. It catches two classes of failure that a host Python
 3.14 venv can hide: Python 3.10 syntax gates and tests that depend on
@@ -266,13 +266,13 @@ QTWEBENGINE_DISABLE_SANDBOX=1
 QTWEBENGINE_CHROMIUM_FLAGS="--disable-dev-shm-usage --disable-gpu"
 ```
 
-`tests/conftest.py` sets all three with `os.environ.setdefault` *before*
+`backend/tests/conftest.py` sets all three with `os.environ.setdefault` *before*
 importing PySide6. Never import PySide6 before those variables are set. A
 local run without `--disable-gpu` (macOS especially) keeps losing its GPU
 context and segfaults partway through the real-WebEngine tests.
 
 QtWebEngine also segfaults at interpreter exit in headless/container pytest
-runs: the tests pass, then the job fails with exit 139. `tests/conftest.py`'s
+runs: the tests pass, then the job fails with exit 139. `backend/tests/conftest.py`'s
 `pytest_sessionfinish` registers an `atexit` handler that calls `os._exit` with
 pytest's real status and skips Qt teardown. Keep it registered only at session
 end, not at import, so a real crash mid-run still propagates as a signal.
@@ -282,7 +282,7 @@ so running it elsewhere breaks `import backend`.
 
 ### Tests never touch your real settings
 
-`tests/conftest.py` points every `QSettings()` the tests create at INI files in
+`backend/tests/conftest.py` points every `QSettings()` the tests create at INI files in
 a throwaway directory (`QSettings.setDefaultFormat(IniFormat)` plus
 `QSettings.setPath`), removed at the end of the run.
 `QStandardPaths.setTestModeEnabled(True)` alone is not enough: it redirects the
@@ -308,7 +308,7 @@ fixed-delay probe flaky.
 Never `time.sleep` in a WebEngine test. Qt delivers nothing while Python sleeps,
 so a `runJavaScript` answer sits queued, and the renderer (a separate process)
 keeps running on its own clock, so a fixed sleep is not the wait it looks like.
-The helpers in `tests/mermaid_render.py`:
+The helpers in `backend/tests/window/mermaid_render.py`:
 
 - `_wait` / `_pump_until`: wait for a condition. Use them whenever a condition
   exists. They block on the Qt event loop, so a page answer ends the wait at once.
@@ -320,7 +320,7 @@ The helpers in `tests/mermaid_render.py`:
   `grab()` screenshot.
 
 The window tests share one window, so page state carries over between tests.
-One leak is handled by an autouse fixture in `tests/window/conftest.py`:
+One leak is handled by an autouse fixture in `backend/tests/window/conftest.py`:
 ProseMirror counts clicks itself, so a mousedown within 500ms and 10px of the
 previous one is a double click and skips `handleClick` (the gap cursor among
 others). The fixture moves the page's `Date.now()` forward a second before

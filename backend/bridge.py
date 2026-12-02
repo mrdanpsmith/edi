@@ -25,10 +25,11 @@ import time
 from PySide6.QtCore import Q_ARG, QMimeData, QMetaObject, QObject, Qt, Signal, Slot
 from PySide6.QtGui import QGuiApplication, QImage
 
-from . import history, session
-from .approvals import CodeApprovals, code_digest
-from .exec import kill_process_tree, run_code_block, run_code_block_streamed, run_command
-from .files import (
+from .documents import session
+from .history import history
+from .running.approvals import CodeApprovals, code_digest
+from .running.exec import kill_process_tree, run_code_block, run_code_block_streamed, run_command
+from .documents.files import (
     DriveNotConnected,
     FolderMissing,
     read_any_text_file,
@@ -37,9 +38,9 @@ from .files import (
     trash_file,
     write_text_file,
 )
-from .remote import MAX_HOSTS_PER_REQUEST, normalize_host
-from .tables import parse_table_file
-from .watcher import DiskWatcher
+from .shell.remote import MAX_HOSTS_PER_REQUEST, normalize_host
+from .documents.tables import parse_table_file
+from .documents.watcher import DiskWatcher
 
 # The error code a refused file access replies with (`shared/edi-contract.json`
 # → `errorCodes`), so the page can tell "not yours to write" from a failure.
@@ -59,7 +60,7 @@ def _native_page_path(path: str) -> str:
         return path[1:]
     return path
 # A save refused because the file changed on disk since Edi last read it: the
-# page shows what changed rather than overwriting it (`backend/watcher.py`).
+# page shows what changed rather than overwriting it (`backend/documents/watcher.py`).
 CHANGED_ON_DISK = "changedOnDisk"
 # A save into a folder that no longer exists: the page asks, then saves again
 # with `makeFolders` (`files.check_folder`).
@@ -67,7 +68,7 @@ FOLDER_MISSING = "folderMissing"
 # A save to a drive that isn't connected, whose folder is never made again.
 NO_DRIVE = "noDrive"
 # The reader said no to running a code block, in the shell's own prompt
-# (`backend/approvals.py`).
+# (`backend/running/approvals.py`).
 RUN_DECLINED = "runDeclined"
 
 
@@ -210,13 +211,13 @@ class Bridge(QObject):
         super().__init__()
         self._window = window
         self.grants = PathGrants()
-        # The code the reader has agreed to run (`backend/approvals.py`).
+        # The code the reader has agreed to run (`backend/running/approvals.py`).
         self.approvals = CodeApprovals()
         self._pending_files = list(pending_files or [])
         # Named on the command line: the user's own choice, so they may be saved.
         for path in self._pending_files:
             self.grants.allow_write(path)
-        # The documents open when Edi last quit (`backend/session.py`). Only
+        # The documents open when Edi last quit (`backend/documents/session.py`). Only
         # granted paths are ever stored, so this restores grants, not new ones.
         # Off unless the app asks: tests make many windows over one settings
         # file, and a window must not reopen another test's tabs.
@@ -232,7 +233,7 @@ class Bridge(QObject):
         # Worker threads, so `shutdown` can wait for them (see `_spawn`).
         self._workers: set[threading.Thread] = set()
         self._workers_lock = threading.Lock()
-        # Documents changed on disk by something else (`backend/watcher.py`).
+        # Documents changed on disk by something else (`backend/documents/watcher.py`).
         # A child of this bridge: its Qt objects go with it, on the main thread.
         self.disk = DiskWatcher(self.emit_event, parent=self)
         self._handlers = {
@@ -669,7 +670,7 @@ class Bridge(QObject):
             return
         self.grants.check_read(str(path))
         # The page sends its `gitHistory` preference: a tracked document's
-        # commits are listed beside Edi's versions (`backend/githistory.py`).
+        # commits are listed beside Edi's versions (`backend/history/git_history.py`).
         use_git = bool(args.get("git", False))
 
         def work() -> None:
@@ -685,7 +686,7 @@ class Bridge(QObject):
     def _clear_history(self, request_id: int, args: dict) -> None:
         """Forget a document's saved versions, keeping the file as it is now as
         the first version. The whole store is managed from the native menu
-        (``backend/historymanager.py``), never from the page."""
+        (``backend/history/manager.py``), never from the page."""
         path = args.get("path")
         if not path:
             self._reply_error(request_id, "Missing path")
@@ -909,7 +910,7 @@ class Bridge(QObject):
         bar. Only the app's own code can call this (the page's
         Content-Security-Policy runs nothing a document brings), and it can
         only add sites; taking them back is the View menu's, in a native prompt
-        (`backend/remote.py`)."""
+        (`backend/shell/remote.py`)."""
         hosts = args.get("hosts")
         if not isinstance(hosts, list) or not all(isinstance(host, str) for host in hosts):
             self._reply_error(request_id, "Expected a list of hosts")

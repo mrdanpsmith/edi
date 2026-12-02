@@ -3,7 +3,7 @@
 // Ported from `test_alt_click_below_a_lone_board_closes_it`,
 // `test_source_from_a_board_s_own_cluster_while_it_is_being_edited` and
 // `test_kanban_board_command_inserts_a_board_ready_to_fill` in
-// `tests/window/test_window.py`. The Alt+click below a lone board has to land
+// `backend/tests/window/test_window.py`. The Alt+click below a lone board has to land
 // on the scroller's white space, outside the editor's own box, which only real
 // layout can place; the block controls are revealed by a real hover.
 

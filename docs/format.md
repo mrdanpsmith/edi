@@ -155,7 +155,7 @@ so the two forms mean the same thing; an edited block is written back as a
 bare fence with the shebang as line one (`frontend/code/exec.ts`, `frontend/markdown/markdown.ts`).
 
 The shebang is split on whitespace, with no quoting (`parse_shebang` in
-`backend/exec.py`). For `env`, leading flags are skipped and the next word is
+`backend/running/exec.py`). For `env`, leading flags are skipped and the next word is
 the interpreter. Only the interpreter's basename counts, and it must be one of
 `python`, `python3`, `py`, `sh`, `shell`, `bash`, `node`, `js`, `javascript`,
 `ruby`, `rb`, `perl` or `pl`; the remaining words are passed as flags and the
@@ -178,7 +178,7 @@ opens it as one diagram block and writes the source back without a fence
 ## Bytes on disk
 
 A document is UTF-8, read with `utf-8-sig` and universal newlines
-(`backend/files.py`), so the editor only ever sees `\n` and no byte-order mark.
+(`backend/documents/files.py`), so the editor only ever sees `\n` and no byte-order mark.
 A save keeps the line ending and BOM of the file it replaces; a new file gets
 the platform's line ending. Opening and saving without an edit writes the
 same bytes; `frontend/markdown/roundtrip.test.ts` holds the files that must survive

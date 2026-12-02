@@ -1,13 +1,19 @@
 [tool.pytest.ini_options]
 pythonpath = ["."]
-testpaths = ["tests"]
+testpaths = ["backend/tests", "scripts/tests"]
 markers = [
     "window: tests that drive the real WebEngine MainWindow",
     "slow: slow tests (real browser / heavy rendering)",
 ]
 addopts = "--cov=backend --cov-report=term-missing --cov-report=xml:coverage-py/cobertura-coverage.xml --cov-report=html:coverage-py/html"
 
+[tool.coverage.run]
+# The backend's tests live inside it; they are not the code being measured.
+omit = ["backend/tests/*"]
+
 [tool.bandit]
+# Test code asserts by design (B101), and is not shipped.
+exclude_dirs = ["backend/tests"]
 # B404 ("consider security implications of importing subprocess") is a pure
 # advisory import blacklist and adds no signal — every subprocess *call site*
 # is still reviewed and gated by the B603/B607 checks (and individually

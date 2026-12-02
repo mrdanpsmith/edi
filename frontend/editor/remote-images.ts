@@ -11,7 +11,7 @@
  * - **Always load from these sites** allows them for good;
  * - **Not now** hides the bar for this tab.
  *
- * The answer is the shell's to keep (`backend/remote.py`), and the shell's
+ * The answer is the shell's to keep (`backend/shell/remote.py`), and the shell's
  * request interceptor is what enforces it, for this page and anything it loads.
  * Settings › Forget Allowed Image Sites… takes the answers back. Outside the shell
  * (`vite dev` in a browser) nothing is held back.

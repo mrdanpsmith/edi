@@ -1,6 +1,6 @@
 // Boots the real Edi page in Vitest browser mode, with a fake native shell.
 //
-// The page is the same one `backend/window.py` loads: the body of
+// The page is the same one `backend/shell/window.py` loads: the body of
 // `index.html`, the shipped stylesheets and `init` from `frontend/app/main.ts`. Only the
 // Python side is replaced. `window.bridge` is set before `init` runs, so
 // `frontend/shell/bridge.ts` uses it directly instead of opening a QWebChannel, and every

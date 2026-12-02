@@ -3,7 +3,7 @@
 `shared/edi-contract.json` is the single source of truth for names that cross
 the Python ↔ TypeScript boundary as bare strings:
 
-- **menu commands** — `window.ediMenuCommand("…")` from `backend/menubar.py`
+- **menu commands** — `window.ediMenuCommand("…")` from `backend/shell/menubar.py`
   into `MenuCommands` in `frontend/app/menus.ts`;
 - **bridge methods** — the `invoke('…')`/`invokeStream('…')` names against
   `Bridge._handlers` in `backend/bridge.py`;
@@ -26,7 +26,7 @@ with the page.
 
 Each side checks itself against the manifest:
 
-- `tests/test_contract.py` checks Python's `_handlers`, the **built menubar**,
+- `backend/tests/test_contract.py` checks Python's `_handlers`, the **built menubar**,
   `DEFAULTS`/`NAMES` and the bridge's error codes;
 - `frontend/shell/contract.ts` and `frontend/shell/contract.test.ts` check the page at typecheck
   time.
@@ -57,12 +57,12 @@ Both sections are kept sorted, so a rename diffs as one line.
 
 ## The menu command lives on the QAction
 
-The menus are tables of `Command` rows in `backend/menubar.py`, and
+The menus are tables of `Command` rows in `backend/shell/menubar.py`, and
 `MenuBar._link(action, command, argument="")` is the one place a command
 enters the menubar. It calls `setData(command)` on the action and wires
 `triggered` to the page (`MainWindow._menu_command`).
 
-`tests/test_contract.py` walks the menus of a built `MenuBar`:
+`backend/tests/test_contract.py` walks the menus of a built `MenuBar`:
 
 - `_MenusOnly` is a bare `QMainWindow` with the real `MenuBar` and no
   webview, bridge or page;

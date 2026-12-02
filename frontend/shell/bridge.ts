@@ -49,7 +49,7 @@ declare global {
     ediMenuCommand?: (command: string, argument?: string) => void
     ediSetContent?: (markdown: string) => void
     /**
-     * The persisted preferences, injected by `backend/window.py` before this
+     * The persisted preferences, injected by `backend/shell/window.py` before this
      * bundle runs. Absent when there is no shell (`npm run dev` in a browser).
      */
     ediPreferences?: Partial<Record<PreferenceName, unknown>>

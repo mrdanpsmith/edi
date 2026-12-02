@@ -25,7 +25,7 @@ from PySide6.QtCore import QSettings, QTimer
 from PySide6.QtWidgets import QApplication
 from PySide6.QtWebEngineWidgets import QWebEngineView
 
-from backend.theme import (
+from backend.shell.theme import (
     _probe_appearance,
     _probe_gsettings,
     _probe_gsettings_cli,

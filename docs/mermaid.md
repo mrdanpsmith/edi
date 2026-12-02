@@ -223,7 +223,7 @@ document pixels for the same reason: they are layout numbers. Mixing them with
 viewport measurements leaves every control drifting and every field short by
 the zoom factor at each level but 100%.
 
-`tests/window/test_window.py::test_kanban_editors_sit_on_their_slots_when_the_document_is_magnified`
+`backend/tests/window/test_window.py::test_kanban_editors_sit_on_their_slots_when_the_document_is_magnified`
 is the real-engine gate. The jsdom placement cases in
 `frontend/mermaid/edit.test.ts` are the cheap one.
 
@@ -260,7 +260,7 @@ behind.
 
 Without that, magnifying a sequence diagram would magnify its bitmap, which is
 the exact softness the bake exists to avoid.
-`tests/window/test_window.py::test_magnifying_the_document_redraws_a_baked_diagram`
+`backend/tests/window/test_window.py::test_magnifying_the_document_redraws_a_baked_diagram`
 pins it by reading the raster's own `naturalWidth`.
 
 ### Leaving edit mode resolves the layer before the mode changes
@@ -322,7 +322,7 @@ document name in the status bar.
 It is the scroller and not `document`, so a click in a dialog sitting on top of
 the editor cannot reach through it.
 
-`tests/window/test_window.py::test_alt_click_below_a_lone_board_ends_its_edit_session`
+`backend/tests/window/test_window.py::test_alt_click_below_a_lone_board_ends_its_edit_session`
 pins it with the real gesture at real coordinates, asserting the point is
 outside `.ProseMirror` first.
 
@@ -354,7 +354,7 @@ instead.
 there was no break opportunity. A label that fits, or that already breaks at a
 space, is laid out exactly as before.
 
-`tests/window/test_window.py::test_unbreakable_kanban_titles_stay_inside_their_cards`
+`backend/tests/window/test_window.py::test_unbreakable_kanban_titles_stay_inside_their_cards`
 pins it with a 68-character run in both a card and a column name.
 
 ### Only mappable labels are offered
@@ -418,7 +418,7 @@ rewritten. A typed value alone would leave the mapper nothing to find.
 
 ### Two gates, two costs
 
-`tests/window/test_window.py::test_every_offered_label_rename_resolves` is the cheap
+`backend/tests/window/test_window.py::test_every_offered_label_rename_resolves` is the cheap
 gate. It does one rename per diagram, one case per distinct patch strategy
 (text, tspan-wrapped, entity-all-refs, value-only row, sankey first line,
 implicit git branch, withheld total), about 3 seconds for the whole set, inside
@@ -428,7 +428,7 @@ It asserts the one thing that is never acceptable — the editor closed and the
 source never changed — and that either mermaid drew the value or the notice
 said it would not.
 
-`tests/test_mermaid_templates.py::test_every_offered_label_renames` is the
+`backend/tests/window/test_mermaid_templates.py::test_every_offered_label_renames` is the
 exhaustive one, one case per template. It walks *every* offered label through
 the real gesture path in the template sweep's own window and fails on any
 silent no-op or render failure, listing each label that failed. A rename
@@ -547,8 +547,8 @@ mid-drag cancels the drag, because the elements it holds are gone.
 
 ## Real-engine tests
 
-The real-engine tests live in `tests/window/test_window.py`. The shared
-WebEngine helpers are in `tests/mermaid_render.py`, which is not named
+The real-engine tests live in `backend/tests/window/test_window.py`. The shared
+WebEngine helpers are in `backend/tests/window/mermaid_render.py`, which is not named
 `test_*.py` so pytest does not collect it.
 
 They render in that module's already-open session window on purpose. A

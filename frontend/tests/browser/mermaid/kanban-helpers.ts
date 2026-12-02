@@ -1,6 +1,6 @@
 // Shared helpers for the kanban browser tests.
 //
-// The browser counterpart of the kanban half of `tests/mermaid_render.py`: the
+// The browser counterpart of the kanban half of `backend/tests/window/mermaid_render.py`: the
 // same boards, the same readings of mermaid's drawing, but the gestures are
 // trusted Playwright input at real coordinates (`pointer` in `./app`) instead of
 // JavaScript-synthesised PointerEvents.

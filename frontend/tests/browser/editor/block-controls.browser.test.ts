@@ -1,7 +1,7 @@
 // The control cluster beside every top-level block, with real layout and a
 // real pointer.
 //
-// Ported from the cluster tests in `tests/window/test_window.py`
+// Ported from the cluster tests in `backend/tests/window/test_window.py`
 // (`test_a_code_blocks_copy_lives_in_its_control_cluster`,
 // `test_a_blocks_controls_are_beside_it_and_never_over_its_text`,
 // `test_a_blocks_controls_can_be_reached_with_the_pointer`,

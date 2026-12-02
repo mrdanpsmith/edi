@@ -132,7 +132,7 @@ jobs:
       - name: Build the window-test harness (dist/harness.js)
         run: npm run build:harness
       - name: Backend tests + coverage
-        run: .venv/bin/pytest tests/ > /tmp/backend-cov.txt 2>&1 || { tail -n 200 /tmp/backend-cov.txt; exit 1; }
+        run: .venv/bin/pytest > /tmp/backend-cov.txt 2>&1 || { tail -n 200 /tmp/backend-cov.txt; exit 1; }
       # One artifact carries the whole coverage story: the browsable HTML
       # reports (what a human opens) and the two Cobertura files the `badges`
       # job below reads its numbers from. Default branch only — a badge should

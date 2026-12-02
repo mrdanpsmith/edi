@@ -519,7 +519,7 @@ class RunnableBlockNodeView implements NodeView {
     let handle: StreamHandle<CodeResult> | null = null
     try {
       // The shell asks before running code it has not seen approved
-      // (`backend/approvals.py`); `document` names where it lives in that prompt.
+      // (`backend/running/approvals.py`); `document` names where it lives in that prompt.
       handle = invokeStream<CodeResult>('streamCodeBlock', { shebang, source, document: runDocument() })
       // capture before `await` so Stop knows the live handle
       this.activeHandle = handle

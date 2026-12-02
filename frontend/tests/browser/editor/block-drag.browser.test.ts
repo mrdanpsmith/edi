@@ -1,7 +1,7 @@
 // Dragging a whole block starts no drag.
 //
 // Ported from `test_dragging_a_whole_block_starts_no_drag` in
-// `tests/window/test_window.py`, which dispatches a synthetic `dragstart` and
+// `backend/tests/window/test_window.py`, which dispatches a synthetic `dragstart` and
 // so cannot say whether a real drag would begin. Here Playwright's mouse
 // really presses, moves and releases: a selected atom is `draggable` (set by
 // ProseMirror on the press), so Chromium itself starts a drag, and

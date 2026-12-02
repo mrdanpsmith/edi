@@ -174,7 +174,7 @@ export function createFileController(ctx: AppContext): FileController {
     }
     if (typeof parsed !== 'object' || parsed === null) return
     const event = parsed as NativeEvent
-    // A document changed or vanished on disk (`backend/watcher.py`).
+    // A document changed or vanished on disk (`backend/documents/watcher.py`).
     if ((event.type === 'diskChanged' || event.type === 'diskDeleted') && typeof event.path === 'string') {
       ctx.disk?.onEvent(event.type, event.path)
       return
@@ -187,12 +187,12 @@ export function createFileController(ctx: AppContext): FileController {
       }
       return
     }
-    // Settings › Forget Allowed Image Sites… (`backend/remote.py`).
+    // Settings › Forget Allowed Image Sites… (`backend/shell/remote.py`).
     if (event.type === 'imageHostsChanged' && Array.isArray(event.allowed)) {
       ctx.remoteImages?.allowedChanged(event.allowed.filter((host): host is string => typeof host === 'string'))
       return
     }
-    // The automatic update check found a newer Edi (`backend/updates.py`).
+    // The automatic update check found a newer Edi (`backend/settings/updates.py`).
     if (event.type === 'updateAvailable' && typeof event.version === 'string' && typeof event.url === 'string') {
       ctx.updateNotice?.show(event.version, event.url)
       return

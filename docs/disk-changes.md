@@ -3,7 +3,7 @@
 Edi is often the reader of files that an agent or another tool writes, and those
 files change while Edi has them open. Edi notices such a change, keeps it out
 of reach of an accidental save, and lets the reader choose what to keep. The
-backend is `backend/watcher.py`; the page is `frontend/documents/disk-changes.ts`.
+backend is `backend/documents/watcher.py`; the page is `frontend/documents/disk-changes.ts`.
 
 ## What Edi knows about a file
 
@@ -83,7 +83,7 @@ How each owner handles it:
   every watch on the main thread and ignores any late `seen` from a finishing
   worker. It then calls `join_workers()`, which waits up to 2 s in all.
 - **The tests** make a bridge per test, so the autouse `_retire_bridges`
-  fixture in `tests/conftest.py` tracks each one. At teardown it shuts each
+  fixture in `backend/tests/conftest.py` tracks each one. At teardown it shuts each
   down and runs `gc.collect()` on the main thread. Bridges owned by a
   `MainWindow` are left to their window.
 

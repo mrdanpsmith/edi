@@ -1150,7 +1150,7 @@ describe('open and save', () => {
     await flushAsync()
     menu('save')
     await flushAsync()
-    // A document save is also a version of the document (`backend/history.py`).
+    // A document save is also a version of the document (`backend/history/history.py`).
     expect(mainState.writeTextFile).toHaveBeenCalledWith('/tmp/notes.md', 'hello file', {
       history: true,
     })
@@ -3087,7 +3087,7 @@ describe('document zoom', () => {
 
   it('applies a saved level at boot', async () => {
     // The level arrives from the shell, injected before this bundle runs
-    // (`backend/window.py`) — standing in for a second launch of the app here.
+    // (`backend/shell/window.py`) — standing in for a second launch of the app here.
     window.ediPreferences = { zoomFactor: 1.25 }
     await loadMain()
     expect(applied()).toBe('1.25')
@@ -3234,7 +3234,7 @@ describe('persisted options', () => {
     // One store, one key per option, and the zoom level on it too, answering to
     // the shell, which is what survives a restart. The webview runs on the
     // *default* QtWebEngine profile, which is off-the-record, so `localStorage`
-    // would not outlive the process (`backend/preferences.py` has the detail).
+    // would not outlive the process (`backend/settings/preferences.py` has the detail).
     await loadMain()
     menu('toggleToolbar')
     menu('zoomTo', '2')

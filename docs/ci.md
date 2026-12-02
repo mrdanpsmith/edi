@@ -59,8 +59,8 @@ for every headless Qt run.
 ## Mermaid label walk
 
 The exhaustive label walk
-(`tests/test_mermaid_templates.py::test_every_offered_label_renames`) is an
-ordinary part of `pytest tests/`, so it runs in the `test` job on every commit
+(`backend/tests/window/test_mermaid_templates.py::test_every_offered_label_renames`) is an
+ordinary part of `pytest`, so it runs in the `test` job on every commit
 with no path filter or job of its own. It renames every offered label of every
 template against real Mermaid, so a Mermaid upgrade that changes SVG markup or
 grammar fails before merge instead of in a manual regression hunt. It is the

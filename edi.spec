@@ -35,7 +35,8 @@ a = Analysis(
     binaries=[],
     datas=[
         ('dist', 'dist'),
-        ('backend/qwebchannel.js', 'backend'),
+        # Beside backend/shell/window.py, which finds it there.
+        ('backend/shell/qwebchannel.js', 'backend/shell'),
         ('scripts/assets/app-icon.png', 'assets'),
     ],
     hiddenimports=[],

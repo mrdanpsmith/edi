@@ -13,9 +13,9 @@ from PySide6.QtCore import QEvent, QTimer
 from PySide6.QtGui import QFileOpenEvent
 from PySide6.QtWidgets import QApplication
 
-from .theme import watch_color_scheme
-from .about import load_app_icon
-from .window import MainWindow
+from .shell.theme import watch_color_scheme
+from .shell.about import load_app_icon
+from .shell.window import MainWindow
 
 # QtWebEngine's runJavaScript does not await Promises, so the selftest probe
 # writes its snapshot to window.__selftest synchronously; a later call reads
@@ -203,7 +203,7 @@ def main() -> int:
     # Absolute, because the path outlives this working directory: it goes into
     # the recent list, and relative images in the document resolve against it.
     pending_files = [os.path.abspath(arg) for arg in sys.argv[1:] if not arg.startswith("-")]
-    # Reopen the documents open at the last quit (`backend/session.py`), except
+    # Reopen the documents open at the last quit (`backend/documents/session.py`), except
     # in the packaged smoke test, which must boot the same page every time.
     window = MainWindow(pending_files, restore_session=not os.environ.get("EDI_SELFTEST"))
     # Queued cold-launch file events are delivered as soon as the window can

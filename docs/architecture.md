@@ -56,7 +56,7 @@ holds bare diagram source, and the editor sees it as a single fenced diagram.
 `frontend/documents/document-format.ts` does that conversion at every load and save; see
 [mermaid.md](mermaid.md), "Mermaid files".
 
-The bytes around the text are the file's too. `backend/files.py` reads with
+The bytes around the text are the file's too. `backend/documents/files.py` reads with
 `utf-8-sig` and universal newlines, so the page only ever sees `\n` and no
 byte-order mark, and a write takes the line ending and BOM of the file it
 replaces (or, for a rename, the file it moves). A new file gets the platform's
@@ -64,7 +64,7 @@ line ending, as it always has.
 
 A document's saved versions are kept out of its folder too: each save is
 committed into a git repository for that document in Edi's app-data folder
-(`backend/history.py`, [history.md](history.md)), never into a sidecar beside it.
+(`backend/history/history.py`, [history.md](history.md)), never into a sidecar beside it.
 
 A tab is dirty when its document is not the one on disk. The editor keeps the
 last-saved document as plugin state (`savedPoint` in `frontend/editor/editor.ts`), so it
@@ -114,11 +114,11 @@ reaches outside it have explicit limits:
   `index.html` carries a Content-Security-Policy that allows only the app's own
   bundle (`script-src 'self'`, no inline script, handlers or string evaluation)
   and no plugins, frames, `<base>` or form posts. It is the backstop behind every
-  place the page builds HTML; `tests/window/test_window.py`
+  place the page builds HTML; `backend/tests/window/test_window.py`
   (`test_page_refuses_injected_script`) checks it in the real WebEngine. Test
   probes go through `runJavaScript`, which the policy does not cover, never
   through an `eval` in the page.
-- **Remote requests** (`backend/remote.py`). A request to a server tells it the
+- **Remote requests** (`backend/shell/remote.py`). A request to a server tells it the
   document was opened, so the web engine requests nothing over `http`, `https`
   or `ws` from a host the reader has not allowed. A `QWebEngineUrlRequestInterceptor`
   on the default profile enforces it for every view on that profile (the app's
@@ -132,7 +132,7 @@ reaches outside it have explicit limits:
   the application, because the profile does not own its interceptor and would
   otherwise outlive it. `test_remote_images_load_only_from_a_site_the_reader_allows`
   checks this against a local server. The one request Edi makes on its own
-  account is the update check (`backend/updates.py`): from Python, not the
+  account is the update check (`backend/settings/updates.py`): from Python, not the
   page, only when the reader asks or has turned it on, and reading nothing from
   the answer but release versions (the latest release's, or on a release
   candidate the recent releases', see [releasing.md](releasing.md)). Its TLS is verified against the OS
@@ -172,9 +172,9 @@ reaches outside it have explicit limits:
   only a yes there moves it, to the system Trash and never a permanent delete.
   It is refused before the prompt for a file the page may not write and Edi
   never opened.
-- **Running code** (`backend/approvals.py`). A block runs only after the reader
+- **Running code** (`backend/running/approvals.py`). A block runs only after the reader
   has seen its command and code in the shell's own prompt
-  (`backend/rundialog.py`), which the page can neither draw nor answer; Cancel
+  (`backend/running/run_dialog.py`), which the page can neither draw nor answer; Cancel
   is the default. The bridge asks before it spawns anything, for
   `streamCodeBlock` and `runCodeBlock` alike, and a no answers with the
   `runDeclined` error code. What is approved is the code: a SHA-256 of the
@@ -184,11 +184,11 @@ reaches outside it have explicit limits:
   for the document (its path, or `untitled:<tab>`) for this run of Edi. A
   shebang Edi cannot run asks nothing, since the run only reports why.
   Settings › Forget Approved Code… takes every answer back.
-- **Runnable code blocks** (`backend/exec.py`). On POSIX each run leads its own
+- **Runnable code blocks** (`backend/running/exec.py`). On POSIX each run leads its own
   process group, and Stop, the 30-second timeout and quitting the app
   (`Bridge.shutdown`, on `aboutToQuit`) kill the whole group; Windows uses
   `taskkill /T`. A run that exits normally leaves what it launched alone.
-- **Printing** (`backend/printing.py`). `printHtml` takes the page Export
+- **Printing** (`backend/shell/printing.py`). `printHtml` takes the page Export
   writes and prints it from a hidden `QWebEngineView` of its own: no bridge,
   JavaScript off, loaded from a temporary file (removed when the print reports
   back) because `setHtml` caps content at 2 MB. The document path the page
@@ -197,8 +197,8 @@ reaches outside it have explicit limits:
 ## Data flow
 
 1. `backend/main.py` creates the QApplication and `MainWindow`.
-2. `backend/window.py` creates the `QWebEngineView`, loads `dist/index.html`
-   and builds the native menubar (`backend/menubar.py`).
+2. `backend/shell/window.py` creates the `QWebEngineView`, loads `dist/index.html`
+   and builds the native menubar (`backend/shell/menubar.py`).
 3. `frontend/app/entry.ts` resolves the root elements and calls `init` in `frontend/app/main.ts`,
    which creates the editor and binds menu commands. Importing `main.ts` has no
    side effects; its controllers receive one `AppContext`.
@@ -228,16 +228,17 @@ bridge methods and preference defaults are declared in
 | `frontend/code/delete.ts`, `frontend/code/mouse.ts` | Selecting and deleting code blocks from the keyboard, and the frame press and drags across them; see [code-blocks.md](code-blocks.md). |
 | `frontend/styles.css` | Application stylesheet entry; imports the component sheets in cascade order. Each sheet lives beside its feature (`frontend/mermaid/mermaid.css`); the app-wide ones (`base`, `tabs`, `toolbar`, `dialogs`, …) are in `frontend/app/styles/`. |
 | `frontend/help/` | The Edi Guide and the Welcome document: their Markdown and the code that opens them. |
-| `backend/` | Python shell: `main.py`, `window.py` (the main window, with its menus in `menubar.py`, native prompts and pickers in `nativedialogs.py`, About, Settings and update checks in `appactions.py`, and the icon in `about.py`), `bridge.py`, file IO, version history (`history.py`, recovering deleted documents in `recovery.py`, and a tracked document's git commits in `githistory.py`), code execution, table import, printing, preferences (and the Settings dialog in `settingsdialog.py`), recent documents (`recents.py`, and the Manage dialog in `recentsmanager.py`) and theming. |
+| `backend/` | Python shell: `main.py` and `bridge.py`, then one package per job: `shell/` (the window, menus, dialogs, About and Settings, printing, theming), `documents/` (file IO, watching, recents, the session), `history/` (saved versions and recovery), `running/` (code blocks and their approval) and `settings/` (preferences and updates). |
+| `backend/tests/` | Python tests, by package, with the real-WebEngine tests and their helpers in `backend/tests/window/`. |
 | `shared/edi-contract.json` | Single source of truth for menu-command, bridge-method and preference names. |
-| `tests/` | Python tests, including the real-WebEngine tests in `tests/window/test_window.py` and helpers in `tests/mermaid_render.py`. |
 | `index.html` | The page, at the root because Vite's project root is where `index.html` is. |
 | `scripts/` | Developer, build, packaging and release scripts. |
 | `pm/` | Product specification and design history. |
 | `docs/` | These developer documents. |
 
 Frontend unit tests live beside their modules as `frontend/**/*.test.ts`. Python tests
-are `tests/test_*.py`; the real-engine Mermaid tests share the session window
+are `backend/tests/**/test_*.py`, and the tests of the release scripts and docs
+are in `scripts/tests/`; the real-engine Mermaid tests share the session window
 because each `MainWindow` is a full WebEngine page and the suite deliberately
 keeps the number of pages small.
 

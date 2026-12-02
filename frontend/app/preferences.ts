@@ -3,7 +3,7 @@
  * that the page applies, and the document zoom level.
  *
  * **The store is the shell's, not the page's.** `window.ediPreferences` is
- * injected by `backend/window.py`'s document-creation script before this bundle
+ * injected by `backend/shell/window.py`'s document-creation script before this bundle
  * runs — which is the whole reason a read can be synchronous here, and zoom has
  * to be applied before the editor's first paint. Writes go back over the bridge
  * to the same `QSettings` the recent-files list uses.
@@ -35,12 +35,12 @@ export interface Preferences {
 }
 
 /**
- * Must match `DEFAULTS` in `backend/preferences.py`, and both must match
+ * Must match `DEFAULTS` in `backend/settings/preferences.py`, and both must match
  * `shared/edi-contract.json`'s `preferences` — that is the manifest this
  * declaration is checked against, by name at typecheck time (`satisfies`, so
  * a preference renamed or added only in the manifest fails `npm run check`
  * here) and by value in `frontend/shell/contract.test.ts`, which is where Python's
- * `tests/test_contract.py` points too. Both are load-bearing: this is what a
+ * `backend/tests/test_contract.py` points too. Both are load-bearing: this is what a
  * page gets when there is no shell to ask (`npm run dev` in a browser, a unit
  * test), and that is what the shell injects when it has never been asked a
  * question.

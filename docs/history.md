@@ -2,7 +2,7 @@
 
 Every save of a document records a version of it. **File › Version History…**
 lists them, shows what changed between a version and the document as it is now,
-and restores one. The store is `backend/history.py`; the dialog is
+and restores one. The store is `backend/history/history.py`; the dialog is
 `frontend/documents/history-dialog.ts`.
 
 ## One git repository per document, kept away from it
@@ -48,7 +48,7 @@ often written by agents:
 | Event | What happens |
 | --- | --- |
 | **Opening a document** | `Bridge._read_text_file` calls `history.record_opened`. A document new to the history is recorded as "Opened in Edi". One that differs from its newest version is recorded as "Changed outside Edi", since only another writer could have changed it. Reattach is tried first, so opening a file renamed outside Edi adopts its history instead of starting a new one. |
-| **A change on disk while Edi has the document** | `backend/watcher.py` records it as "Changed outside Edi" ([disk-changes.md](disk-changes.md)). |
+| **A change on disk while Edi has the document** | `backend/documents/watcher.py` records it as "Changed outside Edi" ([disk-changes.md](disk-changes.md)). |
 | **Rename in Edi** | `Bridge._rename_text_file` calls `history.move` after the rename succeeds. The repository folder is re-keyed to the new path and a `Renamed from …` commit is recorded if the text changed. If a stale repository already sits at the new name, it is renamed aside with a `-replaced-<time>` suffix rather than deleted. |
 | **Rename or move outside Edi** | The history is found again the first time it is listed (`_reattach`). A repository is adopted only if its newest version is byte-for-byte the file's current content **and** the path it recorded no longer exists. It is only adopted when exactly one repository qualifies: a copy of a document is a second document, and must not take the original's history. A file edited after it was moved outside Edi isn't matched. |
 
@@ -77,7 +77,7 @@ own, or for `source: "git"` the repository the document is in.
 A document in a git repository already has a history: the commits that changed
 it. When **Include git commits in Version History** is on in Settings…
 (the `gitHistory` preference, on by default), Version History lists those commits beside Edi's
-own versions. The reader is `backend/githistory.py`; the merge is
+own versions. The reader is `backend/history/git_history.py`; the merge is
 `history.list_combined`.
 
 Edi keeps recording its own versions of a tracked document exactly as before.
@@ -189,14 +189,14 @@ never its plaintext.
 
 ## Tests
 
-- `tests/conftest.py` points `EDI_HISTORY_DIR` at a throwaway folder, so the
+- `backend/tests/conftest.py` points `EDI_HISTORY_DIR` at a throwaway folder, so the
   suite never writes into the developer's real history store. Tests that need
   their own store set it with `monkeypatch`.
-- `tests/test_history.py` covers the store.
-- `tests/test_githistory.py` covers reading a tracked document's commits and
+- `backend/tests/history/test_history.py` covers the store.
+- `backend/tests/history/test_git_history.py` covers reading a tracked document's commits and
   the one timeline, against throwaway repositories made with dulwich in
   `tmp_path`.
-- `tests/test_bridge.py` covers the bridge wiring and grants.
+- `backend/tests/test_bridge.py` covers the bridge wiring and grants.
 - `frontend/documents/history-dialog.test.ts` and `frontend/editor/replace-markdown.test.ts` cover
   the page.
 
@@ -211,7 +211,7 @@ gone keeps nothing.
 
 ## Managing the whole store
 
-**Settings › Manage Version History…** (`backend/historymanager.py`) lists every
+**Settings › Manage Version History…** (`backend/history/manager.py`) lists every
 document Edi keeps a history for, and is where a deleted document is recovered
 or a history deleted. It is the shell's own dialog and has no page command or
 bridge method: listing every stored path, deleting histories and writing
@@ -268,7 +268,7 @@ version, as `clear` gives a single document. Every deletion goes through
 Recover is offered when every selected document is missing from disk. It
 writes each document's newest version back with `history.recover`, then opens
 the recovered documents as the OS opening them would (`open_files`, which
-grants them). The flow is `backend/recovery.py`'s `Recovery`, which File ›
+grants them). The flow is `backend/history/recovery.py`'s `Recovery`, which File ›
 Open Recent › Manage Recent Documents… uses too
 ([preferences.md](preferences.md)). A document recovered to another folder
 takes its rank on the recent list with it.

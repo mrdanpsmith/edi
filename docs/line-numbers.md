@@ -85,7 +85,7 @@ shell enables it with Copy File Path (`canCopyPath`).
 ## Keys
 
 Both commands are page commands in the Edit menu, so their `QAction`s carry no
-shortcut (see the module docstring of `backend/menubar.py`). The page takes Go to
+shortcut (see the module docstring of `backend/shell/menubar.py`). The page takes Go to
 Line's keys in the **capture phase** (`onLineKey` in `frontend/app/main.ts`), as it does
 `Ctrl+A`: inside a code block CodeMirror binds `Mod-l` to "select line", and the
 dialog opens on that CodeMirror's selection. `Ctrl+G` is the Windows and Linux

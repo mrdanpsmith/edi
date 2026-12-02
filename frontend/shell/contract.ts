@@ -6,7 +6,7 @@
  * side with a menu item that did nothing, a bridge call that answered
  * `Unknown method`, or a preference default that disagreed between the store
  * and the page. The manifest is the single source of truth for the *names* on
- * all three; `tests/test_contract.py` checks Python against it and this
+ * all three; `backend/tests/test_contract.py` checks Python against it and this
  * module's types check the page against it at `npm run check` time.
  *
  * **The two name sections are objects keyed by the name, not arrays of

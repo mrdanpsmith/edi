@@ -17,7 +17,7 @@ import type { AppContext } from '../app/app-context'
  *
  * The backend watches every document Edi has read or written and pushes a
  * `diskChanged` or `diskDeleted` event when the file stops being what Edi last
- * saw (`backend/watcher.py`). It also refuses a save over such a change
+ * saw (`backend/documents/watcher.py`). It also refuses a save over such a change
  * (`changedOnDisk`), so nothing here is the only thing standing between an
  * agent's edit and the reader's next Ctrl+S.
  *

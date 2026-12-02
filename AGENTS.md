@@ -109,13 +109,13 @@ real application is `run_edi.py`.
 
 - `npm run check` is the local frontend gate. Run it before backend work.
 - Frontend behaviour that needs real layout or input, but not Python, belongs
-  in `frontend/tests/browser/` (`npm run test:browser`), not `tests/window/`.
-- `pytest tests/` needs `dist/` plus the window-test harness; build both with
+  in `frontend/tests/browser/` (`npm run test:browser`), not `backend/tests/window/`.
+- `pytest` needs `dist/` plus the window-test harness; build both with
   `npm run build:test` first. `npm run build` is the app bundle alone, which
   is what ships: test code never goes into `dist/` for a release.
 - Python tests must run from the repository root (`pythonpath=["."]`).
 - Qt runs offscreen, and PySide6 must not be imported before the environment
-  variables in `tests/conftest.py` are set.
+  variables in `backend/tests/conftest.py` are set.
 - Details: [docs/development.md](docs/development.md).
 
 ## Common commands
@@ -129,7 +129,7 @@ npm run build:test                             # dist/ + the window-test harness
 npm run check                                  # frontend gate
 npm run coverage                               # frontend coverage
 npm run test:browser                           # browser-mode tests (Chromium)
-.venv/bin/pytest tests/                        # backend tests (needs build:test)
+.venv/bin/pytest                               # backend tests (needs build:test)
 ./scripts/simulate-ci-test.sh                  # local CI test job
 ```
 
@@ -141,9 +141,8 @@ the container-specific quirks are in [docs/development.md](docs/development.md).
 | Path | Contents |
 | --- | --- |
 | `frontend/` | TypeScript frontend; `entry.ts` is the page entry point and `main.ts` owns `init` plus the app shell. Its browser tests and the window-test harness are in `frontend/tests/`. |
-| `backend/` | Python shell, bridge, menus, file IO, execution and preferences. |
+| `backend/` | Python shell, bridge, menus, file IO, execution and preferences. Its tests, including the real-WebEngine tests in `backend/tests/window/`, are in `backend/tests/`. |
 | `shared/edi-contract.json` | Cross-language names and preference defaults. |
-| `tests/` | Python tests, including real-WebEngine tests in `test_window.py`. |
 | `scripts/` | Setup, build, packaging and release scripts. |
 | `pm/` | Product specification and design history. |
 | `docs/` | Detailed developer documentation. |

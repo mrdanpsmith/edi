@@ -1,6 +1,6 @@
 /**
  * "Edi 1.2.0 is available" in the status bar, after the shell's automatic update
- * check found a newer release (`backend/updates.py`). A click opens that
+ * check found a newer release (`backend/settings/updates.py`). A click opens that
  * release's page in the browser and puts the notice away; it is not shown again
  * until the next launch finds one.
  *

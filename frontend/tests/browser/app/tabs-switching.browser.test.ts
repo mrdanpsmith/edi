@@ -3,7 +3,7 @@
 //
 // Ported from `test_switching_tabs_commits_what_was_typed_into_an_open_block`
 // and `test_replacing_a_document_discards_its_pending_typing` in
-// `tests/window/test_window.py`. Those set a paragraph's `textContent` and fire
+// `backend/tests/window/test_window.py`. Those set a paragraph's `textContent` and fire
 // a synthetic `input`; here the words are typed into the unlocked block with
 // real keys (so the nested editor's DOM observer and the reveal's debounced
 // persist are what is exercised) and the tab is clicked with the real mouse.

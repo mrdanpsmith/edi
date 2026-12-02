@@ -243,13 +243,15 @@ function leftovers(moves, fix = false) {
     needles.push([from, to])
     if (from.endsWith('.py')) needles.push([from.slice(0, -3).replaceAll('/', '.'), to.slice(0, -3).replaceAll('/', '.')])
   }
+  // One pattern for every old name, so each mention is replaced once, in one
+  // pass. Applied one name after another, a module that became a package of
+  // the same name (`backend.history` → `backend.history.history`) would be
+  // rewritten again inside an already-new name (`backend.history.manager`).
   // A whole path, not the tail of a longer one (`src/node/table.ts` is not a
-  // mention of `node/table.ts`).
-  const patterns = needles.map(([needle, replacement]) => ({
-    needle,
-    replacement,
-    pattern: new RegExp(`(^|[^\\w./-])${escapeRegExp(needle)}(?![\\w-])`, 'g'),
-  }))
+  // mention of `node/table.ts`); the longest name first, where two could match.
+  const replacements = new Map(needles)
+  const alternatives = [...replacements.keys()].sort((a, b) => b.length - a.length).map(escapeRegExp)
+  const pattern = new RegExp(`(^|[^\\w./-])(${alternatives.join('|')})(?![\\w-])`, 'g')
   const found = []
   for (const file of trackedFiles()) {
     if (NO_REPORT.has(path.posix.basename(file)) || describesTheMove(file)) continue
@@ -263,15 +265,14 @@ function leftovers(moves, fix = false) {
     const lines = text.split('\n')
     let changed = false
     lines.forEach((line, k) => {
-      for (const { needle, replacement, pattern } of patterns) {
-        if (!line.includes(needle) || !line.match(pattern)) continue
+      const rewritten = line.replace(pattern, (_match, before, needle) => {
         found.push(`${file}:${k + 1}: ${needle}`)
-        if (fix) {
-          line = line.replace(pattern, (_match, before) => before + replacement)
-          changed = true
-        }
+        return before + replacements.get(needle)
+      })
+      if (fix && rewritten !== line) {
+        lines[k] = rewritten
+        changed = true
       }
-      lines[k] = line
     })
     if (changed) writeFileSync(path.join(ROOT, file), lines.join('\n'))
   }
@@ -323,7 +324,10 @@ function main() {
   // is not rewritten, and a deeper folder breaks it (`resolve(import.meta.dirname, '../x')`).
   const selfRelative = [...moves].filter(([from, to]) => {
     const file = apply ? to : from
-    return SOURCE.test(file) && /import\.meta\.(dirname|url)|__dirname/.test(readFileSync(path.join(ROOT, file), 'utf8'))
+    return (
+      (SOURCE.test(file) || file.endsWith('.py')) &&
+      /import\.meta\.(dirname|url)|__dirname|__file__/.test(readFileSync(path.join(ROOT, file), 'utf8'))
+    )
   })
   if (selfRelative.length > 0) {
     console.log(`\n${selfRelative.length} moved files build paths from their own location; check them by hand:`)

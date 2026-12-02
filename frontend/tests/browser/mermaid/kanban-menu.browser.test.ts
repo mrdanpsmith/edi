@@ -3,7 +3,7 @@
 // Ported from `test_kanban_chrome_is_one_mark_per_column`,
 // `test_kanban_menu_and_drawn_add_and_delete_columns` and
 // `test_kanban_menu_offers_no_delete_on_a_board_of_one` in
-// `tests/window/test_window.py`. The window suite has to dispatch
+// `backend/tests/window/test_window.py`. The window suite has to dispatch
 // `pointerover` by hand; here the mouse really moves, so "the walk from an item
 // back up to its `⋯` does not close the menu" is the browser's own hover.
 

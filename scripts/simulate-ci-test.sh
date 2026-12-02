@@ -113,19 +113,19 @@ if [[ "$PYTEST_ONLY" == 1 ]]; then
   STEPS='
 set -euo pipefail
 echo "[sim] python 3.10 source check"
-/opt/edi/venv/bin/python -m compileall -q backend tests scripts run_edi.py
+/opt/edi/venv/bin/python -m compileall -q backend scripts run_edi.py
 echo "[sim] version and dependency-pin check"
 ./scripts/version.sh check
 echo "[sim] python type check (pyright)"
 '"$PYRIGHT"'
-echo "[sim] pytest tests/ (backend only)"
-/opt/edi/venv/bin/pytest tests/
+echo "[sim] pytest (backend only)"
+/opt/edi/venv/bin/pytest
 echo "[sim] SIMULATED PYTEST PASSED"'
 else
   STEPS='
 set -euo pipefail
 echo "[sim] python 3.10 source check"
-/opt/edi/venv/bin/python -m compileall -q backend tests scripts run_edi.py
+/opt/edi/venv/bin/python -m compileall -q backend scripts run_edi.py
 echo "[sim] version and dependency-pin check"
 ./scripts/version.sh check
 echo "[sim] npm ci"
@@ -146,8 +146,8 @@ echo "[sim] python type check (pyright)"
 '"$PYRIGHT"'
 echo "[sim] bandit (backend security, all findings)"
 /opt/edi/venv/bin/bandit -c pyproject.toml -r backend scripts/color-scheme-probe.py scripts/dark-mode-forensics.py run_edi.py -q
-echo "[sim] pytest tests/"
-/opt/edi/venv/bin/pytest tests/
+echo "[sim] pytest"
+/opt/edi/venv/bin/pytest
 echo "[sim] npm audit (network)"
 # As in CI: a resolved allowlist entry fails here instead of being rewritten.
 CI=true npm run audit

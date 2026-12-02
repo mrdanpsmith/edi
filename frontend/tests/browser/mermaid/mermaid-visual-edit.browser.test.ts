@@ -4,7 +4,7 @@
 // `test_leaving_edit_mode_resolves_the_label_being_edited`,
 // `test_every_offered_label_rename_resolves` and
 // `test_sequence_participant_wrapped_in_a_tspan_is_editable` in
-// `tests/window/test_window.py`. Those synthesise mouse events in JavaScript and
+// `backend/tests/window/test_window.py`. Those synthesise mouse events in JavaScript and
 // set the field's `value` directly; here Playwright moves and presses the real
 // mouse over the drawn label (so the hit test, the cancelled `mousedown` that
 // keeps the focus in the field, and the hover that reveals the cluster are

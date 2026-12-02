@@ -1,6 +1,6 @@
 # Preferences
 
-The app's preferences live in `QSettings` (`backend/preferences.py`), beside
+The app's preferences live in `QSettings` (`backend/settings/preferences.py`), beside
 the recent documents and the last session, in `~/.config/Edi/Edi.conf`.
 
 There are four:
@@ -13,7 +13,7 @@ There are four:
 
 The shipped defaults are 100%, on, on and on. They are declared in both `DEFAULTS`
 and `frontend/app/preferences.ts`'s `DEFAULT_PREFERENCES`, and both are checked against
-`shared/edi-contract.json`'s `preferences` section by `tests/test_contract.py`
+`shared/edi-contract.json`'s `preferences` section by `backend/tests/test_contract.py`
 and `frontend/shell/contract.test.ts`. That manifest is where the four values are written
 down once.
 
@@ -39,7 +39,7 @@ reintroduce web storage for state that must outlive the process.
 The read has to be synchronous: zoom is applied in `init()` before the editor's
 first paint, and a `QWebChannel` round trip cannot be awaited there.
 
-`backend/window.py` adds a second document-creation `QWebEngineScript`
+`backend/shell/window.py` adds a second document-creation `QWebEngineScript`
 (`edi-preferences`, `MainWorld`) that assigns `window.ediPreferences` before
 the bundle runs. `frontend/app/preferences.ts` reads that global **at module load**.
 
@@ -61,8 +61,8 @@ from it; a re-read of the injection would answer with this launch's answers.
 ## The Settings dialog
 
 Edit › Settings… (`Ctrl+,`, the application menu's Settings… on macOS) is
-`backend/settingsdialog.py`, a native dialog built by `show_settings` in
-`backend/appactions.py`. It holds every option that is not a View toggle, and the
+`backend/settings/settings_dialog.py`, a native dialog built by `show_settings` in
+`backend/shell/app_actions.py`. It holds every option that is not a View toggle, and the
 shell's stored-data actions:
 
 | Item | Kept in | Written by |
@@ -95,7 +95,7 @@ file, not to second-guess the ladder.
 ## Allowed image sites
 
 The sites the reader chose **Always load from these sites** for are kept under
-`allowedImageHosts`, a list of host names (`backend/remote.py`). They are not a
+`allowedImageHosts`, a list of host names (`backend/shell/remote.py`). They are not a
 preference: the page may add to them, on the reader's click, but cannot read
 them back as settings or remove them, and Settings › Forget Allowed Image Sites…
 clears them behind the shell's own prompt. Sites allowed with **Load images**
@@ -106,7 +106,7 @@ document can make the machine do".
 
 `updates/automatic` (off unless the reader turns on **Check for updates
 automatically** in Settings) and `updates/lastCheck` (seconds since the epoch of the last
-check that got an answer) belong to `backend/updates.py`. Like the allowed image
+check that got an answer) belong to `backend/settings/updates.py`. Like the allowed image
 sites they are the shell's, not preferences: only the shell reads them, and the
 page cannot turn the request on. An automatic check runs at launch when it is
 on and the last check is a day old.
@@ -115,7 +115,7 @@ on and the last check is a day old.
 
 The code blocks the reader agreed to run are kept under `approvedCode`: SHA-256
 digests of each block's shebang and source, newest first, at most 1000
-(`backend/approvals.py`). The page never sees or sets them; the bridge adds one
+(`backend/running/approvals.py`). The page never sees or sets them; the bridge adds one
 when the reader answers Run in the shell's prompt, and Settings › Forget
 Approved Code… clears them. A document trusted "until Edi quits" is never stored.
 
@@ -128,7 +128,7 @@ then starts the new one ([macos-installer.md](macos-installer.md)).
 
 - **Kept as they change.** `frontend/app/session.ts`'s `trackOpenFiles` sends
   `setOpenFiles` whenever the open documents or the tab in view change, and
-  `backend/session.py` writes it at once. A crash keeps them as well as a quit.
+  `backend/documents/session.py` writes it at once. A crash keeps them as well as a quit.
   Tracking starts only after the restore has finished, so a half-done restore
   is never stored over the session it is restoring.
 - **Reopened at launch.** `openPendingFiles` asks `getSession` first and opens
@@ -148,11 +148,11 @@ then starts the new one ([macos-installer.md](macos-installer.md)).
 ## Recent documents
 
 File › Open Recent and the launcher show the same list, `recent_files()` in
-`backend/window.py`. The submenu reads it each time it opens. The launcher
+`backend/shell/window.py`. The submenu reads it each time it opens. The launcher
 reads it each time the home screen or a launcher tab comes into view, and on a
 `recentsChanged` event from the shell. A document trashed in Edi or deleted
 outside it is gone from the list the next time either is shown.
-`backend/recents.py` keeps it under `recentDocuments`, as JSON: each document
+`backend/documents/recents.py` keeps it under `recentDocuments`, as JSON: each document
 with its open count, its last open and its score as of that open.
 
 - **Ranked by frecency.** Every open counts toward a document's score, and an
@@ -186,7 +186,7 @@ with its open count, its last open and its score as of that open.
   ([architecture.md](architecture.md)). The page cannot grant itself a path by
   adding it.
 - **Managed in the shell.** File › Open Recent › Manage Recent Documents…,
-  also in Settings (`backend/recentsmanager.py`), lists every remembered document with its score
+  also in Settings (`backend/documents/recents_manager.py`), lists every remembered document with its score
   as a bar, its opens and its last open, best first. Every column sorts. Each
   row says whether the document is on the list, ranked below it, or not on
   disk, and why (missing, folder missing, drive not connected). The dialog
@@ -197,7 +197,7 @@ with its open count, its last open and its score as of that open.
   `recentsChanged`, and the launcher redraws.
 - **Recover.** A deleted document can be put back from its version history,
   which holds a copy of every document opened in Edi. Recover… is the same
-  flow as Manage Version History's (`backend/recovery.py`,
+  flow as Manage Version History's (`backend/history/recovery.py`,
   [history.md](history.md)), and the document keeps its rank, at its new place
   if it went to another folder. A missing document with no saved copy says so
   and can only be removed.

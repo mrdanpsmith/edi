@@ -215,7 +215,7 @@ A runnable block's output area shows what a terminal would: colors, and
 progress lines that rewrite themselves. Two halves make that work.
 
 **The shell gives the run a terminal** (`run_code_block_streamed` in
-`backend/exec.py`). stdout and stderr each get a pty of their own, sized 80×24,
+`backend/running/exec.py`). stdout and stderr each get a pty of their own, sized 80×24,
 with `TERM=xterm-256color` and `COLORTERM=truecolor`. Tools decide whether to
 color, and how wide to draw a progress bar, from exactly those: given pipes, most
 print plain text and line-buffered interpreters hold output until exit. Two
@@ -300,8 +300,8 @@ and its output is not kept.
 | Backspace / Delete / Esc | `frontend/code/delete.test.ts` | `frontend/tests/browser/editor/edit-blocks.browser.test.ts` (`code block keys`) |
 | Raw blocks and raw inline code: parse, serialize, paste | `frontend/markdown/markdown.test.ts`, `frontend/markdown/schema.test.ts` | `frontend/tests/browser/code/code-block-keys.browser.test.ts`, `frontend/tests/browser/code/code-block-mouse.browser.test.ts` (`raw block`) |
 | Frame press and drags | — | `frontend/tests/browser/code/code-block-mouse.browser.test.ts` |
-| Run output: colors, `\r` and cursor moves, the error mark | `frontend/code/terminal.test.ts`, `frontend/code/runnable-block.test.ts` | — (the run's terminal: `tests/test_exec.py`) |
-| Selecting and copying run output | `frontend/code/run-output-selection.test.ts` | `frontend/tests/browser/code/run-output.browser.test.ts`; the scroll in QtWebEngine: `tests/window/test_window.py` |
+| Run output: colors, `\r` and cursor moves, the error mark | `frontend/code/terminal.test.ts`, `frontend/code/runnable-block.test.ts` | — (the run's terminal: `backend/tests/running/test_exec.py`) |
+| Selecting and copying run output | `frontend/code/run-output-selection.test.ts` | `frontend/tests/browser/code/run-output.browser.test.ts`; the scroll in QtWebEngine: `backend/tests/window/test_window.py` |
 | Run output kept across a tab switch | `frontend/code/runnable-block.test.ts` (`a finished run kept with its tab`) | — |
 
 The focus, caret and pointer behaviour only exists with real layout and input,
@@ -310,7 +310,7 @@ CodeMirror line's text is split across highlight tokens, so those tests aim at
 `.cm-line` boxes rather than `charBox`.
 
 **The keys are also gated in QtWebEngine with real key events**:
-`tests/window/test_window.py::test_code_block_keys_with_real_key_events`, for
+`backend/tests/window/test_window.py::test_code_block_keys_with_real_key_events`, for
 both renderers. Real keys reach the page when they are sent to the web view's
 `focusProxy()`, the widget QtWebEngine reads input from; `qtbot.keyClick` on the
 window does not reach it. A synthetic `KeyboardEvent` only exercises

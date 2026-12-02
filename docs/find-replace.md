@@ -43,4 +43,4 @@ The document focus follows the search:
 Esc closes the bar. `Ctrl+F` opens find (the replace row hidden),
 `Ctrl+H` opens find and replace. The
 bindings are wired in `frontend/app/main.ts` and `frontend/app/menus.ts`, and the Edit menu in
-`backend/menubar.py` mirrors them.
+`backend/shell/menubar.py` mirrors them.

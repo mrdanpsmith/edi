@@ -3,7 +3,7 @@ import { getState, subscribe, type StateSnapshot } from './state'
 
 /**
  * The documents open in the window, kept by the shell so the next launch
- * reopens them (`backend/session.py`). Only documents with a path count; an
+ * reopens them (`backend/documents/session.py`). Only documents with a path count; an
  * untitled tab has nothing to reopen.
  */
 export interface StoredSession {

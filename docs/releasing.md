@@ -75,7 +75,7 @@ suffix. It goes through the same steps as a release:
 
 **Nobody on a release is offered a candidate.** The `release` job publishes an
 `-rc.` tag with `--prerelease --latest=false`, and both Edi's update check
-(`backend/updates.py`) and the curl installer only ever read GitHub's latest
+(`backend/settings/updates.py`) and the curl installer only ever read GitHub's latest
 release, which is never a prerelease. A tester installs a candidate on purpose:
 the release notes say how, with the installer from that release pinned to it
 (`curl -fsSL …/releases/download/v1.3.0-rc.1/install.sh | EDI_VERSION=1.3.0-rc.1 bash`).
@@ -118,7 +118,7 @@ automatically. A range containing only such commits prints:
 - Internal changes only.
 ```
 
-Both behaviours are pinned by `tests/test_changelog.py`.
+Both behaviours are pinned by `scripts/tests/test_changelog.py`.
 
 ## What 1.x keeps
 
@@ -186,7 +186,7 @@ would notice:
   methods and error codes: the page and the shell ship together, so they only
   have to agree with each other;
 - menus, toolbars, dialogs, keyboard shortcuts and the look of the page;
-- the Python and TypeScript modules, and anything under `tests/` or `scripts/`.
+- the Python and TypeScript modules, their tests, and anything under `scripts/`.
 
 ## Release guards
 

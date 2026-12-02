@@ -55,7 +55,7 @@ export async function readAnyTextFile(path: string): Promise<string> {
 
 /**
  * Write `content` to `path`. `history` asks the backend to record the written
- * file as a version of the document (`backend/history.py`): a document save
+ * file as a version of the document (`backend/history/history.py`): a document save
  * does, an export of some other format does not. `makeFolders` makes the
  * document's folder again if it is gone, and is sent only after the reader
  * agreed to it (a write without it is refused with `folderMissing`).
@@ -112,7 +112,7 @@ export interface HistoryList {
 
 /**
  * A document's versions, newest first. With `git`, a document tracked by git
- * also lists the commits that changed it (`backend/githistory.py`).
+ * also lists the commits that changed it (`backend/history/git_history.py`).
  */
 export async function listHistory(path: string, options: { git?: boolean } = {}): Promise<HistoryList> {
   return invoke<HistoryList>('listHistory', { path, git: options.git ?? false })

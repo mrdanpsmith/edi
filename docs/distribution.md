@@ -75,7 +75,7 @@ Uncaught (in promise) TypeError: Failed to fetch dynamically imported module
 ```
 
 That was the root cause of the historically flaky
-`tests/test_mermaid_templates.py` (mermaid's split `mermaid.core.js` chunk) and
+`backend/tests/window/test_mermaid_templates.py` (mermaid's split `mermaid.core.js` chunk) and
 can reach users as "Mermaid render error".
 
 `vite.config.ts` therefore sets
@@ -95,7 +95,7 @@ disk, and the lazy loading it buys has cost intermittent renderer errors.
 `app-icon.icns` (16–1024, for the macOS bundle). Both are gitignored build
 artifacts regenerated before each native PyInstaller run.
 
-`backend/about.py`'s `load_app_icon()` guards `sys._MEIPASS` so the same code
+`backend/shell/about.py`'s `load_app_icon()` guards `sys._MEIPASS` so the same code
 works in a source run and a frozen build. Keep that guard. The About dialog
 reuses the same artwork through `load_about_logo()`. Do not reintroduce a
 separate logo file.
@@ -446,7 +446,7 @@ and platform build scripts install these files instead of repeating versions,
 and `./scripts/version.sh check` fails if a PySide6 or PyInstaller pin appears
 outside `requirements*.txt`.
 
-`backend/tables.py` parses ODS/XLSX XML with **`defusedxml`** as a drop-in for
+`backend/documents/tables.py` parses ODS/XLSX XML with **`defusedxml`** as a drop-in for
 `xml.etree.ElementTree`. Plain ElementTree is XML-bomb vulnerable on
 user-opened files, and bandit flags it. For the same reason, everything a file
 can use to make the importer allocate is capped: ODS repeat counts and space
@@ -455,7 +455,7 @@ every PyInstaller build venv gets it through `requirements-build.txt`:
 `Dockerfile.pyzip`, `scripts/build-windows.ps1` and
 `scripts/build-macos.sh` all install that file.
 
-`backend/history.py` writes each document's version history with **`dulwich`**,
+`backend/history/history.py` writes each document's version history with **`dulwich`**,
 a pure-Python git implementation (see [history.md](history.md)), so a packaged
 Edi needs no git on the host. It reaches the builds through the same
 `requirements.txt` chain. dulwich's compiled speedups (`_objects`, `_pack`,
@@ -464,7 +464,7 @@ a build that misses them is slower but still correct. `backend/bridge.py`
 imports the module at startup, so a build missing dulwich entirely fails the
 frozen smoke test rather than shipping.
 
-`backend/updates.py` verifies the update check's HTTPS with **`truststore`**,
+`backend/settings/updates.py` verifies the update check's HTTPS with **`truststore`**,
 which hands certificate checks to the OS: the Security framework on macOS, the
 certificate store on Windows, the system CA bundle on Linux. A frozen build's
 own OpenSSL looks for CA files at the paths the build machine had
@@ -472,5 +472,5 @@ own OpenSSL looks for CA files at the paths the build machine had
 the check fails with `CERTIFICATE_VERIFY_FAILED` on any machine that lacks them.
 Nothing in Edi carries a CA list that would need updating; the OS keeps the
 store current. It reaches the builds through `requirements.txt` too, and
-`backend/updates.py` imports it, which the window loads at startup, so a build
+`backend/settings/updates.py` imports it, which the window loads at startup, so a build
 missing it fails the smoke test.

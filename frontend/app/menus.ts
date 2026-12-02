@@ -9,7 +9,7 @@ import { isMenuCommand, type MenuCommand } from '../shell/contract'
  * manifest does not have is an excess-property error, and one it does have
  * that this object lacks is a missing-property error. The commands the shell
  * dispatches are checked against the same manifest, off the menus
- * `backend/menubar.py` builds (`tests/test_contract.py`).
+ * `backend/shell/menubar.py` builds (`backend/tests/test_contract.py`).
  */
 export type MenuCommands = Record<MenuCommand, (argument?: string) => void>
 
