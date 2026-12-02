@@ -2,8 +2,8 @@ import { Plugin, PluginKey } from 'prosemirror-state'
 import type { Node as ProseNode } from 'prosemirror-model'
 import type { EditorView, NodeView } from 'prosemirror-view'
 import { visit } from 'unist-util-visit'
-import { decryptFailureMessage, decryptField, encryptField } from '../crypto'
-import { promptForEncrypt, promptForPassword } from '../crypto-dialog'
+import { decryptFailureMessage, decryptField, encryptField } from './crypto'
+import { promptForEncrypt, promptForPassword } from './password-dialog'
 
 export const MASKED_TYPE = 'masked_field'
 

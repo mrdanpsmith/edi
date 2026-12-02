@@ -78,7 +78,21 @@ function expandMoves(table, tracked, moved = false) {
     else if (under.length > 0) for (const file of under) add(file, there + file.slice(here.length))
     else throw new Error(`nothing tracked at ${here}`)
   }
-  if (moved) return moves
+  if (moved) {
+    // The tests that moved with a module, found beside its new path.
+    for (const [from, to] of [...moves]) {
+      if (!/\.ts$/.test(to) || /\.test\.ts$/.test(to)) continue
+      const stem = path.posix.basename(to, '.ts')
+      const oldStem = from.replace(/\.ts$/, '')
+      for (const file of tracked) {
+        if (path.posix.dirname(file) !== path.posix.dirname(to)) continue
+        const match = new RegExp(`^${escapeRegExp(stem)}\\.((?:[^/]+\\.)?test\\.ts)$`).exec(path.posix.basename(file))
+        const old = match && `${oldStem}.${match[1]}`
+        if (old && ![...moves.values()].includes(file)) moves.set(old, file)
+      }
+    }
+    return moves
+  }
   for (const [from, to] of [...moves]) {
     if (!/\.ts$/.test(from) || /\.test\.ts$/.test(from)) continue
     const dir = path.posix.dirname(from)

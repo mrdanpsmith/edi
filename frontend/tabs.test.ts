@@ -320,7 +320,7 @@ describe('Tabs tab strip arrows', () => {
  * A tab swap is queued, and `enqueue` returns **before the swap has run** as
  * soon as something on the outgoing document has to be written first — an open
  * encrypted block's `flush` is `crypto.subtle`'s asynchronous work
- * (`flushOpenReveals` in `frontend/node/encryptedblock.ts`). A caller that reads
+ * (`flushOpenReveals` in `frontend/encryption/encrypted-block.ts`). A caller that reads
  * the session or the view on the line after asking for a switch therefore
  * reads the tab being *left*, which is how one tab's path, word count and dirty
  * flag end up describing another.

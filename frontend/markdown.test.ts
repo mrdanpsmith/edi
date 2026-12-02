@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { schema } from './schema'
 import { markdownToProse, proseToMarkdown, sliceMarkdown, buildBlockOffsets, extractBlockMarkdown } from './markdown'
-import { encryptField } from './crypto'
+import { encryptField } from './encryption/crypto'
 
 function serialize(markdown: string): string {
   return proseToMarkdown(markdownToProse(markdown, schema))

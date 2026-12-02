@@ -14,7 +14,7 @@ import type { Content, Root } from 'mdast'
 import { highlight } from './remark/highlight'
 import { subscript } from './remark/sub'
 import { superscript } from './remark/sup'
-import { remarkPlugin as maskedFieldRemarkPlugin, maskedFieldToMarkdown } from './node/masked'
+import { remarkPlugin as maskedFieldRemarkPlugin, maskedFieldToMarkdown } from './encryption/masked-field'
 import { isMisleadingLink, isScriptUrl } from './linkSecurity'
 
 export type CellMark = 'strong' | 'em' | 'del' | 'code' | 'highlight' | 'sub' | 'sup'

@@ -7,7 +7,7 @@ import { schema } from './schema'
 import { EditorView as CMEditorView } from '@codemirror/view'
 import { EditorState as CMEditorState } from '@codemirror/state'
 import { markdownToProse, proseToMarkdown } from './markdown'
-import { encryptField } from './crypto'
+import { encryptField } from './encryption/crypto'
 import { type ContextMenuEntry } from './contextmenu'
 import type { BlockMode } from './block-modes'
 import { clipboardTextPlugin } from './selectionExpand'
@@ -377,7 +377,7 @@ async function mainSideNodeViews(): Promise<MainSideNodeViews> {
     // `importActual` because this is the module that registers
     // `encrypted_block`'s **own vocabulary** into `BLOCK_MODE_HANDLERS`, so the
     // menu and the chip read the same words the node view's cluster paints.
-    vi.importActual<typeof import('./node/encryptedblock')>('./node/encryptedblock'),
+    vi.importActual<typeof import('./encryption/encrypted-block')>('./encryption/encrypted-block'),
   ])
   nodeViews = {
     modes,

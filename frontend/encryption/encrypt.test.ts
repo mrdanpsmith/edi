@@ -1,20 +1,20 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { NodeSelection, TextSelection } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
-import { createBlockEditor, type BlockEditor } from './editor'
+import { createBlockEditor, type BlockEditor } from '../editor'
 import { decryptField, encryptField } from './crypto'
-import { promptForEncrypt } from './crypto-dialog'
-import { showError } from './bridge'
+import { promptForEncrypt } from './password-dialog'
+import { showError } from '../bridge'
 import { NESTED_BLOCK_REFUSAL, encryptBlockAt, encryptSelection, encryptTarget } from './encrypt'
-import { markdownToProse } from './markdown'
-import { schema } from './schema'
+import { markdownToProse } from '../markdown'
+import { schema } from '../schema'
 
-vi.mock('./crypto-dialog', () => ({
+vi.mock('./password-dialog', () => ({
   promptForPassword: vi.fn(),
   promptForNewPassword: vi.fn(),
   promptForEncrypt: vi.fn(),
 }))
-vi.mock('./bridge', () => ({
+vi.mock('../bridge', () => ({
   confirmAction: vi.fn(),
   showError: vi.fn(),
 }))

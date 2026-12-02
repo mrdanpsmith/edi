@@ -7,7 +7,7 @@ import {
   maskedFieldToMarkdown,
   renderMasked,
   validateMaskedLabel,
-} from './masked'
+} from './masked-field'
 
 function collectMasked(doc: ProseNode): Array<{ content: string; label: string }> {
   const found: Array<{ content: string; label: string }> = []

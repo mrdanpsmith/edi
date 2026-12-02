@@ -18,13 +18,13 @@
  */
 import { NodeSelection, type EditorState } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
-import { showError } from './bridge'
+import { showError } from '../bridge'
 import { deriveSealingKey, sealWithKey } from './crypto'
-import { promptForEncrypt } from './crypto-dialog'
-import { formulaEnvFor } from './formulaDefs'
-import { savedBlockLabel, sliceMarkdown } from './markdown'
-import { blockContext, containsEncryptedBlock, isEncryptedBlockReveal, unlockEncryptedBlockAt } from './node/encryptedblock'
-import { MASKED_TYPE, primeMaskedFieldReveal, promptForNewSecret } from './node/masked'
+import { promptForEncrypt } from './password-dialog'
+import { formulaEnvFor } from '../formulaDefs'
+import { savedBlockLabel, sliceMarkdown } from '../markdown'
+import { blockContext, containsEncryptedBlock, isEncryptedBlockReveal, unlockEncryptedBlockAt } from './encrypted-block'
+import { MASKED_TYPE, primeMaskedFieldReveal, promptForNewSecret } from './masked-field'
 
 /** The gesture's one name, wherever it is offered (the Edit menu spells it in `backend/menubar.py`). */
 export const ENCRYPT_LABEL = 'Encrypt…'

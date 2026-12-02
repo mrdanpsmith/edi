@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { passwordStrength } from './passwordStrength'
+import { passwordStrength } from './password-strength'
 
 describe('passwordStrength', () => {
   it('says nothing about an empty password', () => {

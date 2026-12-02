@@ -32,7 +32,7 @@ writes the suffix only when the id differs from the heading's own slug.
 | `==text==` | Highlight (`<mark>`) | `frontend/remark/highlight.ts` |
 | `^text^` | Superscript | `frontend/remark/sup.ts` |
 | `~text~` | Subscript (GFM's `~~text~~` stays strikethrough) | `frontend/remark/sub.ts` |
-| `!masked[…]{label="…"}` | Encrypted field, see [Encrypted fields and blocks](#encrypted-fields-and-blocks) | `frontend/node/masked.ts` |
+| `!masked[…]{label="…"}` | Encrypted field, see [Encrypted fields and blocks](#encrypted-fields-and-blocks) | `frontend/encryption/masked-field.ts` |
 | `:name:` shortcodes | None. The emoji picker inserts the Unicode character, so a file never holds a shortcode Edi has to expand. | `frontend/emoji.ts` |
 
 A paired mark closes on a run of the same length as the one that opened it.
@@ -105,7 +105,7 @@ document's results without a visible sign. See
 **A field** is inline: `!masked[ENVELOPE]{label="LABEL"}`. The label is
 optional; without one the token is `!masked[ENVELOPE]`. A `"` in the label is
 written as `\"`, and a label may not hold `]`, `}`, `\` or a line break
-(`frontend/node/masked.ts`).
+(`frontend/encryption/masked-field.ts`).
 
 **A block** is a fence tagged `encrypted` holding the envelope of one or more
 top-level blocks' markdown:
@@ -119,7 +119,7 @@ ENVELOPE
 The label drops `"` and backticks, so it fits a fence info string. A `type="…"`
 attribute is still read but no longer written.
 
-**The envelope** is base64 of (`frontend/crypto.ts`):
+**The envelope** is base64 of (`frontend/encryption/crypto.ts`):
 
 | Offset | Size | Field |
 | --- | --- | --- |

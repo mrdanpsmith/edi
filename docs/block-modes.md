@@ -235,7 +235,7 @@ or solid outline is on screen does not change the answer.
 
 A revealed encrypted block's inner editor has a gutter of `0`, but its blocks'
 rows still go in the **page's** gutter, in the same column as every other row.
-`frontend/styles/encrypted.css` does this in two steps:
+`frontend/encryption/encrypted.css` does this in two steps:
 
 - `--edi-reveal-inset` (22px) is the distance from an inner block's edge to the
   encrypted block's edge: the reveal's padding and border, then the block's. The

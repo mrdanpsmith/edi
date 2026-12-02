@@ -27,7 +27,7 @@ import {
 import { ContextMenu, type ContextMenuEntry } from './contextmenu'
 import { formulaDefsPlugin } from './formulaDefs'
 import { getActiveCellHost } from './inline-format'
-import { encryptField } from './crypto'
+import { encryptField } from './encryption/crypto'
 import { createBlockEditor } from './editor'
 import { copyText, readText } from './clipboard'
 

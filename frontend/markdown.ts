@@ -11,7 +11,7 @@ import { MERMAID_TYPE, remarkPlugin as mermaidRemarkPlugin } from './remark/merm
 import {
   remarkPlugin as maskedFieldRemarkPlugin,
   maskedFieldToMarkdown,
-} from './node/masked'
+} from './encryption/masked-field'
 import { shebangFromFenceInfo } from './exec'
 import { isFormula } from './spreadsheet'
 import { BUILTIN_ENV, type FormulaEnv } from './formulas'

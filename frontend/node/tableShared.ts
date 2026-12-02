@@ -9,7 +9,7 @@ import { getSearchState, searchMatchesInText } from '../search'
 import {
   setActiveCellHost,
 } from '../inline-format'
-import { bindCellMaskedField } from './masked'
+import { bindCellMaskedField } from '../encryption/masked-field'
 import { SHEET_ICON, TABLE_ICON, paintIcon } from '../icons'
 
 

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { promptForEncrypt, promptForNewPassword } from './crypto-dialog'
+import { promptForEncrypt, promptForNewPassword } from './password-dialog'
 
 beforeEach(() => {
   document.body.innerHTML = ''

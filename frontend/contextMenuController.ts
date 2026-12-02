@@ -17,7 +17,7 @@ import {
 import { copyText, readText } from './clipboard'
 import type { ContextMenuEntry, ContextMenuItem } from './contextmenu'
 import { linkRangeAt, type LinkRange } from './editor'
-import { ENCRYPT_LABEL, encryptBlockAt } from './encrypt'
+import { ENCRYPT_LABEL, encryptBlockAt } from './encryption/encrypt'
 import { fileName, UNTITLED } from './files'
 import { copyLineReference } from './lineCommands'
 import { copyMermaidAsImage, saveMermaidAsImage } from './mermaid'

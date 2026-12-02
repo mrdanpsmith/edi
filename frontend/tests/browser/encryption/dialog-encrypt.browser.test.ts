@@ -1,14 +1,14 @@
-// The encrypt and unlock dialogs (`frontend/crypto-dialog.ts`) and the encrypted
+// The encrypt and unlock dialogs (`frontend/encryption/password-dialog.ts`) and the encrypted
 // block they guard, driven with the real mouse and keyboard.
 //
-// `frontend/crypto-dialog.test.ts` checks the dialogs' logic in jsdom. These go the
+// `frontend/encryption/password-dialog.test.ts` checks the dialogs' logic in jsdom. These go the
 // whole way a reader does: a right-click on the block, the context menu, the
 // password typed into fields found by their labels (which were not associated
 // with them), Web Crypto in a real engine, and the reveal that results.
 
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
-import { bootApp, center, pointer, waitFor, type BootedApp } from './app'
+import { bootApp, center, pointer, waitFor, type BootedApp } from '../app'
 import {
   BLOCK_PASSWORD,
   blockWith,
@@ -17,7 +17,7 @@ import {
   press,
   revealedText,
   type,
-} from './edit-helpers'
+} from '../edit-helpers'
 
 let app: BootedApp
 

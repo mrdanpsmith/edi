@@ -20,7 +20,7 @@ import {
   type InlineCellKind,
 } from '../inline-format'
 import { caretBeside } from '../press'
-import { maskedFieldToMarkdown, primeMaskedFieldReveal, promptForNewSecret } from './masked'
+import { maskedFieldToMarkdown, primeMaskedFieldReveal, promptForNewSecret } from '../encryption/masked-field'
 import { ContextMenu, type ContextMenuEntry } from '../contextmenu'
 import { TableSelection } from './tableSelection'
 import { CellEditingController, type CellEditingHost } from './tableEditing'

@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { MaskedFieldInteractions } from './node/masked'
+import { MaskedFieldInteractions } from './masked-field'
 import { encryptField } from './crypto'
-import { promptForPassword } from './crypto-dialog'
+import { promptForPassword } from './password-dialog'
 
-vi.mock('./crypto-dialog', () => ({
+vi.mock('./password-dialog', () => ({
   promptForPassword: vi.fn(),
   promptForEncrypt: vi.fn(),
 }))

@@ -20,4 +20,4 @@
 @import './styles/disk-changes.css';
 @import './styles/menus.css';
 @import './styles/autocomplete.css';
-@import './styles/encrypted.css';
+@import './encryption/encrypted.css';

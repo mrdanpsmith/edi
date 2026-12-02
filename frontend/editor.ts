@@ -42,13 +42,13 @@ import { mermaidNodeViewPlugin } from './node/mermaid'
 import { tableNodeViewPlugin } from './node/table'
 import { formulaDefsPlugin, formulaEnvFor } from './formulaDefs'
 import { rebaseLinksTransaction, referenceTargets, type Exists } from './relink'
-import { maskedFieldNodeViewPlugin } from './node/masked'
+import { maskedFieldNodeViewPlugin } from './encryption/masked-field'
 import {
   discardOpenReveals,
   encryptedBlockNodeViewPlugin,
   flushOpenReveals,
   noNestedEncryptedBlocksPlugin,
-} from './node/encryptedblock'
+} from './encryption/encrypted-block'
 import { highlight } from './remark/highlight'
 import { subscript } from './remark/sub'
 import { superscript } from './remark/sup'

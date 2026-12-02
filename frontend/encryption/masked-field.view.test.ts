@@ -1,7 +1,7 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest'
 import { createBlockEditor } from '../editor'
 import { proseToMarkdown } from '../markdown'
-import { encryptField } from '../crypto'
+import { encryptField } from './crypto'
 
 beforeEach(() => {
   document.body.innerHTML = ''
