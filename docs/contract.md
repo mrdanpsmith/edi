@@ -3,7 +3,7 @@
 `shared/edi-contract.json` is the single source of truth for names that cross
 the Python ↔ TypeScript boundary as bare strings:
 
-- **menu commands** — `window.ediMenuCommand("…")` from `backend/window.py`
+- **menu commands** — `window.ediMenuCommand("…")` from `backend/menubar.py`
   into `MenuCommands` in `src/menus.ts`;
 - **bridge methods** — the `invoke('…')`/`invokeStream('…')` names against
   `Bridge._handlers` in `backend/bridge.py`;
@@ -57,18 +57,20 @@ Both sections are kept sorted, so a rename diffs as one line.
 
 ## The menu command lives on the QAction
 
-`MainWindow._link_command(action, command, argument="")` is the one place a
-command enters the menubar. It calls `setData(command)` on the action and wires
-`triggered` to `_menu_command`.
+The menus are tables of `Command` rows in `backend/menubar.py`, and
+`MenuBar._link(action, command, argument="")` is the one place a command
+enters the menubar. It calls `setData(command)` on the action and wires
+`triggered` to the page (`MainWindow._menu_command`).
 
-`tests/test_contract.py` walks the menus of a window built by `_build_menus`:
+`tests/test_contract.py` walks the menus of a built `MenuBar`:
 
-- `_MenusOnly(MainWindow)` calls `QMainWindow.__init__` to skip the webview;
+- `_MenusOnly` is a bare `QMainWindow` with the real `MenuBar` and no
+  webview, bridge or page;
 - it needs the `qapp` fixture, because a widget with no `QApplication` under
   the offscreen platform segfaults rather than raising.
 
 The gate is therefore the menu **as built**, not a regex over the source.
-`_MenusOnly` also gives the window one recent document and one open tab, so
+`_MenusOnly` also gives the menu bar one recent document and one open tab, so
 the dynamic `openRecent` and `activateTab` items are built and walked too. The
 app actions (About, Check for Updates, Settings, Quit) and macOS's
 Minimize and Zoom carry no name because they are not commands the page

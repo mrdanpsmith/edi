@@ -7,9 +7,9 @@ import { isMenuCommand, type MenuCommand } from './contract'
  * renamed, added or removed in the manifest fails `npm run check` right here:
  * the object literal `src/main.ts` passes must match it exactly — a key the
  * manifest does not have is an excess-property error, and one it does have
- * that this object lacks is a missing-property error. Before this type, the
- * interface was a hand-written 33-key list that nothing compared to the
- * commands `backend/window.py` actually dispatches.
+ * that this object lacks is a missing-property error. The commands the shell
+ * dispatches are checked against the same manifest, off the menus
+ * `backend/menubar.py` builds (`tests/test_contract.py`).
  */
 export type MenuCommands = Record<MenuCommand, (argument?: string) => void>
 

@@ -198,7 +198,7 @@ reaches outside it have explicit limits:
 
 1. `backend/main.py` creates the QApplication and `MainWindow`.
 2. `backend/window.py` creates the `QWebEngineView`, loads `dist/index.html`
-   and builds the native menubar.
+   and builds the native menubar (`backend/menubar.py`).
 3. `src/entry.ts` resolves the root elements and calls `init` in `src/main.ts`,
    which creates the editor and binds menu commands. Importing `main.ts` has no
    side effects; its controllers receive one `AppContext`.
@@ -229,7 +229,7 @@ bridge methods and preference defaults are declared in
 | `src/styles.css` | Application stylesheet entry; imports the component sheets in cascade order. |
 | `src/styles/` | One stylesheet per component (`tabs`, `toolbar`, `block-controls`, `tables`, `mermaid`, …). |
 | `src/docs/` | Markdown used by the in-app Help guide. |
-| `backend/` | Python shell: `main.py`, `window.py`, `bridge.py`, file IO, version history (`history.py`, recovering deleted documents in `recovery.py`, and a tracked document's git commits in `githistory.py`), code execution, table import, printing, preferences (and the Settings dialog in `settingsdialog.py`), recent documents (`recents.py`, and the Manage dialog in `recentsmanager.py`) and theming. |
+| `backend/` | Python shell: `main.py`, `window.py` (the main window, with its menus in `menubar.py`, native prompts and pickers in `nativedialogs.py`, About, Settings and update checks in `appactions.py`, and the icon in `about.py`), `bridge.py`, file IO, version history (`history.py`, recovering deleted documents in `recovery.py`, and a tracked document's git commits in `githistory.py`), code execution, table import, printing, preferences (and the Settings dialog in `settingsdialog.py`), recent documents (`recents.py`, and the Manage dialog in `recentsmanager.py`) and theming. |
 | `shared/edi-contract.json` | Single source of truth for menu-command, bridge-method and preference names. |
 | `tests/` | Python tests, including the real-WebEngine tests in `tests/window/test_window.py` and helpers in `tests/mermaid_render.py`. |
 | `scripts/` | Developer, build, packaging and release scripts. |

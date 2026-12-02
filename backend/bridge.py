@@ -305,11 +305,11 @@ class Bridge(QObject):
 
     def _confirm(self, request_id: int, args: dict) -> None:
         message = args.get("message", "Continue?")
-        self._window.confirm(message, lambda accepted: self._reply(request_id, accepted))
+        self._window.dialogs.confirm(message, lambda accepted: self._reply(request_id, accepted))
 
     def _alert(self, request_id: int, args: dict) -> None:
         message = args.get("message", "")
-        self._window.alert(message)
+        self._window.dialogs.alert(message)
         self._reply(request_id, None)
 
     # A native dialog is the user naming a file outside the page, so its answer is
@@ -327,14 +327,14 @@ class Bridge(QObject):
         return reply
 
     def _pick_open_path(self, request_id: int, _args: dict) -> None:
-        self._window.pick_open_path(self._granting(request_id, self.grants.allow_write))
+        self._window.dialogs.pick_open_path(self._granting(request_id, self.grants.allow_write))
 
     def _pick_typed_open_path(self, request_id: int, args: dict) -> None:
         # The page supplies only the folder a relative path resolves against;
         # the path itself is typed by the user into the shell's own prompt, so
         # it grants write access the same way the file picker does.
         base_dir = args.get("baseDir")
-        self._window.pick_typed_open_path(
+        self._window.dialogs.pick_typed_open_path(
             str(base_dir) if base_dir else None,
             self._granting(request_id, self.grants.allow_write),
         )
@@ -347,7 +347,7 @@ class Bridge(QObject):
             self._reply_error(request_id, "Missing path")
             return
         self.grants.check_write(str(path))
-        self._window.pick_rename_path(str(path), self._granting(request_id, self.grants.allow_write))
+        self._window.dialogs.pick_rename_path(str(path), self._granting(request_id, self.grants.allow_write))
 
     def _confirm_write_path(self, request_id: int, args: dict) -> None:
         # A document opened by following a link is readable but not writable.
@@ -367,34 +367,34 @@ class Bridge(QObject):
                 self.grants.allow_write(str(path))
             self._reply(request_id, bool(accepted))
 
-        self._window.confirm_write_path(str(path), reply)
+        self._window.dialogs.confirm_write_path(str(path), reply)
 
     def _pick_save_path(self, request_id: int, args: dict) -> None:
-        self._window.pick_save_path(
+        self._window.dialogs.pick_save_path(
             str(args.get("defaultName", "Untitled")),
             self._granting(request_id, self.grants.allow_write),
         )
 
     def _pick_export_path(self, request_id: int, args: dict) -> None:
-        self._window.pick_export_path(
+        self._window.dialogs.pick_export_path(
             str(args.get("defaultName", "Untitled")),
             self._granting(request_id, self.grants.allow_write),
         )
 
     def _pick_image_save_path(self, request_id: int, args: dict) -> None:
-        self._window.pick_image_save_path(
+        self._window.dialogs.pick_image_save_path(
             str(args.get("defaultName", "diagram")),
             self._granting(request_id, self.grants.allow_write),
         )
 
     def _pick_import_path(self, request_id: int, _args: dict) -> None:
-        self._window.pick_import_path(self._granting(request_id, self.grants.allow_read))
+        self._window.dialogs.pick_import_path(self._granting(request_id, self.grants.allow_read))
 
     def _pick_text_import_path(self, request_id: int, _args: dict) -> None:
-        self._window.pick_text_import_path(self._granting(request_id, self.grants.allow_read))
+        self._window.dialogs.pick_text_import_path(self._granting(request_id, self.grants.allow_read))
 
     def _pick_image_import_path(self, request_id: int, _args: dict) -> None:
-        self._window.pick_image_import_path(lambda path: self._reply(request_id, path or None))
+        self._window.dialogs.pick_image_import_path(lambda path: self._reply(request_id, path or None))
 
     def _parse_table_file(self, request_id: int, args: dict) -> None:
         path = args.get("path")
@@ -619,7 +619,7 @@ class Bridge(QObject):
 
         Replies ``True`` once the file is in the Trash and ``False`` on a
         cancel. The yes comes from the shell's own prompt naming the file
-        (``window.confirm_trash``), which the page can neither draw nor answer:
+        (``window.dialogs.confirm_trash``), which the page can neither draw nor answer:
         a page that calls this can at most put that question in front of the
         user, and only for a document Edi may write or has itself opened.
 
@@ -652,7 +652,7 @@ class Bridge(QObject):
             else:
                 self._reply(request_id, False)
 
-        self._window.confirm_trash(path, bool(args.get("dirty")), answered)
+        self._window.dialogs.confirm_trash(path, bool(args.get("dirty")), answered)
 
     def _seen_written(self, path: str) -> None:
         """Edi wrote ``path``: what is there now is Edi's, not news to report."""
@@ -784,7 +784,7 @@ class Bridge(QObject):
                 self.approvals.trust_until_quit(document)
             start()
 
-        self._window.confirm_run(_document_label(document), command, source, bool(document), answered)
+        self._window.dialogs.confirm_run(_document_label(document), command, source, bool(document), answered)
 
     def _run_code_block(self, request_id: int, args: dict) -> None:
         shebang = str(args.get("shebang") or "")
@@ -936,7 +936,7 @@ class Bridge(QObject):
             else:
                 self._reply(request_id, printed)
 
-        self._window.print_html(html, str(document_path) if document_path else None, done)
+        self._window.dialogs.print_html(html, str(document_path) if document_path else None, done)
 
     def _set_dirty(self, request_id: int, args: dict) -> None:
         self._window.set_dirty(bool(args.get("dirty")))

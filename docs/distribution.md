@@ -95,7 +95,7 @@ disk, and the lazy loading it buys has cost intermittent renderer errors.
 `app-icon.icns` (16–1024, for the macOS bundle). Both are gitignored build
 artifacts regenerated before each native PyInstaller run.
 
-`backend/window.py`'s `load_app_icon()` guards `sys._MEIPASS` so the same code
+`backend/about.py`'s `load_app_icon()` guards `sys._MEIPASS` so the same code
 works in a source run and a frozen build. Keep that guard. The About dialog
 reuses the same artwork through `load_about_logo()`. Do not reintroduce a
 separate logo file.
@@ -472,5 +472,5 @@ own OpenSSL looks for CA files at the paths the build machine had
 the check fails with `CERTIFICATE_VERIFY_FAILED` on any machine that lacks them.
 Nothing in Edi carries a CA list that would need updating; the OS keeps the
 store current. It reaches the builds through `requirements.txt` too, and
-`backend/window.py` imports it at startup, so a build missing it fails the
-smoke test.
+`backend/updates.py` imports it, which the window loads at startup, so a build
+missing it fails the smoke test.

@@ -26,7 +26,7 @@ import { savedBlockLabel, sliceMarkdown } from './markdown'
 import { blockContext, containsEncryptedBlock, isEncryptedBlockReveal, unlockEncryptedBlockAt } from './node/encryptedblock'
 import { MASKED_TYPE, primeMaskedFieldReveal, promptForNewSecret } from './node/masked'
 
-/** The gesture's one name, wherever it is offered (the Edit menu spells it in `window.py`). */
+/** The gesture's one name, wherever it is offered (the Edit menu spells it in `backend/menubar.py`). */
 export const ENCRYPT_LABEL = 'Encrypt…'
 
 export const NESTED_BLOCK_REFUSAL =

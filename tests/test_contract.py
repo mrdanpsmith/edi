@@ -10,10 +10,10 @@ Python half of that gate and ``src/contract.test.ts`` is the TypeScript half
 running app).
 
 The menu commands are read off a **built menu bar**, not out of the source:
-``MainWindow._link_command`` names every action as it is wired, so what is
-checked is the menu this file's own reader would dispatch from — a command
-that is declared somewhere but never attached to an action cannot pass, and an
-action wired to a name the manifest lacks cannot either.
+``MenuBar._link`` (``backend/menubar.py``) names every action as it is wired,
+so what is checked is the menu the reader dispatches from. A command declared
+somewhere but never attached to an action cannot pass, and neither can an
+action wired to a name the manifest lacks.
 """
 
 from __future__ import annotations
@@ -25,9 +25,8 @@ import pytest
 from PySide6.QtWidgets import QMainWindow
 
 from backend.bridge import Bridge
+from backend.menubar import AppHandlers, MenuBar
 from backend.preferences import DEFAULTS, NAMES
-from backend.updates import UpdateSettings
-from backend.window import MainWindow
 from tests.test_bridge import StubWindow
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -40,38 +39,35 @@ def contract() -> dict:
     return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 
 
-class _MenusOnly(MainWindow):
-    """A window that builds its menu bar and none of the webview.
+class _MenusOnly(QMainWindow):
+    """A bare window with the real menu bar and nothing else.
 
-    ``MainWindow.__init__`` is skipped deliberately (``QMainWindow.__init__``
-    is called straight instead): it constructs the ``QWebEngineView``, the
-    ``Bridge`` and the preference injection, none of which the menu bar reads.
-    What ``_build_menus`` needs beyond that is ``_zoom_actions`` — the one
-    attribute it *fills* rather than assigns — plus a recent-files list and an
-    open tab, so ``openRecent`` and ``activateTab`` are declared like they are
-    in a real window.
+    No webview, bridge or page: the menu bar needs only somewhere to send
+    commands (recorded in ``sent``). It is given one recent document and one
+    open tab, so Open Recent and the Window menu hold an ``openRecent`` and an
+    ``activateTab`` action as they do in a real window. The real recent store
+    would answer with the developer's own list.
 
-    This is the brief's runtime collection route for the menu commands: the
-    alternative (a regex over ``window.py``) would be a second parser for the
-    same file, and one that happily matches a command in a comment.
+    Reading the commands off built menus, rather than out of the source, means
+    a command named in a comment or never attached to an item cannot pass.
     """
 
     def __init__(self) -> None:
-        QMainWindow.__init__(self)
-        self._zoom_actions = {}
-        self._update_settings = UpdateSettings()
-        self._tab_actions = []
-        self._tab_group = None
-        self._open_tabs = [{"id": "tab-1", "title": "notes.md", "path": "", "active": True}]
-        self._build_menus()
-        self._refresh_recent_menu()
-        self._refresh_window_menu()
-
-    def recent_files(self) -> list[str]:
-        # One entry, so the submenu holds an action carrying openRecent; the
-        # real store reads QSettings and would answer with whatever the
-        # developer's own recent list happens to be.
-        return ["/tmp/one-recent-document.md"]
+        super().__init__()
+        self.sent: list[tuple[str, str]] = []
+        nothing = lambda: None  # noqa: E731
+        self.menus = MenuBar(
+            self,
+            lambda command, argument: self.sent.append((command, argument)),
+            AppHandlers(nothing, nothing, nothing, nothing, nothing),
+            lambda: ["/tmp/one-recent-document.md"],
+        )
+        self.menus.update(
+            can_revert=False, can_copy_path=False, toolbar_visible=True,
+            tabs=[{"id": "tab-1", "title": "notes.md", "path": "", "active": True}],
+        )
+        self.menus.refresh_recent()
+        self.menus.refresh_tabs()
 
 
 def _built_menu_commands() -> set[str]:

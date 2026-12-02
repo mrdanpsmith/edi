@@ -30,11 +30,13 @@ from PySide6.QtWidgets import (
     QMessageBox,
 )
 
+import backend.about as about_module
 import backend.window as window_module
+from backend import __version__
+from backend.menubar import recent_label
 from backend.window import (
     DIST_DIR,
     MainWindow,
-    __version__,
     _AppWebView,
     _is_main_index_file,
 )
@@ -225,7 +227,7 @@ def test_alert_dialog_shows_single_ok_button(visible, qtbot):
 
 def _trash_box(window, qtbot, path, dirty):
     answers: list[bool] = []
-    window.confirm_trash(path, dirty, answers.append)
+    window.dialogs.confirm_trash(path, dirty, answers.append)
     return _wait_modal(qtbot), answers
 
 
@@ -255,7 +257,7 @@ def test_trash_prompt_warns_about_unsaved_changes_and_moves_on_yes(visible, qtbo
 
 
 def test_trash_menu_item_follows_whether_the_document_has_a_path(visible):
-    action = visible._trash_action
+    action = visible.menus.action("moveToTrash")
     assert action is not None and action.data() == "moveToTrash"
     assert not action.isEnabled()
     visible.update_menu_state(
@@ -280,7 +282,7 @@ def test_manage_version_history_opens_the_shells_own_dialog_over_the_store(visib
     history.record(str(gone))
     gone.unlink()
 
-    settings = visible._show_settings()
+    settings = visible.app.show_settings()
     try:
         qtbot.waitUntil(settings.isVisible, timeout=3000)
         settings.buttons["history"].click()
@@ -401,7 +403,7 @@ def test_pick_typed_open_path_reprompts_until_the_file_exists(visible, qtbot, tm
     window = visible
     (tmp_path / "real.md").write_text("hi", encoding="utf-8")
     chosen = []
-    window.pick_typed_open_path(str(tmp_path), chosen.append)
+    window.dialogs.pick_typed_open_path(str(tmp_path), chosen.append)
 
     first = _wait_input_dialog(qtbot)
     first.setTextValue("missing.md")
@@ -422,7 +424,7 @@ def test_pick_typed_open_path_reprompts_until_the_file_exists(visible, qtbot, tm
 def test_pick_typed_open_path_cancel_returns_none(visible, qtbot):
     window = visible
     chosen = []
-    window.pick_typed_open_path(None, chosen.append)
+    window.dialogs.pick_typed_open_path(None, chosen.append)
     _wait_input_dialog(qtbot).reject()
     qtbot.waitUntil(lambda: chosen != [], timeout=3000)
     assert chosen == [None]
@@ -434,7 +436,7 @@ def test_pick_rename_path_selects_the_stem_and_reprompts_until_usable(visible, q
     old.write_text("hi", encoding="utf-8")
     (tmp_path / "taken.md").write_text("theirs", encoding="utf-8")
     chosen = []
-    window.pick_rename_path(str(old), chosen.append)
+    window.dialogs.pick_rename_path(str(old), chosen.append)
 
     first = _wait_input_dialog(qtbot)
     assert first.textValue() == "notes.md"
@@ -465,7 +467,7 @@ def test_pick_rename_path_into_a_folder_keeps_the_name(visible, qtbot, tmp_path)
     old.write_text("hi", encoding="utf-8")
     (tmp_path / "archive").mkdir()
     chosen = []
-    window.pick_rename_path(str(old), chosen.append)
+    window.dialogs.pick_rename_path(str(old), chosen.append)
 
     dialog = _wait_input_dialog(qtbot)
     dialog.setTextValue("archive/")
@@ -478,7 +480,7 @@ def test_pick_rename_path_into_a_folder_keeps_the_name(visible, qtbot, tmp_path)
 def test_pick_rename_path_cancel_returns_none(visible, qtbot, tmp_path):
     window = visible
     chosen = []
-    window.pick_rename_path(str(tmp_path / "notes.md"), chosen.append)
+    window.dialogs.pick_rename_path(str(tmp_path / "notes.md"), chosen.append)
     _wait_input_dialog(qtbot).reject()
     qtbot.waitUntil(lambda: chosen != [], timeout=3000)
     assert chosen == [None]
@@ -492,7 +494,7 @@ def test_pick_open_path_returns_multiple_files(visible, qtbot, tmp_path):
     second.write_text("two", encoding="utf-8")
     result = {}
 
-    window.pick_open_path(lambda paths: result.__setitem__("paths", paths))
+    window.dialogs.pick_open_path(lambda paths: result.__setitem__("paths", paths))
     qtbot.waitUntil(
         lambda: isinstance(QApplication.activeModalWidget(), QFileDialog), timeout=3000
     )
@@ -602,8 +604,7 @@ def _labels(menu):
 
 
 def _app_actions(window):
-    return (window._about_action, window._check_updates_action,
-            window._settings_action, window._quit_action)
+    return window.menus.app_actions
 
 
 def test_the_menu_bar_is_file_edit_insert_view_window_help(visible):
@@ -615,7 +616,7 @@ def test_the_menu_bar_is_file_edit_insert_view_window_help(visible):
     # the app actions sit in File, Edit and Help.
     assert _labels(window.menuBar()) == ["&File", "&Edit", "&Insert", "&View", "&Window", "&Help"]
 
-    assert _labels(window._file_menu) == [
+    assert _labels(window.menus.file_menu) == [
         "&New", "&Open…", "Open &Path…", "Open &Recent",
         "",
         "&Save", "Save &As…", "&Revert",
@@ -629,7 +630,7 @@ def test_the_menu_bar_is_file_edit_insert_view_window_help(visible):
         f"Move to {trash_name()}…",
         *([] if mac else ["", "&Quit Edi"]),
     ]
-    assert _labels(window._edit_menu) == [
+    assert _labels(window.menus.edit_menu) == [
         "&Undo", "&Redo",
         "",
         "Cu&t", "&Copy", "Copy as &Markdown", "&Paste", "Paste as &Markdown",
@@ -643,12 +644,12 @@ def test_the_menu_bar_is_file_edit_insert_view_window_help(visible):
         "&Go to Line…", "Copy Line Re&ference",
         *([] if mac else ["", "&Settings…"]),
     ]
-    assert _labels(window._insert_menu) == [
+    assert _labels(window.menus.insert_menu) == [
         "&Table…", "&Kanban Board…", "&Image…",
         "",
         "Import &Spreadsheet…", "Import Te&xt File…",
     ]
-    assert _labels(window._view_menu) == [
+    assert _labels(window.menus.view_menu) == [
         "&Toolbar",
         "",
         "Zoom &In", "Zoom &Out", "&Reset Zoom",
@@ -659,13 +660,13 @@ def test_the_menu_bar_is_file_edit_insert_view_window_help(visible):
     window_items = ["New &Tab", "&Close Tab", "", "&Next Tab", "&Previous Tab"]
     if mac:
         window_items = ["&Minimize", "&Zoom", "", *window_items]
-    assert _labels(window._window_menu)[: len(window_items)] == window_items
+    assert _labels(window.menus.window_menu)[: len(window_items)] == window_items
 
     help_items = ["&Edi Guide…", "&Formula Reference…"]
     if mac:
-        assert _labels(window._help_menu) == [*help_items, *APP_ACTIONS]
+        assert _labels(window.menus.help_menu) == [*help_items, *APP_ACTIONS]
     else:
-        assert _labels(window._help_menu) == [*help_items, "", "&About Edi…", "Check for &Updates…"]
+        assert _labels(window.menus.help_menu) == [*help_items, "", "&About Edi…", "Check for &Updates…"]
     assert [action.text() for action in _app_actions(window)] == APP_ACTIONS
 
 
@@ -688,7 +689,7 @@ def test_the_menu_bar_keys(visible, qtbot):
     # actions rather than off the labels, because the label was never the evidence.
     shell_shortcuts = {
         action.text(): action.shortcut().toString()
-        for action in window._file_menu.actions()
+        for action in window.menus.file_menu.actions()
     }
     assert shell_shortcuts["&New"] == "Ctrl+N", shell_shortcuts
     assert shell_shortcuts["&Open…"] == "Ctrl+O", shell_shortcuts
@@ -701,7 +702,7 @@ def test_the_menu_bar_keys(visible, qtbot):
 
     tab_shortcuts = {
         action.text(): [sequence.toString() for sequence in action.shortcuts()]
-        for action in window._window_menu.actions()
+        for action in window.menus.window_menu.actions()
     }
     assert tab_shortcuts["New &Tab"] == ["Ctrl+T"]
     assert tab_shortcuts["&Close Tab"] == ["Ctrl+W"]
@@ -718,13 +719,13 @@ def test_the_menu_bar_keys(visible, qtbot):
     # page is the only thing that knows about a CodeMirror buffer's own
     # selection or a spreadsheet grid's. A window-level shortcut would shadow
     # exactly that.
-    for label in _labels(window._edit_menu):
+    for label in _labels(window.menus.edit_menu):
         if label:
             assert "\t" not in label, (
                 f"a `\\t` in a label is not a shortcut in PySide6 — {label!r} would "
                 "advertise a key that does nothing")
 
-    toolbar = _menu_action(window._view_menu, "&Toolbar")
+    toolbar = _menu_action(window.menus.view_menu, "&Toolbar")
     assert toolbar.isCheckable()
     assert toolbar.isChecked() is True
 
@@ -732,44 +733,45 @@ def test_the_menu_bar_keys(visible, qtbot):
 def test_update_menu_state_disables_export_and_print_without_a_document(visible, qtbot):
     window = visible
     window.update_menu_state(can_revert=False, can_copy_path=False, toolbar_visible=True, has_document=True)
-    assert window._export_action.isEnabled() is True
-    assert window._print_action.isEnabled() is True
-    assert window._go_to_line_action.isEnabled() is True
+    assert window.menus.action("export").isEnabled() is True
+    assert window.menus.action("print").isEnabled() is True
+    assert window.menus.action("goToLine").isEnabled() is True
 
     window.update_menu_state(can_revert=False, can_copy_path=False, toolbar_visible=True)
-    assert window._export_action.isEnabled() is False
-    assert window._print_action.isEnabled() is False
-    assert window._go_to_line_action.isEnabled() is False
+    assert window.menus.action("export").isEnabled() is False
+    assert window.menus.action("print").isEnabled() is False
+    assert window.menus.action("goToLine").isEnabled() is False
 
 
 def test_update_menu_state_toggles_actions(visible, qtbot):
     window = visible
-    assert window._revert_action.isEnabled() is False
-    assert window._copy_path_action.isEnabled() is False
-    assert window._rename_action.isEnabled() is False
-    assert window._toolbar_action.isChecked() is True
-    assert window._insert_actions is not None
-    assert all(action.isEnabled() for action in window._insert_actions)
+    assert window.menus.action("revert").isEnabled() is False
+    assert window.menus.action("copyFilePath").isEnabled() is False
+    assert window.menus.action("rename").isEnabled() is False
+    assert window.menus.action("toggleToolbar").isChecked() is True
+    insert_actions = [action for action in window.menus.insert_menu.actions() if not action.isSeparator()]
+    assert len(insert_actions) == 5
+    assert all(action.isEnabled() for action in insert_actions)
 
     window.update_menu_state(
         can_revert=True, can_copy_path=True, toolbar_visible=False, can_rename=True
     )
-    assert window._revert_action.isEnabled() is True
-    assert window._copy_path_action.isEnabled() is True
-    assert window._copy_line_reference_action.isEnabled() is True
-    assert window._rename_action.isEnabled() is True
-    assert window._toolbar_action.isChecked() is False
-    assert all(action.isEnabled() for action in window._insert_actions)
+    assert window.menus.action("revert").isEnabled() is True
+    assert window.menus.action("copyFilePath").isEnabled() is True
+    assert window.menus.action("copyLineReference").isEnabled() is True
+    assert window.menus.action("rename").isEnabled() is True
+    assert window.menus.action("toggleToolbar").isChecked() is False
+    assert all(action.isEnabled() for action in insert_actions)
 
     window.update_menu_state(
         can_revert=False, can_copy_path=False, toolbar_visible=True
     )
-    assert window._revert_action.isEnabled() is False
-    assert window._copy_path_action.isEnabled() is False
-    assert window._copy_line_reference_action.isEnabled() is False
-    assert window._rename_action.isEnabled() is False
-    assert window._toolbar_action.isChecked() is True
-    assert all(action.isEnabled() for action in window._insert_actions)
+    assert window.menus.action("revert").isEnabled() is False
+    assert window.menus.action("copyFilePath").isEnabled() is False
+    assert window.menus.action("copyLineReference").isEnabled() is False
+    assert window.menus.action("rename").isEnabled() is False
+    assert window.menus.action("toggleToolbar").isChecked() is True
+    assert all(action.isEnabled() for action in insert_actions)
 
 
 def _menu_action(menu, prefix):
@@ -822,7 +824,7 @@ def _assert_menu_action_sends_command(visible, qtbot, action, expected):
 
 def test_menu_action_invokes_js_command(visible, qtbot):
     _assert_menu_action_sends_command(
-        visible, qtbot, _menu_action(visible._file_menu, "&Open…"), "open"
+        visible, qtbot, _menu_action(visible.menus.file_menu, "&Open…"), "open"
     )
 
 
@@ -831,13 +833,13 @@ def test_copy_file_path_action_invokes_js_command(visible, qtbot):
         can_revert=True, can_copy_path=True, toolbar_visible=True
     )
     _assert_menu_action_sends_command(
-        visible, qtbot, visible._copy_path_action, "copyFilePath"
+        visible, qtbot, visible.menus.action("copyFilePath"), "copyFilePath"
     )
 
 
 def test_view_menu_toolbar_action_invokes_js_command(visible, qtbot):
     _assert_menu_action_sends_command(
-        visible, qtbot, _menu_action(visible._view_menu, "&Toolbar"), "toggleToolbar"
+        visible, qtbot, _menu_action(visible.menus.view_menu, "&Toolbar"), "toggleToolbar"
     )
 
 
@@ -846,32 +848,32 @@ def test_window_menu_tab_items_follow_the_open_tabs(visible):
     tabs on its next state change, so nothing here outlives the test."""
     window = visible
     window.update_menu_state(can_revert=False, can_copy_path=False, toolbar_visible=True, tabs=[])
-    window._refresh_window_menu()
-    assert not window._close_tab_action.isEnabled()
-    assert not window._next_tab_action.isEnabled()
-    assert not window._previous_tab_action.isEnabled()
-    assert window._tab_actions == []
+    window.menus.refresh_tabs()
+    assert not window.menus.action("closeTab").isEnabled()
+    assert not window.menus.action("nextTab").isEnabled()
+    assert not window.menus.action("previousTab").isEnabled()
+    assert window.menus.tab_actions == []
 
     tabs = [
         {"id": "a", "title": "R&D.md", "path": "/tmp/R&D.md", "active": False},
         {"id": "b", "title": "New Tab", "path": "", "active": True},
     ]
     window.update_menu_state(can_revert=False, can_copy_path=False, toolbar_visible=True, tabs=tabs)
-    window._refresh_window_menu()
-    assert window._close_tab_action.isEnabled()
-    assert window._next_tab_action.isEnabled()
-    assert window._previous_tab_action.isEnabled()
-    listed = [action for action in window._tab_actions if not action.isSeparator()]
+    window.menus.refresh_tabs()
+    assert window.menus.action("closeTab").isEnabled()
+    assert window.menus.action("nextTab").isEnabled()
+    assert window.menus.action("previousTab").isEnabled()
+    listed = [action for action in window.menus.tab_actions if not action.isSeparator()]
     # `&&` shows a literal ampersand rather than underlining the next letter.
     assert [action.text() for action in listed] == ["R&&D.md", "New Tab"]
     assert [action.isChecked() for action in listed] == [False, True]
     assert [action.data() for action in listed] == ["activateTab", "activateTab"]
     assert listed[0].toolTip() == "/tmp/R&D.md"
-    assert window._tab_actions[0].isSeparator()
+    assert window.menus.tab_actions[0].isSeparator()
 
     # Drawn again from scratch each time, never appended to.
-    window._refresh_window_menu()
-    assert len([a for a in window._tab_actions if not a.isSeparator()]) == 2
+    window.menus.refresh_tabs()
+    assert len([a for a in window.menus.tab_actions if not a.isSeparator()]) == 2
 
 
 def test_a_window_menu_tab_activates_that_tab_by_id(visible, qtbot):
@@ -880,10 +882,10 @@ def test_a_window_menu_tab_activates_that_tab_by_id(visible, qtbot):
         can_revert=False, can_copy_path=False, toolbar_visible=True,
         tabs=[{"id": "tab-7", "title": "notes.md", "path": "", "active": False}],
     )
-    window._refresh_window_menu()
+    window.menus.refresh_tabs()
     result = {}
     _swap_menu_command(window, "window.__menuCmd = cmd; window.__menuArgs = arg;")
-    window._tab_actions[1].trigger()
+    window.menus.tab_actions[1].trigger()
     _restore_menu_command(window)
 
     def fetched():
@@ -907,16 +909,16 @@ def test_window_menu_tab_actions_invoke_js_commands(visible, qtbot):
         ],
     )
     for action, command in (
-        (_menu_action(window._window_menu, "New &Tab"), "newTab"),
-        (window._close_tab_action, "closeTab"),
-        (window._next_tab_action, "nextTab"),
-        (window._previous_tab_action, "previousTab"),
+        (_menu_action(window.menus.window_menu, "New &Tab"), "newTab"),
+        (window.menus.action("closeTab"), "closeTab"),
+        (window.menus.action("nextTab"), "nextTab"),
+        (window.menus.action("previousTab"), "previousTab"),
     ):
         _assert_menu_action_sends_command(window, qtbot, action, command)
 
 
 def _settings(window, qtbot):
-    dialog = window._show_settings()
+    dialog = window.app.show_settings()
     qtbot.waitUntil(dialog.isVisible, timeout=3000)
     return dialog
 
@@ -930,10 +932,10 @@ def test_settings_opens_from_its_menu_item_with_the_stored_answers(visible, qtbo
     window = visible
     from backend.settingsdialog import SettingsDialog
 
-    monkeypatch.setattr(window._update_settings, "automatic", lambda: True)
+    monkeypatch.setattr(window.app.update_settings, "automatic", lambda: True)
     window.set_preference("gitHistory", False)
     try:
-        window._settings_action.trigger()
+        window.menus.settings_action.trigger()
         qtbot.waitUntil(lambda: isinstance(QApplication.activeModalWidget(), SettingsDialog), timeout=3000)
         dialog = QApplication.activeModalWidget()
         boxes = dialog.checkboxes
@@ -973,8 +975,8 @@ def test_a_settings_checkbox_stores_the_answer_and_tells_the_page(visible, qtbot
 def test_settings_updates_checkbox_is_the_update_check_setting(visible, qtbot, monkeypatch):
     window = visible
     answers = []
-    monkeypatch.setattr(window._update_settings, "automatic", lambda: False)
-    monkeypatch.setattr(window._update_settings, "set_automatic", answers.append)
+    monkeypatch.setattr(window.app.update_settings, "automatic", lambda: False)
+    monkeypatch.setattr(window.app.update_settings, "set_automatic", answers.append)
     dialog = _settings(window, qtbot)
     try:
         dialog.checkboxes["automaticUpdates"].click()
@@ -1013,7 +1015,7 @@ def test_settings_forget_prompts_stack_on_settings(visible, qtbot, monkeypatch):
     monkeypatch.setattr(window._image_hosts, "allowed", lambda: ["example.com"])
     monkeypatch.setattr(window._bridge.approvals, "count", lambda: 1)
     monkeypatch.setattr(
-        window, "confirm", lambda message, callback=None, *, parent=None: asked.append((message, parent))
+        window.dialogs, "confirm", lambda message, callback=None, *, parent=None: asked.append((message, parent))
     )
     dialog = _settings(window, qtbot)
     try:
@@ -1067,8 +1069,8 @@ def test_ctrl_shift_e_reaches_the_page(window):
     # `backend/window.py`), so reaching a menu through `action.menu()` hands back a
     # second owner of an object that already has one, and letting that wrapper go
     # deletes the menu out from under every later test.
-    for menu in (window._file_menu, window._edit_menu, window._insert_menu,
-                 window._view_menu, window._window_menu, window._help_menu):
+    for menu in (window.menus.file_menu, window.menus.edit_menu, window.menus.insert_menu,
+                 window.menus.view_menu, window.menus.window_menu, window.menus.help_menu):
         for item in menu.actions():
             # A `\t` in a label is how Qt is told a shortcut, and it shows up in
             # the text as well — which is exactly how this went wrong: the Export
@@ -1120,9 +1122,9 @@ def test_document_zoom_scales_the_editor_not_the_chrome(visible, qtbot):
     # shortcut takes; key delivery depends on window activation, which the
     # offscreen platform does not guarantee, so the action is the reliable half
     # and the ctrl-wheel probe covers the input plumbing separately.
-    shortcuts = [sequence.toString() for sequence in window._zoom_in_action.shortcuts()]
+    shortcuts = [sequence.toString() for sequence in window.menus.action("zoomIn").shortcuts()]
     assert any("Ctrl+=" in sequence for sequence in shortcuts), shortcuts
-    window._zoom_in_action.trigger()
+    window.menus.action("zoomIn").trigger()
     assert _pump_until(lambda: _read_zoom(window)["zoom"] == "1.1", timeout=5)
     zoomed = _read_zoom(window)
     assert zoomed["p"] > base["p"], (base, zoomed)
@@ -1138,7 +1140,7 @@ def test_document_zoom_scales_the_editor_not_the_chrome(visible, qtbot):
 
 def test_document_zoom_view_menu_has_levels_and_reset(visible, qtbot):
     window = visible
-    labels = [action.text() for action in window._view_menu.actions()]
+    labels = [action.text() for action in window.menus.view_menu.actions()]
     assert "Zoom &In" in labels
     assert "Zoom &Out" in labels
     assert "&Reset Zoom" in labels
@@ -1152,20 +1154,20 @@ def test_document_zoom_view_menu_has_levels_and_reset(visible, qtbot):
         can_zoom_in=False,
         can_zoom_out=True,
     )
-    assert window._zoom_in_action.isEnabled() is False
-    assert window._zoom_out_action.isEnabled() is True
-    assert window._zoom_actions[3.0].isChecked() is True
+    assert window.menus.action("zoomIn").isEnabled() is False
+    assert window.menus.action("zoomOut").isEnabled() is True
+    assert window.menus._zoom_actions[3.0].isChecked() is True
 
 
 def test_help_menu_edi_guide_action_invokes_js_command(visible, qtbot):
     _assert_menu_action_sends_command(
-        visible, qtbot, _menu_action(visible._help_menu, "&Edi Guide"), "helpGuide"
+        visible, qtbot, _menu_action(visible.menus.help_menu, "&Edi Guide"), "helpGuide"
     )
 
 
 def test_about_action_opens_dialog_with_logo_and_version(visible, qtbot):
     window = visible
-    window._about_action.trigger()
+    window.menus.about_action.trigger()
 
     dialog = {"value": None}
 
@@ -1350,13 +1352,13 @@ def _open_message_box(window, timeout=5):
 
 def test_check_for_updates_says_what_it_found(window):
     """Check for Updates… answers in a dialog: newer, current or failed."""
-    window._check_for_updates(manual=True, fetch=lambda: "99.0.0")
+    window.app.check_for_updates(manual=True, fetch=lambda: "99.0.0")
     box = _open_message_box(window)
     assert box.text() == f"Edi 99.0.0 is available. You have {__version__}."
     assert [b.text() for b in box.buttons()] == ["Open Release Page", "Later"]
     box.reject()
 
-    window._check_for_updates(manual=True, fetch=lambda: __version__)
+    window.app.check_for_updates(manual=True, fetch=lambda: __version__)
     box = _open_message_box(window)
     assert box.text() == f"Edi {__version__} is the newest version."
     box.accept()
@@ -1364,7 +1366,7 @@ def test_check_for_updates_says_what_it_found(window):
     def offline() -> str:
         raise OSError("network is unreachable")
 
-    window._check_for_updates(manual=True, fetch=offline)
+    window.app.check_for_updates(manual=True, fetch=offline)
     box = _open_message_box(window)
     assert box.text() == "Edi couldn't check for updates."
     assert box.informativeText() == "network is unreachable"
@@ -1374,7 +1376,7 @@ def test_check_for_updates_says_what_it_found(window):
 def test_a_candidate_is_offered_the_next_candidate_with_its_own_installer(window):
     from backend.updates import UpdateResult
 
-    box = window._manual_update_checked(UpdateResult("1.0.0-rc.2", None, "1.0.0-rc.1"))
+    box = window.app._manual_update_checked(UpdateResult("1.0.0-rc.2", None, "1.0.0-rc.1"))
     assert box.text() == "Edi 1.0.0-rc.2 is available. You have 1.0.0-rc.1."
     if sys.platform == "darwin":
         assert "releases/download/v1.0.0-rc.2/install.sh | EDI_VERSION=1.0.0-rc.2 bash" in box.informativeText()
@@ -1383,7 +1385,7 @@ def test_a_candidate_is_offered_the_next_candidate_with_its_own_installer(window
 
 def test_an_automatic_update_check_reports_in_the_status_bar(window):
     """A newer release found at launch is a status-bar line, not a dialog."""
-    window._check_for_updates(manual=False, fetch=lambda: "99.0.0")
+    window.app.check_for_updates(manual=False, fetch=lambda: "99.0.0")
     state = {}
 
     def shown():
@@ -1403,20 +1405,20 @@ def test_an_automatic_update_check_reports_in_the_status_bar(window):
 
 
 def test_load_app_icon_none_when_no_icon_file(monkeypatch):
-    monkeypatch.setattr(window_module, "_find_icon", lambda: None)
-    assert window_module.load_app_icon() is None
+    monkeypatch.setattr(about_module, "_find_icon", lambda: None)
+    assert about_module.load_app_icon() is None
 
 
 def test_load_about_logo_none_when_no_icon_file(monkeypatch):
-    monkeypatch.setattr(window_module, "_find_icon", lambda: None)
-    assert window_module.load_about_logo() is None
+    monkeypatch.setattr(about_module, "_find_icon", lambda: None)
+    assert about_module.load_about_logo() is None
 
 
 def test_load_about_logo_none_when_pixmap_null(monkeypatch, tmp_path):
     bogus = tmp_path / "bogus.png"
     bogus.write_bytes(b"not a png")
-    monkeypatch.setattr(window_module, "_find_icon", lambda: bogus)
-    assert window_module.load_about_logo() is None
+    monkeypatch.setattr(about_module, "_find_icon", lambda: bogus)
+    assert about_module.load_about_logo() is None
 
 
 def test_load_qwebchannel_js_raises_without_vendored_or_resource(monkeypatch):
@@ -1463,9 +1465,9 @@ def test_load_qwebchannel_js_uses_resource_fallback(monkeypatch):
 def test_find_icon_returns_none_when_no_candidates(monkeypatch):
     monkeypatch.setattr(sys, "_MEIPASS", "/nonexistent/meipass", raising=False)
     monkeypatch.setattr(Path, "is_file", lambda _self: False)
-    assert window_module._find_icon() is None
-    assert window_module.load_app_icon() is None
-    assert window_module.load_about_logo() is None
+    assert about_module._find_icon() is None
+    assert about_module.load_app_icon() is None
+    assert about_module.load_about_logo() is None
 
 
 def test_open_external_url_falls_back_to_desktop_service(visible, monkeypatch):
@@ -1561,12 +1563,12 @@ def test_recent_files_rank_repeat_opens_and_skip_missing_files(window, stored_re
 
 def _recent_entries(window) -> list:
     """The submenu's documents: what is above the Manage/Clear separator."""
-    actions = window._recent_menu.actions()
+    actions = window.menus.recent_menu.actions()
     return actions[: next(i for i, action in enumerate(actions) if action.isSeparator())]
 
 
 def _recent_tail(window) -> list[tuple[str, bool]]:
-    actions = window._recent_menu.actions()
+    actions = window.menus.recent_menu.actions()
     start = next(i for i, action in enumerate(actions) if action.isSeparator()) + 1
     return [(action.text(), action.isEnabled()) for action in actions[start:]]
 
@@ -1574,7 +1576,7 @@ def _recent_tail(window) -> list[tuple[str, bool]]:
 def test_open_recent_menu_lists_stored_recent_files(window, stored_recents, tmp_path):
     first, second = _files(tmp_path, "docs/a.md", "other/b.md")
     stored_recents.setValue("recentFiles", [first, second])
-    window._refresh_recent_menu()
+    window.menus.refresh_recent()
 
     entries = _recent_entries(window)
     assert [action.text() for action in entries] == [
@@ -1594,7 +1596,7 @@ def test_move_recent_file(window, stored_recents, tmp_path):
 
 
 def test_rename_action_is_in_the_file_menu(window, qtbot):
-    action = _menu_action(window._file_menu, "Re&name")
+    action = _menu_action(window.menus.file_menu, "Re&name")
     assert action.isEnabled() is False
 
 
@@ -1602,28 +1604,28 @@ def test_rename_action_is_enabled_from_the_menu_state(window):
     window.update_menu_state(
         can_revert=True, can_copy_path=True, toolbar_visible=True, can_rename=True
     )
-    assert window._rename_action.isEnabled() is True
+    assert window.menus.action("rename").isEnabled() is True
 
     window.update_menu_state(
         can_revert=False, can_copy_path=False, toolbar_visible=True
     )
-    assert window._rename_action.isEnabled() is False
+    assert window.menus.action("rename").isEnabled() is False
 
 
 def test_rename_action_invokes_js_command(visible, qtbot):
     visible.update_menu_state(
         can_revert=True, can_copy_path=True, toolbar_visible=True, can_rename=True
     )
-    _assert_menu_action_sends_command(visible, qtbot, visible._rename_action, "rename")
+    _assert_menu_action_sends_command(visible, qtbot, visible.menus.action("rename"), "rename")
 
 
 def test_open_recent_menu_replaces_previous_entries(window, stored_recents, tmp_path):
     first, second = _files(tmp_path, "docs/a.md", "other/b.md")
     window.add_recent_file(first)
-    window._refresh_recent_menu()
+    window.menus.refresh_recent()
     Path(first).unlink()
     window.add_recent_file(second)
-    window._refresh_recent_menu()
+    window.menus.refresh_recent()
 
     assert [action.text() for action in _recent_entries(window)] == [
         f"b.md — {tmp_path / 'other'}"
@@ -1631,7 +1633,7 @@ def test_open_recent_menu_replaces_previous_entries(window, stored_recents, tmp_
 
 
 def test_open_recent_menu_is_disabled_placeholder_when_empty(window, stored_recents):
-    window._refresh_recent_menu()
+    window.menus.refresh_recent()
 
     entries = _recent_entries(window)
     assert [action.text() for action in entries] == ["No recent documents"]
@@ -1647,7 +1649,7 @@ def test_clear_recent_documents_is_offered_for_missing_files_too(window, stored_
     (doc,) = _files(tmp_path, "gone.md")
     window.add_recent_file(doc)
     Path(doc).unlink()
-    window._refresh_recent_menu()
+    window.menus.refresh_recent()
     assert [action.text() for action in _recent_entries(window)] == ["No recent documents"]
     assert ("&Clear Recent Documents…", True) in _recent_tail(window)
 
@@ -1657,7 +1659,7 @@ def test_clear_recent_documents_asks_then_clears_and_tells_the_page(window, stor
     window.add_recent_file(doc)
     events = []
     monkeypatch.setattr(window._bridge, "emit_event", events.append)
-    box = window._clear_recents()
+    box = window.app.clear_recents()
     clear = next(button for button in box.buttons() if button.text() == "Clear")
     clear.click()
     assert window.recent_files() == []
@@ -1667,7 +1669,7 @@ def test_clear_recent_documents_asks_then_clears_and_tells_the_page(window, stor
 def test_manage_recent_documents_opens_the_dialog(window, stored_recents, tmp_path):
     (doc,) = _files(tmp_path, "a.md")
     window.add_recent_file(doc)
-    dialog = window._manage_recents()
+    dialog = window.app.manage_recents()
     try:
         assert [path for path, _status in dialog.rows()] == [doc]
     finally:
@@ -1675,8 +1677,8 @@ def test_manage_recent_documents_opens_the_dialog(window, stored_recents, tmp_pa
 
 
 def test_recent_label_falls_back_to_the_raw_path():
-    assert window_module._recent_label("notes.md") == "notes.md"
-    assert window_module._recent_label("/docs/notes.md") == "notes.md — /docs"
+    assert recent_label("notes.md") == "notes.md"
+    assert recent_label("/docs/notes.md") == "notes.md — /docs"
 
 
 def test_open_recent_action_invokes_js_command_with_path(
@@ -1689,8 +1691,8 @@ def test_open_recent_action_invokes_js_command_with_path(
 
     _swap_menu_command(window, "window.__menuArgs = cmd + ':' + (arg || '');")
 
-    window._refresh_recent_menu()
-    window._recent_menu.actions()[0].trigger()
+    window.menus.refresh_recent()
+    window.menus.recent_menu.actions()[0].trigger()
     _restore_menu_command(window)
 
     def fetched():
@@ -1706,7 +1708,7 @@ def test_open_recent_action_invokes_js_command_with_path(
 def test_pick_save_path_cancel_returns_none(visible, qtbot):
     window = visible
     result = {}
-    window.pick_save_path("notes", lambda path: result.__setitem__("path", path))
+    window.dialogs.pick_save_path("notes", lambda path: result.__setitem__("path", path))
 
     qtbot.waitUntil(
         lambda: isinstance(QApplication.activeModalWidget(), QFileDialog), timeout=3000
@@ -1727,7 +1729,7 @@ def test_pick_save_path_does_not_double_the_extension(visible, qtbot, monkeypatc
 
     monkeypatch.setattr(QFileDialog, "selectFile", capture)
     result = {}
-    window.pick_save_path("notes.md", lambda path: result.__setitem__("path", path))
+    window.dialogs.pick_save_path("notes.md", lambda path: result.__setitem__("path", path))
     qtbot.waitUntil(
         lambda: isinstance(QApplication.activeModalWidget(), QFileDialog), timeout=3000
     )
@@ -1739,7 +1741,7 @@ def test_pick_save_path_does_not_double_the_extension(visible, qtbot, monkeypatc
 def test_pick_export_path_cancel_returns_none(visible, qtbot):
     window = visible
     result = {}
-    window.pick_export_path("out", lambda path: result.__setitem__("path", path))
+    window.dialogs.pick_export_path("out", lambda path: result.__setitem__("path", path))
 
     qtbot.waitUntil(
         lambda: isinstance(QApplication.activeModalWidget(), QFileDialog), timeout=3000
@@ -1752,7 +1754,7 @@ def test_pick_export_path_cancel_returns_none(visible, qtbot):
 def test_pick_image_save_path_cancel_returns_none(visible, qtbot):
     window = visible
     result = {}
-    window.pick_image_save_path("diagram", lambda path: result.__setitem__("path", path))
+    window.dialogs.pick_image_save_path("diagram", lambda path: result.__setitem__("path", path))
 
     qtbot.waitUntil(
         lambda: isinstance(QApplication.activeModalWidget(), QFileDialog), timeout=3000
@@ -1818,7 +1820,7 @@ def test_save_image_flow_via_bridge(visible, qtbot, tmp_path):
 def test_pick_text_import_path_cancel_returns_none(visible, qtbot):
     window = visible
     result = {}
-    window.pick_text_import_path(lambda path: result.__setitem__("path", path))
+    window.dialogs.pick_text_import_path(lambda path: result.__setitem__("path", path))
 
     qtbot.waitUntil(
         lambda: isinstance(QApplication.activeModalWidget(), QFileDialog), timeout=3000
@@ -1829,7 +1831,7 @@ def test_pick_text_import_path_cancel_returns_none(visible, qtbot):
 
 
 def test_about_dialog_drag_and_release(visible):
-    dialog = window_module._AboutDialog(visible)
+    dialog = about_module.AboutDialog(visible)
 
     press = QMouseEvent(
         QEvent.Type.MouseButtonPress,
@@ -1867,7 +1869,7 @@ def test_about_dialog_drag_and_release(visible):
 
 
 def test_about_dialog_non_drag_mouse_events(visible):
-    dialog = window_module._AboutDialog(visible)
+    dialog = about_module.AboutDialog(visible)
 
     right_press = QMouseEvent(
         QEvent.Type.MouseButtonPress,
@@ -5416,7 +5418,7 @@ def test_the_hover_band_is_a_settings_option_that_actually_turns_the_band_off(wi
           lambda d: d.get("c") == 1, timeout=20)
 
     def toggle():
-        window.change_page_preference("hoverBand", not window.preferences()["hoverBand"])
+        window.app.change_page_preference("hoverBand", not window.preferences()["hoverBand"])
 
     def settle(enabled):
         """Wait for the page's class *and* the shell's store to agree on ``enabled``.
@@ -5468,7 +5470,7 @@ def test_the_hover_band_is_a_settings_option_that_actually_turns_the_band_off(wi
         # live root — so a page left with the band off would leave every later
         # band's geometry measurements measuring nothing. The store is the
         # developer's own, so it goes back too.
-        window.change_page_preference("hoverBand", True)
+        window.app.change_page_preference("hoverBand", True)
         window._web.page().runJavaScript(
             "document.documentElement.classList.remove('edi-hover-band-off'); true"
         )
@@ -9148,7 +9150,7 @@ def test_who_owns_each_edit_menu_key(window):
     """
     shell = {
         a.text(): a.shortcut().toString()
-        for a in (*window._file_menu.actions(), *window._window_menu.actions(), *_app_actions(window))
+        for a in (*window.menus.file_menu.actions(), *window.menus.window_menu.actions(), *_app_actions(window))
     }
     for label, sequence in (("&New", "Ctrl+N"), ("New &Tab", "Ctrl+T"),
                             ("&Open…", "Ctrl+O"), ("&Save", "Ctrl+S"),
@@ -9162,13 +9164,13 @@ def test_who_owns_each_edit_menu_key(window):
     # thing that knows what is selected. They are the Edit menu's actions that name
     # a page command; Settings sits at the end of Edit on Linux and Windows and is
     # the shell's own, so it keeps its real `Ctrl+,` (checked above).
-    page_commands = [a for a in window._edit_menu.actions() if isinstance(a.data(), str) and a.data()]
+    page_commands = [a for a in window.menus.edit_menu.actions() if isinstance(a.data(), str) and a.data()]
     assert len(page_commands) >= 10, [a.text() for a in page_commands]
     for action in page_commands:
         assert action.shortcut().isEmpty(), (
             f"{action.text()!r} holds {action.shortcut().toString()!r}, which would "
             "shadow the page's own handling")
-    for action in window._edit_menu.actions():
+    for action in window.menus.edit_menu.actions():
         assert "\t" not in action.text(), (
             f"{action.text()!r} advertises a key that does not work")
 
@@ -10560,7 +10562,7 @@ def test_exported_html_embeds_mermaid_as_a_png_with_collapsible_source(window, t
     def pick(default_name, callback=None):
         callback(str(out))
 
-    monkeypatch.setattr(window, "pick_export_path", pick)
+    monkeypatch.setattr(window.dialogs, "pick_export_path", pick)
     _dump(window, "(() => { window.ediMenuCommand('export'); return { exported: true }; })()")
     assert _pump_until(lambda: out.is_file() and out.stat().st_size > 0, timeout=30), (
         "export never wrote the HTML file"
@@ -10831,7 +10833,7 @@ def test_a_move_rebases_only_references_that_name_something(window, tmp_path, mo
     _wait(window, "(() => ({ active: (document.querySelector('.tab.active .tab-title') || {}).textContent }))()",
           lambda d: d.get("active") == "draft.md", timeout=15)
     # The shell's Rename or Move prompt, answered as a reader typing the new path.
-    monkeypatch.setattr(window, "pick_rename_path",
+    monkeypatch.setattr(window.dialogs, "pick_rename_path",
                         lambda _old, callback=None, **_kw: callback(str(moved)))
 
     window._menu_command("rename")

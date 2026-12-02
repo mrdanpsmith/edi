@@ -118,7 +118,7 @@ is: a control that is not absolutely positioned cannot be in a corner.
 ### Keyboard and gestures
 
 `Ctrl+Shift+E` enters Source. No menubar shortcut claims it, which is why
-`backend/window.py`'s Export label carries none (a Qt shortcut wins over the
+Export HTML carries none in `backend/menubar.py` (a Qt shortcut wins over the
 page). `Mod-Shift-e` still toggles it on the caret's block.
 
 **Alt+click** is the mode gesture. It is a **two-way toggle of the pair of

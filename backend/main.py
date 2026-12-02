@@ -14,7 +14,8 @@ from PySide6.QtGui import QFileOpenEvent
 from PySide6.QtWidgets import QApplication
 
 from .theme import watch_color_scheme
-from .window import MainWindow, load_app_icon
+from .about import load_app_icon
+from .window import MainWindow
 
 # QtWebEngine's runJavaScript does not await Promises, so the selftest probe
 # writes its snapshot to window.__selftest synchronously; a later call reads

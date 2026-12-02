@@ -21,6 +21,9 @@ import pytest
 class StubWindow(QObject):
     def __init__(self) -> None:
         super().__init__()
+        # The bridge opens prompts and pickers through `window.dialogs`
+        # (`backend/nativedialogs.py`); this stub answers them itself.
+        self.dialogs = self
         self.dirty = False
         self.title = "Edi"
         self.closed = False
