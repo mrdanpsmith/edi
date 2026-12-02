@@ -19,6 +19,7 @@ import { buildFunctionReferenceMarkdown } from './formulaReference'
 import { buildHelpGuideMarkdown } from './helpGuide'
 import { buildWelcomeMarkdown } from './welcomeDoc'
 import { SearchPanel } from './searchPanel'
+import { copyLineReference, openGoToLine } from './lineCommands'
 import { getActive, getActiveDocument, getState, setActiveDirty, subscribe } from './state'
 import { HomeScreen } from './home'
 import { Tabs } from './tabs'
@@ -334,10 +335,27 @@ function registerShortcuts(
     event.stopPropagation()
     edit.selectAll()
   }
+  // Go to Line (`Mod+L`, and `Ctrl+G` as Windows and Linux editors have it) is
+  // taken in the capture phase too: inside a code block CodeMirror binds `Mod-l`
+  // to "select line", and the dialog opens on that CodeMirror's selection. It is
+  // also how a line reference is copied (`Mod+C` in it), so Copy Line Reference
+  // has no key of its own; macOS gives `Cmd+Shift+L` to a system service.
+  const onLineKey = (event: KeyboardEvent): void => {
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey) return
+    const key = event.key.toLowerCase()
+    if (key !== 'l' && !(key === 'g' && event.ctrlKey && !event.metaKey)) return
+    const active = document.activeElement
+    if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) return
+    event.preventDefault()
+    event.stopPropagation()
+    void openGoToLine(ctx)
+  }
   window.addEventListener('keydown', onSelectAllKey, true)
+  window.addEventListener('keydown', onLineKey, true)
   window.addEventListener('keydown', onKeyDown)
   return () => {
     window.removeEventListener('keydown', onSelectAllKey, true)
+    window.removeEventListener('keydown', onLineKey, true)
     window.removeEventListener('keydown', onKeyDown)
   }
 }
@@ -538,6 +556,8 @@ export function init(roots: AppRoots): () => void {
       if (path) void files.openDocument(path)
     },
     copyFilePath: () => files.copyFilePath(),
+    goToLine: () => void openGoToLine(ctx),
+    copyLineReference: () => copyLineReference(ctx),
   })
   const stopTheme = startThemeWatcher()
   const unsubscribeState = subscribe(() => {

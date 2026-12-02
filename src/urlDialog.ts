@@ -30,7 +30,13 @@ function openDialogShell<T>(
     build: (box: HTMLDivElement) => () => T | undefined
     onSettle: (value: T) => void
   },
-): { box: HTMLDivElement; confirmButton: HTMLButtonElement; accept: () => T | undefined } {
+): {
+  box: HTMLDivElement
+  confirmButton: HTMLButtonElement
+  accept: () => T | undefined
+  /** Close as Cancel would. */
+  dismiss: () => void
+} {
   const overlay = document.createElement('div')
   overlay.className = 'edi-dialog-overlay'
 
@@ -97,7 +103,7 @@ function openDialogShell<T>(
     if (event.target === overlay) settle(options.cancelValue)
   })
 
-  return { box, confirmButton, accept }
+  return { box, confirmButton, accept, dismiss: () => settle(options.cancelValue) }
 }
 
 /**
@@ -203,6 +209,103 @@ export function promptForKanbanDelete(subject: string, consequence = ''): Promis
     // ring; cancelling stays the safe way out, which is what Escape and the
     // backdrop already are.
     confirmButton.focus()
+  })
+}
+
+/**
+ * Ask which line of the document to go to, showing where the reader is.
+ *
+ * `initial` is the selection's reference (`/path/doc.md:40-47`, or just the
+ * lines for a document with no path), shown selected: typing replaces it, and
+ * `Mod+C` hands it to `copy` and closes the dialog, so Go to Line is also how a
+ * reference is copied. A copy of part of the field copies that part. `hint`
+ * says so under the field. `lineCount` is how many lines the file has. `check`
+ * turns the field's text into an answer, or an error to show while the dialog
+ * stays open (a reference to another file, text naming no line). `note` says
+ * what the numbers count when that is not simply the file on disk. Resolves
+ * `null` when cancelled or copied.
+ */
+export function promptForLine<T>(options: {
+  initial: string
+  lineCount: number
+  hint?: string
+  note?: string
+  check: (text: string) => { value: T } | { error: string }
+  copy?: (text: string) => void
+}): Promise<T | null> {
+  return new Promise((resolve) => {
+    let field!: HTMLInputElement
+    const { dismiss } = openDialogShell<T | null>({
+      title: 'Go to line',
+      confirm: 'Go',
+      tone: 'toolbar-primary',
+      cancelValue: null,
+      enter: 'confirm',
+      onSettle: resolve,
+      build: (box) => {
+        const label = document.createElement('label')
+        label.className = 'edi-dialog-label'
+        label.textContent = `Line, range or reference (1–${options.lineCount.toLocaleString()})`
+        box.append(label)
+
+        field = document.createElement('input')
+        field.className = 'edi-dialog-input'
+        field.type = 'text'
+        field.spellcheck = false
+        field.placeholder = '42, 40-47 or path/to/file.md:42'
+        field.value = options.initial
+        labelControl(label, field)
+        box.append(field)
+
+        if (options.hint) {
+          const hint = document.createElement('div')
+          hint.className = 'edi-dialog-note'
+          hint.textContent = options.hint
+          box.append(hint)
+        }
+
+        if (options.note) {
+          const note = document.createElement('div')
+          note.className = 'edi-dialog-note'
+          note.textContent = options.note
+          box.append(note)
+        }
+
+        const error = document.createElement('div')
+        error.className = 'edi-dialog-error'
+        error.hidden = true
+        box.append(error)
+
+        return (): T | undefined => {
+          const answer = options.check(field.value)
+          if ('value' in answer) return answer.value
+          error.textContent = answer.error
+          error.hidden = false
+          field.focus()
+          return undefined
+        }
+      },
+    })
+
+    const copy = options.copy
+    if (copy) {
+      field.addEventListener('keydown', (event) => {
+        if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return
+        if (event.key.toLowerCase() !== 'c') return
+        // Through the shell's clipboard, as every copy in Edi is; the field's
+        // own copy is not a route the page relies on.
+        event.preventDefault()
+        event.stopPropagation()
+        const start = field.selectionStart ?? 0
+        const end = field.selectionEnd ?? 0
+        const whole = start === end || (start === 0 && end === field.value.length)
+        copy(whole ? field.value.trim() : field.value.slice(start, end))
+        if (whole) dismiss()
+      })
+    }
+
+    field.focus()
+    field.select()
   })
 }
 

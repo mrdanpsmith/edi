@@ -11,6 +11,7 @@ user-facing guide is the repository [README](../README.md); the in-app
 | [editor-marks.md](editor-marks.md) | Inline mark behaviour and the `storedMarks` rules. |
 | [block-modes.md](block-modes.md) | Visual/source and viewing/editing modes, the block control cluster and the hover band. |
 | [find-replace.md](find-replace.md) | The search plugin, matching layer and the find/replace panel. |
+| [line-numbers.md](line-numbers.md) | Go to Line and Copy Line Reference: file lines mapped onto the document and back. |
 | [contract.md](contract.md) | `shared/edi-contract.json` and the Python ↔ TypeScript name contract. |
 | [preferences.md](preferences.md) | Why preferences live in `QSettings`, and how they reach the page. |
 | [spreadsheets.md](spreadsheets.md) | The formula engine, document-local functions and the shared scanner. |

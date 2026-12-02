@@ -48,6 +48,12 @@ the preview renders it live — and a few block types go much further.
 - `Ctrl+Shift+V` pastes clipboard text as markdown (parsed into real blocks);
   the right-click menu offers the same as "Paste as Markdown". Inside a code
   block, both pastes insert the clipboard text as it is, every line included.
+- `Edit → Go to Line…` (`Ctrl+L`, or `Ctrl+G`) goes to a line of the file as
+  it is on disk: type `42` or `40-47`, or paste a reference such as
+  `notes.md:42`. A line inside a diagram or a table opens that block's
+  **Source** with the caret on it. The dialog opens showing where you are, such
+  as `/notes/plan.md:40-47`: `Ctrl+C` copies that reference, ready to paste to
+  an agent. `Edit → Copy Line Reference` and the right-click menu copy it too.
 - Bold `Ctrl+B`, italic `Ctrl+I`, inline code `Ctrl+Alt+C`.
 - Every mark also has an end you can walk out of: `→` at the end of one and
   `←` at the start leave it, so what you type next is plain text. The text

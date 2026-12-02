@@ -303,6 +303,8 @@ class MainWindow(QMainWindow):
         self._export_action = None
         self._print_action = None
         self._copy_path_action = None
+        self._copy_line_reference_action = None
+        self._go_to_line_action = None
         self._history_action = None
         self._rename_action = None
         self._trash_action = None
@@ -600,6 +602,23 @@ class MainWindow(QMainWindow):
             ("&Replace…\tCtrl+H", "replace"),
         ):
             edit_menu.addAction(self._menubar_action(label, command, shell_owns_key=False))
+
+        edit_menu.addSeparator()
+
+        # Line numbers as an agent counts them (docs/line-numbers.md). The page
+        # owns Go to Line's keys (Ctrl+L, Ctrl+G), like every other Edit
+        # command, so neither action has a shortcut. Copy Line Reference has no
+        # key: it is Ctrl+C in the Go to Line dialog.
+        self._go_to_line_action = QAction("&Go to Line…", self)
+        self._go_to_line_action.setEnabled(False)
+        self._link_command(self._go_to_line_action, "goToLine")
+        edit_menu.addAction(self._go_to_line_action)
+
+        # Enabled with Copy File Path: the reference is that path plus lines.
+        self._copy_line_reference_action = QAction("Copy Line Re&ference", self)
+        self._copy_line_reference_action.setEnabled(False)
+        self._link_command(self._copy_line_reference_action, "copyLineReference")
+        edit_menu.addAction(self._copy_line_reference_action)
 
         self._insert_menu = menubar.addMenu("&Insert")
         insert_menu = self._insert_menu
@@ -1107,15 +1126,14 @@ class MainWindow(QMainWindow):
         for action in (self._next_tab_action, self._previous_tab_action):
             if action is not None:
                 action.setEnabled(len(self._open_tabs) > 1)
-        for action in (self._export_action, self._print_action):
+        for action in (self._export_action, self._print_action, self._go_to_line_action):
             if action is not None:
                 action.setEnabled(has_document)
         if self._revert_action is not None:
             self._revert_action.setEnabled(can_revert)
-        if self._copy_path_action is not None:
-            self._copy_path_action.setEnabled(can_copy_path)
-        if self._history_action is not None:
-            self._history_action.setEnabled(can_copy_path)
+        for action in (self._copy_path_action, self._history_action, self._copy_line_reference_action):
+            if action is not None:
+                action.setEnabled(can_copy_path)
         # Both need exactly a document on disk, so they share the page's answer.
         for action in (self._rename_action, self._trash_action):
             if action is not None:

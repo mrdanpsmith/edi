@@ -98,5 +98,7 @@ groups already exclude their own character.
 for inline code. `formattingKeymap` also has `Mod-b`/`Mod-i`.
 
 `Mod-Shift-C` is **copy selection as Markdown** in `src/editController.ts`,
-not a formatting toggle. Copy file path is `Ctrl+Alt+Shift+C`. Do not reach for
-either when adding an inline-mark shortcut.
+not a formatting toggle. Copy file path is `Ctrl+Alt+Shift+C`, and `Mod-L` and
+`Ctrl-G` are Go to Line ([line-numbers.md](line-numbers.md)). Do not reach for
+any of them when adding an inline-mark shortcut, nor for `Mod-Shift-L`, which
+macOS gives to its "Search With Google" service.

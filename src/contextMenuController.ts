@@ -19,6 +19,7 @@ import type { ContextMenuEntry, ContextMenuItem } from './contextmenu'
 import { linkRangeAt, type LinkRange } from './editor'
 import { ENCRYPT_LABEL, encryptBlockAt } from './encrypt'
 import { fileName, UNTITLED } from './files'
+import { copyLineReference } from './lineCommands'
 import { copyMermaidAsImage, saveMermaidAsImage } from './mermaid'
 import { spreadsheetMenuEntries } from './node/table'
 import { pressTarget } from './press'
@@ -70,6 +71,13 @@ export function createContextMenuController(
       entries = spreadsheetMenuEntries(target) ?? []
     } else {
       entries = buildDocumentMenu(target)
+    }
+    const view = ctx.blockEditor?.getView()
+    if (!input && target && view?.dom.contains(target) && getActive()?.path) {
+      // With nothing selected, the line is the one right-clicked.
+      const at = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos
+      if (entries.length > 0) entries.push({ type: 'separator' })
+      entries.push({ type: 'item', label: 'Copy Line Reference', onSelect: () => copyLineReference(ctx, at) })
     }
     if (target) {
       const blockEntries = buildBlockMenuItems(target, event)

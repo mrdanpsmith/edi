@@ -639,6 +639,8 @@ def test_the_menu_bar_is_file_edit_insert_view_window_help(visible):
         "&Encrypt Selection…",
         "",
         "&Find…", "&Replace…",
+        "",
+        "&Go to Line…", "Copy Line Re&ference",
         *([] if mac else ["", "&Settings…"]),
     ]
     assert _labels(window._insert_menu) == [
@@ -732,10 +734,12 @@ def test_update_menu_state_disables_export_and_print_without_a_document(visible,
     window.update_menu_state(can_revert=False, can_copy_path=False, toolbar_visible=True, has_document=True)
     assert window._export_action.isEnabled() is True
     assert window._print_action.isEnabled() is True
+    assert window._go_to_line_action.isEnabled() is True
 
     window.update_menu_state(can_revert=False, can_copy_path=False, toolbar_visible=True)
     assert window._export_action.isEnabled() is False
     assert window._print_action.isEnabled() is False
+    assert window._go_to_line_action.isEnabled() is False
 
 
 def test_update_menu_state_toggles_actions(visible, qtbot):
@@ -752,6 +756,7 @@ def test_update_menu_state_toggles_actions(visible, qtbot):
     )
     assert window._revert_action.isEnabled() is True
     assert window._copy_path_action.isEnabled() is True
+    assert window._copy_line_reference_action.isEnabled() is True
     assert window._rename_action.isEnabled() is True
     assert window._toolbar_action.isChecked() is False
     assert all(action.isEnabled() for action in window._insert_actions)
@@ -761,6 +766,7 @@ def test_update_menu_state_toggles_actions(visible, qtbot):
     )
     assert window._revert_action.isEnabled() is False
     assert window._copy_path_action.isEnabled() is False
+    assert window._copy_line_reference_action.isEnabled() is False
     assert window._rename_action.isEnabled() is False
     assert window._toolbar_action.isChecked() is True
     assert all(action.isEnabled() for action in window._insert_actions)

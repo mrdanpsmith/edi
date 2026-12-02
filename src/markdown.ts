@@ -215,8 +215,8 @@ interface MdastNode {
   identifier?: string
   referenceType?: 'shortcut' | 'collapsed' | 'full'
   position?: {
-    start: { offset?: number }
-    end: { offset?: number }
+    start: { offset?: number; line?: number }
+    end: { offset?: number; line?: number }
   }
 }
 
@@ -1171,9 +1171,40 @@ export function proseToMarkdown(
   env: FormulaEnv = BUILTIN_ENV,
   source: MarkdownSource | null = null,
 ): string {
-  if (!source) return serializeNode(doc, '', env)
+  return writeMarkdown(doc, env, source).text
+}
+
+/**
+ * {@link proseToMarkdown}, plus where each top-level block of `doc` was written:
+ * `spans[i]` is the `[start, end)` offset range of child `i` in `text`. Line
+ * numbers (`src/sourceLines.ts`) are counted in exactly the text a save writes.
+ */
+export function proseToMarkdownWithSpans(
+  doc: ProseNode,
+  env: FormulaEnv = BUILTIN_ENV,
+  source: MarkdownSource | null = null,
+): { text: string; spans: Array<[number, number]> } {
+  return writeMarkdown(doc, env, source)
+}
+
+function writeMarkdown(
+  doc: ProseNode,
+  env: FormulaEnv,
+  source: MarkdownSource | null,
+): { text: string; spans: Array<[number, number]> } {
   const current = collectChildren(doc)
   const written = current.map((child) => serializeNode(child, '', env))
+  const spans: Array<[number, number]> = []
+  if (!source) {
+    // `serializeNode`'s own `doc` case, spelled out so each block's span is known.
+    let text = ''
+    written.forEach((block, k) => {
+      if (k > 0) text += '\n\n'
+      spans.push([text.length, text.length + block.length])
+      text += block
+    })
+    return { text: text + '\n', spans }
+  }
   const original = source.blocks.map((block) =>
     // A block written from the formula environment never matches, so it is
     // always written fresh. `\0` cannot appear in serialized markdown.
@@ -1228,11 +1259,41 @@ export function proseToMarkdown(
     const before = k === 0 ? null : slot[k - 1]
     if (k === 0) out += from === 0 ? (gapAt(0, k) ?? '') : ''
     else out += (from != null && before != null && from === before + 1 ? gapAt(from, k - 1, k) : null) ?? '\n\n'
-    out += matched[k] != null ? source.blocks[matched[k]!]!.source : written[k]
+    const block = matched[k] != null ? source.blocks[matched[k]!]!.source : written[k]!
+    spans.push([out.length, out.length + block.length])
+    out += block
   }
   const end = current.length - 1
   const tail = slot[end]
-  return out + ((tail != null && tail === last ? gapAt(last + 1, end) : null) ?? '\n')
+  return { text: out + ((tail != null && tail === last ? gapAt(last + 1, end) : null) ?? '\n'), spans }
+}
+
+/** Block nodes a leaf lies inside: the ones {@link leafBlockLines} descends into. */
+const MDAST_CONTAINERS = new Set(['root', 'list', 'listItem', 'blockquote'])
+
+/**
+ * The leaf blocks of `markdown` (paragraphs, headings, code, tables, HTML,
+ * definitions…) in document order, as 0-based `[first, last]` line ranges.
+ * Lists, list items and quotes are descended into, the same nesting the editor
+ * builds (`bullet_list`, `list_item`, `blockquote`). `null` when the parser gave
+ * a leaf no position.
+ */
+export function leafBlockLines(markdown: string): Array<[number, number]> | null {
+  const tree = createProcessor().parse(markdown) as MdastNode
+  const out: Array<[number, number]> = []
+  let positioned = true
+  const walk = (node: MdastNode): void => {
+    if (MDAST_CONTAINERS.has(node.type)) {
+      for (const child of node.children ?? []) walk(child)
+      return
+    }
+    const start = node.position?.start.line
+    const end = node.position?.end.line
+    if (start == null || end == null) positioned = false
+    else out.push([start - 1, end - 1])
+  }
+  walk(tree)
+  return positioned ? out : null
 }
 
 export function serializeBlock(node: ProseNode, env: FormulaEnv = BUILTIN_ENV): string {

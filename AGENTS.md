@@ -38,6 +38,7 @@ real application is `run_edi.py`.
 | [docs/block-modes.md](docs/block-modes.md) | Visual/source and editing modes, block controls, hover band. |
 | [docs/code-blocks.md](docs/code-blocks.md) | Code block renderers, raw blocks (HTML, front matter), fences, paste, deleting, frame press and drags, run output (colors, progress). |
 | [docs/find-replace.md](docs/find-replace.md) | Search matching, decorations or the find panel. |
+| [docs/line-numbers.md](docs/line-numbers.md) | Go to Line, Copy Line Reference, or how serializing reports block spans. |
 | [docs/contract.md](docs/contract.md) | Menu commands, bridge methods or preference names. |
 | [docs/preferences.md](docs/preferences.md) | Persisted app state, the Settings dialog or the preferences bridge. |
 | [docs/history.md](docs/history.md) | Per-document version history, its store, restore and the diff dialog. |

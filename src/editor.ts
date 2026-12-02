@@ -10,7 +10,14 @@ import { GapCursor, gapCursor } from 'prosemirror-gapcursor'
 import { dropCursor } from 'prosemirror-dropcursor'
 import { blockStartKeymap, blockStartRules } from './blockstart'
 import { schema } from './schema'
-import { markdownToProse, parseMarkdown, proseToMarkdown, sliceMarkdown, type MarkdownSource } from './markdown'
+import {
+  markdownToProse,
+  parseMarkdown,
+  proseToMarkdown,
+  proseToMarkdownWithSpans,
+  sliceMarkdown,
+  type MarkdownSource,
+} from './markdown'
 import {
   blockModeFocusPlugin,
   blockModePlugin,
@@ -54,6 +61,7 @@ import { insertPastedText, containsRawUrl } from './paste'
 import { isMisleadingLink } from './linkSecurity'
 import { imageNodeView, reResolveImages, type ResolveImage } from './image'
 import { searchPlugin } from './search'
+import { lineFlashPlugin } from './lineFlash'
 
 function inlineMarkRules(): InputRule[] {
   function markRule(pattern: RegExp, markType: import('prosemirror-model').MarkType): InputRule {
@@ -341,6 +349,14 @@ const markdownSourcePlugin = new Plugin<MarkdownSource | null>({
 })
 
 /**
+ * The markdown a save of `state` writes, with where each top-level block is in
+ * it: what file line numbers are counted in (`src/sourceLines.ts`).
+ */
+export function markdownWithSpans(state: EditorState): { text: string; spans: Array<[number, number]> } {
+  return proseToMarkdownWithSpans(state.doc, formulaEnvFor(state), markdownSourceKey.getState(state) ?? null)
+}
+
+/**
  * **A fresh document's caret is on its first text, never on a block.** ProseMirror's
  * default, `Selection.atStart`, answers a document that *starts* with an atom with a
  * `NodeSelection` on it, so a file opening with a table — or an encrypted block whose
@@ -463,6 +479,7 @@ export function createBlockEditor(
     // Each block's last run, kept with this state so a tab switch keeps it.
     runResultsPlugin,
     searchPlugin(),
+    lineFlashPlugin,
     new Plugin({
       props: {
         nodeViews: {

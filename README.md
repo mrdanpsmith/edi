@@ -136,6 +136,18 @@ tables and diagrams, with whole-document matches highlighted in the preview. Ent
 and Shift+Enter step through them, and replacing keeps the formatting around the
 match.
 
+### Line numbers
+
+Edi shows no line numbers, but it counts them the way the file on disk does,
+so you can review a document with an agent that names `path:42`.
+`Edit → Go to Line…` (`Ctrl+L`, or `Ctrl+G`) takes `42`, `40-47` or a pasted
+reference to the document, puts the caret on that line and highlights it. A line
+inside a diagram or a table opens that block's source with the caret on it.
+The dialog opens on where you are, as the document's path and the selected
+lines (`/notes/plan.md:40-47`), and `Ctrl+C` there copies that reference;
+`Edit → Copy Line Reference` and the right-click menu copy it too. With unsaved
+changes, the lines count the document as it would be saved.
+
 ### Import and export
 
 - `Insert → Import Spreadsheet…` reads CSV, TSV, ODS and XLSX files as a table.
@@ -174,7 +186,7 @@ between runs (`~/.config/Edi/Edi.conf`).
 | Menu | Items |
 | --- | --- |
 | **File** | New, Open…, Open Path…, Open Recent ▸, Save, Save As…, Revert, Rename or Move…, Copy File Path, Version History…, Export HTML…, Print…, Move to Trash…, Quit Edi |
-| **Edit** | Undo, Redo, Cut, Copy, Copy as Markdown, Paste, Paste as Markdown, Select All, Encrypt Selection…, Find…, Replace…, Settings… |
+| **Edit** | Undo, Redo, Cut, Copy, Copy as Markdown, Paste, Paste as Markdown, Select All, Encrypt Selection…, Find…, Replace…, Go to Line…, Copy Line Reference, Settings… |
 | **Insert** | Table…, Kanban Board…, Image…, Import Spreadsheet…, Import Text File… |
 | **View** | Toolbar, Zoom In, Zoom Out, Reset Zoom, Zoom ▸ |
 | **Window** | New Tab, Close Tab, Next Tab, Previous Tab, then each open tab |
@@ -246,6 +258,8 @@ shortcut would shadow exactly that.
 | `Ctrl+Shift+Up` / `Ctrl+Shift+Down` | Extend / shrink selection across blocks |
 | `Ctrl+F` | Find in current document |
 | `Ctrl+H` | Find & replace in current document |
+| `Ctrl+L` (or `Ctrl+G`) | Go to a line of the file, or a pasted `path:42-47` reference |
+| `Ctrl+L`, then `Ctrl+C` | Copy a line reference (`/path/to/file.md:42`) for the selection |
 | `Ctrl+,` | Settings |
 | `Ctrl+Q` | Quit |
 

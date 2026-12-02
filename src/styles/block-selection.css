@@ -135,6 +135,7 @@
  * |---|---|---|
  * | **selected** — a range | `--selection` | prose `::selection`, Visual table cells, the grid's own cell range |
  * | **found** — a search match | `--find`, `--find-active` | `.edi-search-match` |
+ * | **arrived at** — Go to Line's blocks, for a moment | `--find`, fading | `.edi-line-flash` |
  * | **under the pointer** | `--block-hover` | the hover band |
  * | **working state** | dashed `--accent` outline | see the sheet/diagram rules |
  *
@@ -154,6 +155,22 @@
  * rather than borrowing the document's. */
 .ProseMirror ::selection {
   background-color: var(--selection);
+}
+
+/* Go to Line's landing (`src/lineFlash.ts`): found, then gone. 1.6s is the
+ * plugin's `FLASH_MS`, after which it stops drawing the decoration. */
+.edi-line-flash {
+  animation: edi-line-flash 1.6s ease-out forwards;
+  border-radius: 3px;
+}
+
+@keyframes edi-line-flash {
+  0%, 35% {
+    background-color: var(--find);
+  }
+  100% {
+    background-color: transparent;
+  }
 }
 
 /* ── A Visual table is text in a range ────────────────────────────────────────
