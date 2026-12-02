@@ -141,7 +141,9 @@ then starts the new one ([macos-installer.md](macos-installer.md)).
   grant itself a path by storing it. A file that is gone by the next launch is
   left out.
 - **App only.** `MainWindow(restore_session=True)` comes from `backend/main.py`,
-  outside the packaged smoke test. A window built anywhere else, as every test
+  outside the packaged smoke test, which also keeps its settings in a
+  throwaway folder ([development.md](development.md)) so it never stores a
+  session over the real one. A window built anywhere else, as every test
   does, reopens nothing: the tests share one settings file, and a window must
   not reopen another test's tabs.
 

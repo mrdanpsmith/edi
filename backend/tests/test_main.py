@@ -10,11 +10,12 @@ from __future__ import annotations
 import json
 import os
 import runpy
+import shutil
 import sys
 import time
 import warnings
 
-from PySide6.QtCore import QEventLoop, QObject, QTimer, QUrl, Signal
+from PySide6.QtCore import QEventLoop, QObject, QSettings, QTimer, QUrl, Signal
 from PySide6.QtGui import QFileOpenEvent
 from PySide6.QtWidgets import QApplication
 
@@ -273,14 +274,42 @@ def test_main_selftest_branch_sets_webengine_flags(monkeypatch):
         calls["window"] = window
 
     monkeypatch.setattr(main_module, "_run_selftest", fake_selftest)
+    # Stubbed so this test keeps the suite's own settings folder; the
+    # isolation itself is tested on its own below.
+    monkeypatch.setattr(
+        main_module, "_isolate_selftest_state", lambda: calls.setdefault("isolated", True)
+    )
     QTimer.singleShot(0, app.quit)
 
     assert main_module.main() == 0
     assert isinstance(calls["window"], _FakeWindow)
+    assert calls["isolated"] is True
     # The smoke test boots the same page every time, whatever was open last.
     assert calls["window"].restore_session is False
     assert os.environ.get("QTWEBENGINE_DISABLE_SANDBOX") == "1"
     assert "--disable-dev-shm-usage" in os.environ["QTWEBENGINE_CHROMIUM_FLAGS"]
+
+
+def test_selftest_state_goes_to_a_throwaway_folder(monkeypatch):
+    # The smoke test must not store its session over the real one.
+    from backend.history.history import ROOT_ENV
+    from backend.tests import conftest
+
+    monkeypatch.setenv(ROOT_ENV, conftest._HISTORY_DIR)
+    monkeypatch.setattr(main_module, "_selftest_root", None)
+    try:
+        main_module._isolate_selftest_state()
+        root = main_module._selftest_root
+        assert root is not None and os.path.basename(root).startswith("edi-selftest-")
+        settings = QSettings()
+        assert settings.format() == QSettings.Format.IniFormat
+        assert settings.fileName().startswith(root + os.sep)
+        assert os.environ[ROOT_ENV] == os.path.join(root, "history")
+    finally:
+        for scope in (QSettings.Scope.UserScope, QSettings.Scope.SystemScope):
+            QSettings.setPath(QSettings.Format.IniFormat, scope, conftest._SETTINGS_DIR)
+        if main_module._selftest_root:
+            shutil.rmtree(main_module._selftest_root, ignore_errors=True)
 
 
 def test_run_selftest_passes_and_exits_zero(monkeypatch, capsys):

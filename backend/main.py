@@ -2,17 +2,21 @@
 
 from __future__ import annotations
 
+import atexit
 import json
 import os
+import shutil
 import sys
+import tempfile
 from collections.abc import Callable
 from contextlib import suppress
 import threading
 
-from PySide6.QtCore import QEvent, QTimer
+from PySide6.QtCore import QEvent, QSettings, QTimer
 from PySide6.QtGui import QFileOpenEvent
 from PySide6.QtWidgets import QApplication
 
+from .history.history import ROOT_ENV as HISTORY_ROOT_ENV
 from .shell.theme import watch_color_scheme
 from .shell.about import load_app_icon
 from .shell.window import MainWindow
@@ -86,6 +90,10 @@ class _EdiApplication(QApplication):
         return super().event(event)
 
 
+# The smoke test's throwaway settings folder, once `_isolate_selftest_state` made it.
+_selftest_root: str | None = None
+
+
 def _selftest_exit(line: str, code: int) -> None:
     """Emit the selftest verdict and exit.
 
@@ -111,6 +119,9 @@ def _selftest_exit(line: str, code: int) -> None:
             print(line, flush=True)
         except (OSError, ValueError):
             pass
+    # `os._exit` skips `atexit`, so the throwaway state goes here.
+    if _selftest_root is not None:
+        shutil.rmtree(_selftest_root, ignore_errors=True)
     os._exit(code)
 
 
@@ -183,8 +194,27 @@ def _run_selftest(app: QApplication, window: MainWindow) -> None:
     threading.Timer(45.0, lambda: _selftest_exit("SELFTEST_TIMEOUT", 1)).start()
 
 
+def _isolate_selftest_state() -> None:
+    """Point the smoke test's settings and version history at a throwaway folder.
+
+    The smoke test opens the Welcome document, and the open documents are
+    stored as they change, so run against the real settings it would replace
+    the session, recents and preferences of whoever ran it. Every `QSettings()`
+    becomes an INI file in the folder, which `_selftest_exit` removes (and
+    `atexit`, should the app quit some other way).
+    """
+    global _selftest_root
+    root = _selftest_root = tempfile.mkdtemp(prefix="edi-selftest-")
+    atexit.register(shutil.rmtree, root, ignore_errors=True)
+    QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+    for scope in (QSettings.Scope.UserScope, QSettings.Scope.SystemScope):
+        QSettings.setPath(QSettings.Format.IniFormat, scope, root)
+    os.environ[HISTORY_ROOT_ENV] = os.path.join(root, "history")
+
+
 def main() -> int:
     if os.environ.get("EDI_SELFTEST"):
+        _isolate_selftest_state()
         # Headless smoke tests must never touch the GPU: QtWebEngine's GPU
         # process otherwise tries to init GL with the 22.04-bundled Mesa
         # against the host's newer stack and crashes before the page loads.

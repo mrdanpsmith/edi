@@ -337,6 +337,12 @@ tab. The smoke loads the page with `?selftest=1` (the backend adds the query
 when `EDI_SELFTEST=1`), and `init` in `frontend/app/main.ts` opens the Welcome document
 so `__selftest.title` still reads `Untitled — Edi`.
 
+The smoke keeps its settings and version history in a throwaway folder
+(`_isolate_selftest_state` in `backend/main.py`), so running it on a developer's
+machine leaves their session, recents and preferences alone. Opening the
+Welcome document stores the open documents, which would otherwise replace the
+real session. The folder is removed on the way out.
+
 A 45-second watchdog prints `SELFTEST_TIMEOUT` and exits 1. The smoke uses
 `os._exit` to skip Qt teardown (a wedged renderer can otherwise hang the
 process and swallow output) and must not depend on async values or the bridge
