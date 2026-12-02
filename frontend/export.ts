@@ -4,8 +4,8 @@ import { schema } from './schema'
 import { computeSpreadsheet } from './spreadsheet'
 import { BUILTIN_ENV, type FormulaEnv } from './formulas'
 import { escapeHtml } from './utils'
-import type { MermaidPngMap } from './mermaid-export'
-import { MERMAID_CDN_INTEGRITY, MERMAID_CDN_URL } from './mermaidCdn'
+import type { MermaidPngMap } from './mermaid/export'
+import { MERMAID_CDN_INTEGRITY, MERMAID_CDN_URL } from './mermaid/cdn'
 
 const EXPORT_CSS = `
 :root {

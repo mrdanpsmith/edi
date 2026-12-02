@@ -204,7 +204,7 @@ vi.mock('prosemirror-commands', async () => {
   }
 })
 
-vi.mock('./mermaid', () => ({
+vi.mock('./mermaid/mermaid', () => ({
   default: {
     initialize: vi.fn(),
     render: vi.fn().mockResolvedValue({ svg: '<svg></svg>' }),
@@ -226,7 +226,7 @@ vi.mock('./mermaid', () => ({
   bakeDiagram: vi.fn(),
 }))
 
-// `./node/mermaid` is deliberately *not* mocked: it registers how a diagram's
+// `./mermaid/node-view` is deliberately *not* mocked: it registers how a diagram's
 // interaction axis is entered and left into the mode registry, and a mocked copy
 // would register into a different registry than the one `main` resolves, leaving
 // every interaction item in the context menu silently inert. The real module is
@@ -251,8 +251,8 @@ vi.mock('./export', async () => {
   }
 })
 
-vi.mock('./mermaid-export', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('./mermaid-export')>()
+vi.mock('./mermaid/export', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('./mermaid/export')>()
   return {
     ...actual,
     snapshotMermaidHtml: mainState.snapshotMermaidHtml,
@@ -371,7 +371,7 @@ async function mainSideNodeViews(): Promise<MainSideNodeViews> {
   const [modes, blockview, mermaid, table, execblock, encryptedblock] = await Promise.all([
     import('./block-modes'),
     vi.importActual<typeof import('./blockview')>('./blockview'),
-    import('./node/mermaid'),
+    import('./mermaid/node-view'),
     vi.importActual<typeof import('./node/table')>('./node/table'),
     vi.importActual<typeof import('./node/execblock')>('./node/execblock'),
     // `importActual` because this is the module that registers
@@ -2294,7 +2294,7 @@ describe('kanban board insertion', () => {
     // Emptiness is the only thing left to refuse, and the dialog refuses it
     // itself -- it says so in place and never settles, so the add never runs.
     // A double quote is *not* such a name any more: it is carried as `&quot;`
-    // (see mermaid-kanban-escaping.test.ts), which is what left
+    // (see mermaid/kanban-escaping.test.ts), which is what left
     // `insertKanbanBoard`'s error branch unreachable from here.
     columnField().value = '   '
     addBoard()

@@ -1,5 +1,5 @@
 import { onBridgeReady, type BridgeObject } from './bridge'
-import { rethemeMermaid } from './node/mermaid'
+import { rethemeMermaid } from './mermaid/node-view'
 
 const currentScheme: { value: 'dark' | 'light' | null } = { value: null }
 

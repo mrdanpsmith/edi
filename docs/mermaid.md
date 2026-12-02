@@ -1,11 +1,11 @@
 # Mermaid visual editing
 
-`frontend/mermaid-edit.ts` is the visual-editing layer:
+`frontend/mermaid/edit.ts` is the visual-editing layer:
 
 - `renderDiagram()`, a thin wrapper over mermaid plus `responsifySvg`,
   `clearSelfMessageSteps`, `adaptDiagramColors`, `pinSvgTextColors` and
-  `bakeDiagram` from `frontend/mermaid.ts` (`clearSelfMessageSteps`, in
-  `frontend/mermaid-layout.ts`, lifts a sequence diagram self-message's label off
+  `bakeDiagram` from `frontend/mermaid/mermaid.ts` (`clearSelfMessageSteps`, in
+  `frontend/mermaid/layout.ts`, lifts a sequence diagram self-message's label off
   its `autonumber` circle, which mermaid draws on top of it);
 - the label model and source patchers;
 - the field a label is edited in;
@@ -13,7 +13,7 @@
 - the notice that keeps the last good diagram on screen when a patched source
   stops parsing.
 
-`frontend/mermaid-dom.ts` is the one place that reads mermaid's rendered SVG:
+`frontend/mermaid/dom.ts` is the one place that reads mermaid's rendered SVG:
 its class names and the shape of its `g.node`/`g.section`/`foreignObject`
 output are implementation details an upgrade may change, so every selector
 that targets them lives there, with one rule per diagram family. It exposes
@@ -23,7 +23,7 @@ call those helpers instead of querying the drawing themselves. Selectors for
 Edi's own host elements (`.mermaid`, `.mermaid-preview`, the board chrome)
 stay with the modules that own them.
 
-`frontend/node/mermaid.ts` keeps the node view and the interaction-axis plumbing:
+`frontend/mermaid/node-view.ts` keeps the node view and the interaction-axis plumbing:
 `enterDiagramEditMode()`, `exitDiagramEditMode()` and
 `toggleDiagramEditMode()`. They are registered into `BLOCK_MODE_HANDLERS`, so
 they are wired to the cluster's Edit/Done button, Alt+click, and the Edit/Done
@@ -62,7 +62,7 @@ editor.
 
 ## `DiagramSession`
 
-**One `DiagramSession` per block (`frontend/mermaid-session.ts`) owns everything
+**One `DiagramSession` per block (`frontend/mermaid/session.ts`) owns everything
 stateful.** A block has exactly one, it lives as long as the block, and nothing
 about a diagram's editing is held anywhere else:
 
@@ -119,7 +119,7 @@ discards it only if it refuses. Its blur cannot do it: a press on the drawing
 has its `mousedown` cancelled (so it starts no ProseMirror node selection), the
 focus never leaves the open field, and the new field's claim on the `text` phase
 used to take the old one away unaccepted, dropping what was typed.
-`frontend/tests/browser/kanban-labels.browser.test.ts` pins it with real clicks.
+`frontend/tests/browser/mermaid/kanban-labels.browser.test.ts` pins it with real clicks.
 
 The failure this replaces was an open field whose phase was never given back,
 so `hasField` stayed true and **no card drag could arm again**. That is why
@@ -214,9 +214,9 @@ pixels.
 A caller that builds a box from a viewport rect plus one of its own constants
 has to put that constant in the same space:
 
-- `menuBox()` and the menu's `MENU_WIDTH` (`frontend/mermaid-chrome.ts`) widen
+- `menuBox()` and the menu's `MENU_WIDTH` (`frontend/mermaid/chrome.ts`) widen
   theirs by the zoom before handing the box over;
-- `bandBox()`'s `COMPOSER_HEIGHT` (`frontend/mermaid-composer.ts`) does the same.
+- `bandBox()`'s `COMPOSER_HEIGHT` (`frontend/mermaid/composer.ts`) does the same.
 
 The field's own `state.size`, and `fit()`'s room for `FIELD_MARGIN`, are
 document pixels for the same reason: they are layout numbers. Mixing them with
@@ -225,7 +225,7 @@ the zoom factor at each level but 100%.
 
 `tests/window/test_window.py::test_kanban_editors_sit_on_their_slots_when_the_document_is_magnified`
 is the real-engine gate. The jsdom placement cases in
-`frontend/mermaid-edit.test.ts` are the cheap one.
+`frontend/mermaid/edit.test.ts` are the cheap one.
 
 ## Rules the rest of the app depends on
 
@@ -250,7 +250,7 @@ view mode, which removes every clickable label. Entering edit mode re-renders
 the vector and marks the labels with `.mermaid-editables`.
 
 **The bake follows the document's zoom, because a diagram has no zoom of its
-own to re-rasterize on.** `bakeDensity` (`frontend/mermaid.ts`) rasterizes at
+own to re-rasterize on.** `bakeDensity` (`frontend/mermaid/mermaid.ts`) rasterizes at
 `2 × --doc-zoom` device pixels per CSS pixel, capped at 4x.
 
 `applyZoom` announces the clamped level as `DOC_ZOOM_EVENT`. One page-level
@@ -340,7 +340,7 @@ board's card width is fixed by `kanban.sectionWidth`, so nothing downstream can
 absorb that: the card is drawn at the width it was told to be, and the title
 paints *outside* it, over the columns next door.
 
-`MERMAID_LABEL_WRAP_CSS` (in `frontend/mermaid-dom.ts`, passed as `themeCSS`) sets
+`MERMAID_LABEL_WRAP_CSS` (in `frontend/mermaid/dom.ts`, passed as `themeCSS`) sets
 `overflow-wrap: anywhere` on the label classes. It goes through `themeCSS`
 rather than our own stylesheet because `themeCSS` is embedded in the stylesheet
 mermaid *measures with*, so the label is already wrapped when the card, the
@@ -459,7 +459,7 @@ label-editor clicks.
 
 ### Copied HTML is shaped for Confluence
 
-Copy replaces each diagram with `mermaidFigure` (`frontend/mermaid-export.ts`): a
+Copy replaces each diagram with `mermaidFigure` (`frontend/mermaid/export.ts`): a
 `div[data-mermaid-block][data-mermaid-source]` holding a PNG `data:` image, then
 the source in
 `div[data-node-type="expand"][data-title] > details > pre[data-language] > code`.
@@ -486,8 +486,8 @@ These shapes come from paste tests against Confluence Cloud:
 Export HTML embeds each diagram as a PNG snapshot followed by its source. A
 diagram with no snapshot is written as a `div.mermaid` and the file loads
 Mermaid from jsDelivr to draw it, pinned to the bundled version with a
-Subresource Integrity hash (`frontend/mermaidCdn.ts`), so the file never runs a
-Mermaid nobody checked. `frontend/mermaidCdn.test.ts` fails when a Mermaid upgrade
+Subresource Integrity hash (`frontend/mermaid/cdn.ts`), so the file never runs a
+Mermaid nobody checked. `frontend/mermaid/cdn.test.ts` fails when a Mermaid upgrade
 leaves the pin stale; recompute the hash from
 `node_modules/mermaid/dist/mermaid.min.js`, which that test does.
 

@@ -17,7 +17,7 @@ import {
   toggleSourceMode,
 } from './block-modes'
 import { blockNodeView, BLOCK_NODE_TYPES } from './blockview'
-import { enterDiagramEditMode, exitDiagramEditMode, mermaidNodeViewPlugin } from './node/mermaid'
+import { enterDiagramEditMode, exitDiagramEditMode, mermaidNodeViewPlugin } from './mermaid/node-view'
 import { codeBlockNodeViewPlugin } from './node/execblock'
 import { tableNodeViewPlugin } from './node/table'
 import { serializeBlock } from './markdown'

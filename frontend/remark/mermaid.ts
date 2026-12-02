@@ -5,7 +5,7 @@ import { visit } from 'unist-util-visit'
  *
  * This lives beside the other remark extensions rather than in the node view
  * because it is the *only* thing `frontend/markdown.ts` needs from a diagram: the
- * markdown pipeline used to import `frontend/node/mermaid.ts` for this plugin, and
+ * markdown pipeline used to import `frontend/mermaid/node-view.ts` for this plugin, and
  * that put the whole rendering stack — the visual-editing layer, the diagram
  * session, the control cluster — behind every markdown conversion, in a cycle
  * that reaches straight back into `frontend/block-modes.ts`. A mode registry that a

@@ -11,7 +11,7 @@
 @import './styles/block-selection.css';
 @import './styles/markdown.css';
 @import './styles/tables.css';
-@import './styles/mermaid.css';
+@import './mermaid/mermaid.css';
 @import './styles/code.css';
 @import './styles/statusbar.css';
 @import './styles/preview.css';

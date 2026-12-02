@@ -2197,7 +2197,7 @@ def test_right_click_edits_a_link_and_never_opens_it(window, monkeypatch):
     assert opened == [], "editing the link opened it"
 
 
-# --- Mermaid visual editing (frontend/mermaid-edit.ts) ---------------------------------
+# --- Mermaid visual editing (frontend/mermaid/edit.ts) ---------------------------------
 # These stay in this module on purpose: they render in the session window above,
 # after every other test has run. A module of their own would need a second
 # MainWindow -- another WebEngine page -- and the real-engine template sweep
@@ -4704,7 +4704,7 @@ def test_alt_click_below_a_lone_board_closes_it(window):
     assert _wait(window, EDIT_STATE, lambda d: not d["editing"], timeout=10)["marked"] == 0
 
 def test_every_quoted_kanban_delimiter_renders_and_reads_back(window):
-    """Every character `KANBAN_QUOTE_CHARS` (frontend/mermaid-edit.ts) quotes renders
+    """Every character `KANBAN_QUOTE_CHARS` (frontend/mermaid/edit.ts) quotes renders
     when quoted, and reads back without the quotes.
 
     Real browser only. Real mermaid rejects only `]`, `(`, `)` and `}` in a
@@ -5026,7 +5026,7 @@ LABEL_CASES = [
         id="git-branch-refused",
     ),
     # Mermaid draws the root's total next to its label; the total is not in the
-    # source, so it must not be offered (GENERATED_BY_FAMILY in mermaid-edit.ts).
+    # source, so it must not be offered (GENERATED_BY_FAMILY in frontend/mermaid/edit.ts).
     pytest.param('treemap-beta\n"Root"\n  "Alpha": 40\n  "Beta": 10', None, "withheld", id="treemap-withholds-total"),
 ]
 

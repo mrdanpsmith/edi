@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { BridgeObject } from './bridge'
 
-vi.mock('./node/mermaid', () => ({
+vi.mock('./mermaid/node-view', () => ({
   rethemeMermaid: vi.fn(),
 }))
 
@@ -14,7 +14,7 @@ let retheme: ReturnType<typeof vi.fn>
 async function freshTheme(): Promise<void> {
   vi.resetModules()
   delete document.documentElement.dataset.colorScheme
-  retheme = (await import('./node/mermaid')).rethemeMermaid as ReturnType<typeof vi.fn>
+  retheme = (await import('./mermaid/node-view')).rethemeMermaid as ReturnType<typeof vi.fn>
   theme = await import('./theme')
 }
 

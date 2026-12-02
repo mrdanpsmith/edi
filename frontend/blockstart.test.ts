@@ -14,7 +14,7 @@ const mermaidMock = vi.hoisted(() => ({
   render: vi.fn().mockResolvedValue({ svg: '<svg viewBox="0 0 900 300"></svg>' }),
 }))
 
-vi.mock('./mermaid', () => ({
+vi.mock('./mermaid/mermaid', () => ({
   loadMermaid: vi.fn().mockResolvedValue({ render: mermaidMock.render }),
   errorBlock: (message: string) => {
     const el = document.createElement('div')

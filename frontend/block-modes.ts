@@ -304,7 +304,7 @@ function blockModeDecorations(state: EditorState): Decoration[] {
  * rather than an import because the two node views that have one — the diagram
  * and the table — both import this module, and what entering costs is a
  * subsystem concern: finishing a pending label before an interaction mode
- * changes is an ordering rule of `mermaid-edit.ts`, and switching a table's
+ * changes is an ordering rule of `mermaid/edit.ts`, and switching a table's
  * rendered form is a document edit of `node/table.ts`.
  */
 export interface BlockModeHandlers {
@@ -492,7 +492,7 @@ export const blockModePlugin = new Plugin<BlockMode | null>({
 
 /**
  * Write the record into `tr`. Subsystems whose mode is their own set it here
- * rather than minting a registry of their own (`node/mermaid.ts`), which is the
+ * rather than minting a registry of their own (`mermaid/node-view.ts`), which is the
  * whole of what "one record" means.
  */
 export function setBlockMode(tr: Transaction, mode: BlockMode | null): void {
@@ -902,7 +902,7 @@ export function modeFor(state: EditorState, pos: number | undefined): BlockMode 
  * that button's, not a request about the block it happens to sit on.
  *
  * The two diagram classes are spelled out rather than imported from
- * `mermaid-edit.ts`, which would put the whole rendering library behind this
+ * `mermaid/edit.ts`, which would put the whole rendering library behind this
  * module; they are the chrome layer's public names, and the kanban builder and
  * the diagram's `stopEvent` match the same ones.
  *
@@ -1384,7 +1384,7 @@ function sourceCaret(state: EditorState, tr: Transaction, blockPos: number): num
  * Put the block at `pos` into the source form, committing whichever block is in
  * it first.
  *
- * The order is the whole point, and it is the same rule `node/mermaid.ts` pays
+ * The order is the whole point, and it is the same rule `mermaid/node-view.ts` pays
  * for with `finishMermaidLabelEditing`: commit, *then* build the mode change's
  * transaction, *then* dispatch it. Committing afterwards would read a buffer
  * the block no longer owns, and building the mode transaction before committing

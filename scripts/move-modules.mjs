@@ -37,6 +37,9 @@
  * rewriting it checks that every changed line holds a rewritten specifier and
  * nothing else changed.
  *
+ * A path a file builds from its own location (`import.meta.dirname`) is not a
+ * specifier either; the report lists every moved file that has one.
+ *
  * It does not rewrite Python imports, which are few and edited by hand. It
  * prints every remaining mention of a moved file's old path (and, for Python,
  * its dotted module name), which `--fix-mentions` then rewrites.
@@ -314,6 +317,17 @@ function main() {
     console.log('\nMoved and rewritten; every relative import resolves.')
   } else {
     console.log('\nReport only: run again with --apply to move.')
+  }
+
+  // A path built from a file's own location is not a module specifier, so it
+  // is not rewritten, and a deeper folder breaks it (`resolve(import.meta.dirname, '../x')`).
+  const selfRelative = [...moves].filter(([from, to]) => {
+    const file = apply ? to : from
+    return SOURCE.test(file) && /import\.meta\.(dirname|url)|__dirname/.test(readFileSync(path.join(ROOT, file), 'utf8'))
+  })
+  if (selfRelative.length > 0) {
+    console.log(`\n${selfRelative.length} moved files build paths from their own location; check them by hand:`)
+    for (const [from, to] of selfRelative) console.log(`  ${to} (was ${from})`)
   }
 
   const remaining = leftovers(moves)
