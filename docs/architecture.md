@@ -37,7 +37,7 @@ replaced as many blocks as it removed) keeps the blank lines around it, so a
 rewritten link definition stays next to its neighbours. A table with formulas is always written fresh, so its computed
 values cannot go stale. `replaceMarkdown` (a change on disk, a restored version)
 adopts the new text's record even when it parses to the same document.
-`frontend/markdown-source.test.ts` covers this. Within an edited block, `frontend/markdown.ts` keeps what the
+`frontend/markdown/source.test.ts` covers this. Within an edited block, `frontend/markdown/markdown.ts` keeps what the
 editor has no model for as the markdown it was written as: HTML blocks, link and
 footnote definitions and YAML front matter become a raw `code_block` (`raw: true`,
 written back as its text with no fences; see [code-blocks.md](code-blocks.md)). Inline
@@ -48,7 +48,7 @@ reference images are ordinary links and images that are written back in
 reference form while their target is unchanged. Text is escaped only where a character could start a construct, so a
 lone `*` or `snake_case` is written as typed. Table cells are escaped the same
 way, except a formula cell, which is written raw because it is the formula's
-source. `frontend/markdown-roundtrip.test.ts` holds the files that must survive a
+source. `frontend/markdown/roundtrip.test.ts` holds the files that must survive a
 save byte for byte.
 
 A Mermaid file (`.mmd`, `.mermaid`) is the exception to "plain markdown": it
@@ -67,7 +67,7 @@ committed into a git repository for that document in Edi's app-data folder
 (`backend/history.py`, [history.md](history.md)), never into a sidecar beside it.
 
 A tab is dirty when its document is not the one on disk. The editor keeps the
-last-saved document as plugin state (`savedPoint` in `frontend/editor.ts`), so it
+last-saved document as plugin state (`savedPoint` in `frontend/editor/editor.ts`), so it
 travels with each tab's state, and undoing back to it makes the tab clean.
 
 Tabs reorder by dragging them along the strip (Escape cancels a drag), or with
@@ -124,7 +124,7 @@ reaches outside it have explicit limits:
   on the default profile enforces it for every view on that profile (the app's
   page and the print view) and every kind of request: an image, a CSS `url()`,
   an image inside a diagram. The page shows what is held back and asks
-  (`frontend/remoteImages.ts`): a remote image resolves to a local placeholder, and a
+  (`frontend/editor/remote-images.ts`): a remote image resolves to a local placeholder, and a
   bar offers the sites. The bridge's `allowImageHosts` only adds sites, and
   only the app's own code can call it, since the policy above runs nothing a
   document brings; Settings › Forget Allowed Image Sites… takes them back in a
@@ -142,7 +142,7 @@ reaches outside it have explicit limits:
 - **Links.** `http`, `https` and `mailto` open directly. Any other scheme, and any
   local file that is not a document Edi opens itself, is handed to the OS only
   after a confirmation naming the target (`launchConfirmation` in
-  `frontend/linkSecurity.ts`): the OS handler for a `.command`, an `.app` or a
+  `frontend/editor/link-security.ts`): the OS handler for a `.command`, an `.app` or a
   custom scheme can run a program. A `javascript:`, `vbscript:` or `data:`
   destination never becomes an `href` (`isScriptUrl`): the link mark's `toDOM`
   and a table cell's HTML leave it out, so an exported file or copied HTML
@@ -223,7 +223,7 @@ bridge methods and preference defaults are declared in
 | `frontend/editController.ts` | Clipboard, paste, select-all and menu undo/redo. |
 | `frontend/contextMenuController.ts` | Document, input, source-editor and block context menus. |
 | `frontend/zoomController.ts` | Document zoom commands, wheel handling and the status indicator. |
-| `frontend/editor.ts` | Builds the ProseMirror editor. |
+| `frontend/editor/editor.ts` | Builds the ProseMirror editor. |
 | `frontend/lines/source-lines.ts`, `frontend/lines/go-to-line.ts`, `frontend/lines/commands.ts` | File line numbers mapped onto the document and back, for Go to Line and Copy Line Reference; see [line-numbers.md](line-numbers.md). |
 | `frontend/code/delete.ts`, `frontend/code/mouse.ts` | Selecting and deleting code blocks from the keyboard, and the frame press and drags across them; see [code-blocks.md](code-blocks.md). |
 | `frontend/styles.css` | Application stylesheet entry; imports the component sheets in cascade order. |

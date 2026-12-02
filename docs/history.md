@@ -197,7 +197,7 @@ never its plaintext.
   the one timeline, against throwaway repositories made with dulwich in
   `tmp_path`.
 - `tests/test_bridge.py` covers the bridge wiring and grants.
-- `frontend/historyDialog.test.ts` and `frontend/editor-replacemarkdown.test.ts` cover
+- `frontend/historyDialog.test.ts` and `frontend/editor/replace-markdown.test.ts` cover
   the page.
 
 ## Clearing one document's history

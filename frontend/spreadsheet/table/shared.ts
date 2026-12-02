@@ -1,7 +1,7 @@
 import { type EditorState } from 'prosemirror-state'
 import type { Node as ProseNode } from 'prosemirror-model'
 import type { EditorView } from 'prosemirror-view'
-import { blockFormMode, blockModeFor, setBlockForm } from '../../block-modes'
+import { blockFormMode, blockModeFor, setBlockForm } from '../../editor/blocks/block-modes'
 import { listMaskedTokens, isDelimiterRow } from '../pipe-table'
 import { formulaParts, SPREADSHEET_PREFIX, type CellSolution, isFormula } from '../spreadsheet'
 import { fillTextValues, shiftFormulaRefs } from '../series'

@@ -8,18 +8,18 @@ import { subscribeSearchChanges } from '../../find/search'
 import { undoNoScroll, redoNoScroll, undoDepth, redoDepth } from 'prosemirror-history'
 import { deleteFormulaRefs, insertFormulaRefs, remapFormulaRefs } from '../series'
 import { copyText, readText } from '../../clipboard'
-import { showsSource } from '../../blockview'
+import { showsSource } from '../../editor/blocks/block-view'
 import {
   attachBlockControls,
   leaveBlockMode,
-} from '../../block-modes'
+} from '../../editor/blocks/block-modes'
 import {
   setActiveCellHost,
   type CellLinkContext,
   type InlineCellHost,
   type InlineCellKind,
 } from '../cell-formatting'
-import { caretBeside } from '../../press'
+import { caretBeside } from '../../editor/blocks/press'
 import { maskedFieldToMarkdown, primeMaskedFieldReveal, promptForNewSecret } from '../../encryption/masked-field'
 import { ContextMenu, type ContextMenuEntry } from '../../contextmenu'
 import { TableSelection } from './selection'

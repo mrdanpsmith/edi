@@ -19,8 +19,8 @@ vi.mock('./bake', () => ({
 }))
 
 import { mermaidPngSnapshots, snapshotMermaidHtml } from './export'
-import { markdownToProse } from '../markdown'
-import { schema } from '../schema'
+import { markdownToProse } from '../markdown/markdown'
+import { schema } from '../markdown/schema'
 
 function docFrom(md: string): ProseNode {
   return markdownToProse(md, schema)

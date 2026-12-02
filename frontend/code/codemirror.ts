@@ -18,8 +18,8 @@ import { languages } from '@codemirror/language-data'
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
 import { tags } from '@lezer/highlight'
 import { defaultKeymap, indentWithTab } from '@codemirror/commands'
-import { EMOJI_ENTRIES, matchEmoji } from '../emoji'
-import { emojiTokenAt } from '../emojiToken'
+import { EMOJI_ENTRIES, matchEmoji } from '../editor/emoji/emoji'
+import { emojiTokenAt } from '../editor/emoji/token'
 
 export const highlight = HighlightStyle.define([
   { tag: tags.heading, color: 'var(--md-heading)', fontWeight: '600' },

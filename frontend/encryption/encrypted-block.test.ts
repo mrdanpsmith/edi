@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { createBlockEditor } from '../editor'
+import { createBlockEditor } from '../editor/editor'
 import { decryptField, encryptField, openEnvelope, openWithKey } from './crypto'
 import { promptForPassword } from './password-dialog'
 import { confirmAction } from '../bridge'

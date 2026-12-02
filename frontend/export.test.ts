@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { Node as ProseNode } from 'prosemirror-model'
 import { buildExportHtml, serializeDocToHtml } from './export'
-import { markdownToProse } from './markdown'
-import { schema } from './schema'
+import { markdownToProse } from './markdown/markdown'
+import { schema } from './markdown/schema'
 
 function docFrom(md: string): ProseNode {
   return markdownToProse(md, schema)

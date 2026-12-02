@@ -29,11 +29,11 @@ import {
   writeTextFile,
 } from './files'
 import { adoptPreference, currentPreferences } from './preferences'
-import { applyHoverBand } from './hoverBand'
+import { applyHoverBand } from './editor/blocks/hover-band'
 import { buildExportHtml, serializeDocToHtml } from './export'
 import { parseTableFile, toMarkdownTable } from './spreadsheet/import'
 import { copyText } from './clipboard'
-import { bumpImageReload } from './image'
+import { bumpImageReload } from './editor/image'
 import { fileTextForDisplay, fileTextToMarkdown, markdownToFileText } from './documentFormat'
 import { mermaidPngSnapshots } from './mermaid/export'
 import { formulaEnvFor } from './spreadsheet/formulas/definitions'

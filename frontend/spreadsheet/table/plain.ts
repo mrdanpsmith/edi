@@ -8,14 +8,14 @@ import {
   paintPlainTableSelection,
   selectionEndsIn,
 } from '../table-text-selection'
-import { showsSource } from '../../blockview'
+import { showsSource } from '../../editor/blocks/block-view'
 import {
   BLOCK_CONTENT_CLASS,
   BLOCK_CONTROLS_CLASS,
   BLOCK_MARGIN_CLASS,
   attachBlockControls,
-} from '../../block-modes'
-import { caretBeside, onBlockMargin } from '../../press'
+} from '../../editor/blocks/block-modes'
+import { caretBeside, onBlockMargin } from '../../editor/blocks/press'
 import { subscribeFormulaEnv } from '../formulas/definitions'
 import {
   CELL_SELECTED_CLASS,
@@ -128,7 +128,7 @@ export class TablePlainView implements NodeView {
     // width while the grid inside it is only as wide as its content: the strip beside the grid
     // is white space, and the declaration is what says *which part of me is not my content*. A
     // press in that strip is a request for a caret beside the table
-    // (`BLOCK_MARGIN_CLASS`, read by `frontend/press.ts`), not a click on the table. When the grid is
+    // (`BLOCK_MARGIN_CLASS`, read by `frontend/editor/blocks/press.ts`), not a click on the table. When the grid is
     // wider than the column the same scroller shears the overflow.
     scroll.className = `ss-plain-scroll ${BLOCK_MARGIN_CLASS}`
     scroll.appendChild(this.buildTable())
@@ -323,7 +323,7 @@ export class TablePlainView implements NodeView {
    *   ProseMirror answered would fight the selection the reader is making with a mouse drag;
    * - **the control cluster**, whose buttons are the app's own controls;
    * - **the gutter** — the strip of scroller beside a grid too wide for the column, which is
-   *   this block's *surface* and not its content, and which is answered by `frontend/press.ts` as a
+   *   this block's *surface* and not its content, and which is answered by `frontend/editor/blocks/press.ts` as a
    *   press in the white space.
    *
    * The gutter is claimed rather than released **because releasing it is what the report was

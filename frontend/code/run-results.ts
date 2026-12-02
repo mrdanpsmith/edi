@@ -7,7 +7,7 @@
  * output went with them. Kept here, in plugin state, the record travels with
  * its tab's state and the rebuilt view draws it again (`RunnableBlockNodeView`).
  *
- * Like a block mode (`frontend/block-modes.ts`), it is **plugin state, never document
+ * Like a block mode (`frontend/editor/blocks/block-modes.ts`), it is **plugin state, never document
  * content**: recording a run is a transaction with no steps, so it does not
  * dirty the file and is kept out of undo.
  *

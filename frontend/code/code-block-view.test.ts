@@ -8,14 +8,14 @@ vi.mock('../bridge', () => ({
   confirmAction: vi.fn(),
 }))
 
-import { schema } from '../schema'
-import { markdownToProse, proseToMarkdown } from '../markdown'
+import { schema } from '../markdown/schema'
+import { markdownToProse, proseToMarkdown } from '../markdown/markdown'
 import { EditorState } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
 import { Plugin } from 'prosemirror-state'
-import { blockNodeView, BLOCK_NODE_TYPES } from '../blockview'
+import { blockNodeView, BLOCK_NODE_TYPES } from '../editor/blocks/block-view'
 import { codeBlockNodeViewPlugin } from './code-block-view'
-import { blockModePlugin } from '../block-modes'
+import { blockModePlugin } from '../editor/blocks/block-modes'
 import { formulaDefsPlugin } from '../spreadsheet/formulas/definitions'
 import { EditorView as CMEditorView } from '@codemirror/view'
 

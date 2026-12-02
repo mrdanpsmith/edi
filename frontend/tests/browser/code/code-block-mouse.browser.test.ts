@@ -3,7 +3,7 @@
 // A code block drawn by CodeMirror is selected as a unit (`isSelectionAtom`), like a
 // diagram: a range covering it marks it `edi-block-selected`. A drag into one used to
 // stop at its edge and a drag out of one stayed inside it (`frontend/code/mouse.ts`), and
-// there was no press that selected the block itself; its frame does now (`frontend/press.ts`).
+// there was no press that selected the block itself; its frame does now (`frontend/editor/blocks/press.ts`).
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'

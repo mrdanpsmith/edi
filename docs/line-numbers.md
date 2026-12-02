@@ -18,7 +18,7 @@ it as `path:42` or `path:40-47`. Two Edit commands bridge that:
 ## What the lines count
 
 Lines are counted in the markdown a save would write: `markdownWithSpans`
-(`frontend/editor.ts`), which is `proseToMarkdown` with the source record, plus the
+(`frontend/editor/editor.ts`), which is `proseToMarkdown` with the source record, plus the
 `[start, end)` span of each top-level block in the text it wrote. An unedited
 document writes back byte for byte ([architecture.md](architecture.md)), so
 for a clean tab the numbers are the file's. With unsaved changes they count the
@@ -40,7 +40,7 @@ belongs to the block after it, and a line past the end to the last block.
 
 Inside the block, the line belongs to a **leaf**: a paragraph, heading, code
 block, table, diagram, rule or raw block, however deep in lists and quotes.
-`leafBlockLines` (`frontend/markdown.ts`) parses the block's text again for the
+`leafBlockLines` (`frontend/markdown/markdown.ts`) parses the block's text again for the
 parser's leaves and their lines; `leavesOf` pairs them in order with the
 editor's leaves, descending the same containers (`bullet_list`,
 `ordered_list`, `list_item`, `blockquote`). The two sequences agree because

@@ -207,7 +207,7 @@ describe('a table inside a range', () => {
   })
 
   it('Ctrl+Shift+Down from the paragraph above takes the table as one rung, and Ctrl+Shift+C copies its pipes', async () => {
-    // `selectionExpand.ts`: the table is an atom the gesture brackets whole.
+    // `editor/selection-expand.ts`: the table is an atom the gesture brackets whole.
     await app.setDocument('Above the table.\n\n| A | B |\n| --- | --- |\n| 1 | 2 |\n\nBelow the table.\n')
     await pointer.press(charLeft(paragraph(app, 'Above'), 'Above', 0))
     await settle()

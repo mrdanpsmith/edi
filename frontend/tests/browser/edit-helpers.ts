@@ -79,7 +79,7 @@ export const NBSP = String.fromCharCode(0xa0)
 /**
  * U+00A0 read as a plain space.
  *
- * The editor is `white-space: normal` (`frontend/styles/editor.css`), so Chromium
+ * The editor is `white-space: normal` (`frontend/editor/editor.css`), so Chromium
  * types a space that would collapse (at the end of a line, or next to an
  * inline element's edge) as U+00A0, and ProseMirror keeps the character it
  * read. That is pinned on its own in `edit-whitespace.browser.test.ts`; the

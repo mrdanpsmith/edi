@@ -4,8 +4,8 @@ import { EditorView } from 'prosemirror-view'
 import { Plugin } from 'prosemirror-state'
 import { AllSelection, NodeSelection, TextSelection } from 'prosemirror-state'
 import { history } from 'prosemirror-history'
-import { schema } from '../../schema'
-import { markdownToProse, proseToMarkdown } from '../../markdown'
+import { schema } from '../../markdown/schema'
+import { markdownToProse, proseToMarkdown } from '../../markdown/markdown'
 import { parsePipes } from '../pipe-table'
 import {
   blockModePlugin,
@@ -15,8 +15,8 @@ import {
   exitBlockMode,
   modeFor,
   setBlockModeAt,
-} from '../../block-modes'
-import { blockNodeView, BLOCK_NODE_TYPES } from '../../blockview'
+} from '../../editor/blocks/block-modes'
+import { blockNodeView, BLOCK_NODE_TYPES } from '../../editor/blocks/block-view'
 import {
   tableNodeViewPlugin,
   insertTable,
@@ -28,7 +28,7 @@ import { ContextMenu, type ContextMenuEntry } from '../../contextmenu'
 import { formulaDefsPlugin } from '../formulas/definitions'
 import { getActiveCellHost } from '../cell-formatting'
 import { encryptField } from '../../encryption/crypto'
-import { createBlockEditor } from '../../editor'
+import { createBlockEditor } from '../../editor/editor'
 import { copyText, readText } from '../../clipboard'
 
 // The cell menu writes through the app's clipboard bridge, which jsdom has no

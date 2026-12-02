@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { undo } from 'prosemirror-history'
-import { createBlockEditor } from './editor'
+import { createBlockEditor } from './editor/editor'
 import { rebaseDefinitions, rebaseReference } from './relink'
 
 const FROM = '/home/reader/notes/draft.md'

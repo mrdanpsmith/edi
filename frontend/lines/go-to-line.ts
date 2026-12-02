@@ -3,9 +3,9 @@ import { EditorView as CMEditorView } from '@codemirror/view'
 import { NodeSelection, TextSelection } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 
-import { blockModeFor, commitSourceMode, enterSourceMode, modeFor } from '../block-modes'
+import { blockModeFor, commitSourceMode, enterSourceMode, modeFor } from '../editor/blocks/block-modes'
 import { documentFormat } from '../documentFormat'
-import { markdownWithSpans } from '../editor'
+import { markdownWithSpans } from '../editor/editor'
 import { flashNodes } from './flash'
 import {
   buildLineMap,

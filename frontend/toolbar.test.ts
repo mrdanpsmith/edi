@@ -1,11 +1,11 @@
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { EditorState, TextSelection } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
-import { schema } from './schema'
+import { schema } from './markdown/schema'
 import { Toolbar, getFormattingButtons, getFileButtons, toggleTaskItems, applyLink, blockTypeSelectPlugin } from './toolbar'
 import type { ToolbarContext } from './toolbar'
 import type { ToolbarEntry } from './toolbar'
-import { markdownToProse, proseToMarkdown } from './markdown'
+import { markdownToProse, proseToMarkdown } from './markdown/markdown'
 import { promptForLink } from './urlDialog'
 import { getActiveCellHost, setActiveCellHost } from './spreadsheet/cell-formatting'
 

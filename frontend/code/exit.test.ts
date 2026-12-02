@@ -2,10 +2,10 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { EditorView as CodeMirrorView } from '@codemirror/view'
 import type { EditorView } from 'prosemirror-view'
 import { TextSelection } from 'prosemirror-state'
-import { createBlockEditor } from '../editor'
-import { currentBlockMode, enterSourceMode } from '../block-modes'
+import { createBlockEditor } from '../editor/editor'
+import { currentBlockMode, enterSourceMode } from '../editor/blocks/block-modes'
 import { handleCodeBlockArrow } from './exit'
-import { proseToMarkdown } from '../markdown'
+import { proseToMarkdown } from '../markdown/markdown'
 
 beforeEach(() => {
   document.body.innerHTML = ''

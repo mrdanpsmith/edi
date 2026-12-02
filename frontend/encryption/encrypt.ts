@@ -22,7 +22,7 @@ import { showError } from '../bridge'
 import { deriveSealingKey, sealWithKey } from './crypto'
 import { promptForEncrypt } from './password-dialog'
 import { formulaEnvFor } from '../spreadsheet/formulas/definitions'
-import { savedBlockLabel, sliceMarkdown } from '../markdown'
+import { savedBlockLabel, sliceMarkdown } from '../markdown/markdown'
 import { blockContext, containsEncryptedBlock, isEncryptedBlockReveal, unlockEncryptedBlockAt } from './encrypted-block'
 import { MASKED_TYPE, primeMaskedFieldReveal, promptForNewSecret } from './masked-field'
 

@@ -1,13 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { NodeSelection, TextSelection } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
-import { createBlockEditor, type BlockEditor } from '../editor'
+import { createBlockEditor, type BlockEditor } from '../editor/editor'
 import { decryptField, encryptField } from './crypto'
 import { promptForEncrypt } from './password-dialog'
 import { showError } from '../bridge'
 import { NESTED_BLOCK_REFUSAL, encryptBlockAt, encryptSelection, encryptTarget } from './encrypt'
-import { markdownToProse } from '../markdown'
-import { schema } from '../schema'
+import { markdownToProse } from '../markdown/markdown'
+import { schema } from '../markdown/schema'
 
 vi.mock('./password-dialog', () => ({
   promptForPassword: vi.fn(),

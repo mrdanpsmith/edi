@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest'
 import { Tabs, type TabContent, type TabCallbacks } from './tabs'
-import { createBlockEditor } from './editor'
+import { createBlockEditor } from './editor/editor'
 import { redo, undo } from 'prosemirror-history'
 import { activateSession, closeSession, getState, setDiskNote } from './state'
 

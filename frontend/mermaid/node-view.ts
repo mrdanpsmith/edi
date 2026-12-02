@@ -2,7 +2,7 @@ import { NodeSelection, Plugin, TextSelection } from 'prosemirror-state'
 import type { EditorState } from 'prosemirror-state'
 import type { Node as ProseNode, DOMOutputSpec } from 'prosemirror-model'
 import type { NodeView, EditorView } from 'prosemirror-view'
-import { blockNodeView, showsSource } from '../blockview'
+import { blockNodeView, showsSource } from '../editor/blocks/block-view'
 import { reinitializeMermaidTheme } from './mermaid'
 import {
   EDITING_CLASS,
@@ -26,9 +26,9 @@ import {
   setBlockModeAt,
   type BlockControls,
   type BlockMode,
-} from '../block-modes'
-import { MERMAID_TYPE } from '../remark/mermaid'
-import { markdownToProse, serializeBlock } from '../markdown'
+} from '../editor/blocks/block-modes'
+import { MERMAID_TYPE } from '../markdown/remark/mermaid'
+import { markdownToProse, serializeBlock } from '../markdown/markdown'
 import { createBlockCodeMirror } from '../code/codemirror'
 import type { BlockCodeMirror } from '../code/codemirror'
 import { showError } from '../bridge'

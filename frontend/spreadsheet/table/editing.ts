@@ -4,8 +4,8 @@ import { colToLetters } from '../cell-ref'
 import { isFormula } from '../spreadsheet'
 import type { FormulaFunction } from '../formulas/formulas'
 import { FormulaAutocomplete } from '../formulas/autocomplete'
-import { EmojiAutocomplete } from '../../emojiPlugin'
-import { emojiTokenAt } from '../../emojiToken'
+import { EmojiAutocomplete } from '../../editor/emoji/plugin'
+import { emojiTokenAt } from '../../editor/emoji/token'
 import {
   setActiveCellHost,
   type CellLinkContext,

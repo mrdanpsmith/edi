@@ -3,14 +3,14 @@ import { AllSelection, EditorState, TextSelection } from 'prosemirror-state'
 import { Plugin } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
 import { history, undo } from 'prosemirror-history'
-import { schema } from './schema'
+import { schema } from './markdown/schema'
 import { EditorView as CMEditorView } from '@codemirror/view'
 import { EditorState as CMEditorState } from '@codemirror/state'
-import { markdownToProse, proseToMarkdown } from './markdown'
+import { markdownToProse, proseToMarkdown } from './markdown/markdown'
 import { encryptField } from './encryption/crypto'
 import { type ContextMenuEntry } from './contextmenu'
-import type { BlockMode } from './block-modes'
-import { clipboardTextPlugin } from './selectionExpand'
+import type { BlockMode } from './editor/blocks/block-modes'
+import { clipboardTextPlugin } from './editor/selection-expand'
 import { resetPreferences } from './preferences'
 import { resetState } from './state'
 import { rootsFromDocument } from './appContext'
@@ -143,10 +143,10 @@ vi.mock('./files', async () => {
   }
 })
 
-vi.mock('./editor', async (importOriginal) => ({
+vi.mock('./editor/editor', async (importOriginal) => ({
   // Only the editor itself is stubbed; `linkRangeAt` is a pure function over a
   // document, and the context menu calls it for real.
-  linkRangeAt: (await importOriginal<typeof import('./editor')>()).linkRangeAt,
+  linkRangeAt: (await importOriginal<typeof import('./editor/editor')>()).linkRangeAt,
   // `selectionMarkdownFor` is the view-level form of `getSelectionMarkdown`, and
   // `Ctrl+Shift+C` calls *that* rather than the editor's — it has to render the
   // selection of whichever editor has focus, which is not necessarily the one
@@ -356,7 +356,7 @@ async function stateModule(): Promise<typeof import('./state')> {
  * re-read with `importActual`.
  */
 type MainSideNodeViews = {
-  modes: typeof import('./block-modes')
+  modes: typeof import('./editor/blocks/block-modes')
   table: typeof import('./spreadsheet/table/table')
   plugins: Plugin[]
 }
@@ -369,8 +369,8 @@ async function mainSideNodeViews(): Promise<MainSideNodeViews> {
   // wants the real views while `main` keeps seeing the mock, which is all the
   // mock is for.
   const [modes, blockview, mermaid, table, execblock, encryptedblock] = await Promise.all([
-    import('./block-modes'),
-    vi.importActual<typeof import('./blockview')>('./blockview'),
+    import('./editor/blocks/block-modes'),
+    vi.importActual<typeof import('./editor/blocks/block-view')>('./editor/blocks/block-view'),
     import('./mermaid/node-view'),
     vi.importActual<typeof import('./spreadsheet/table/table')>('./spreadsheet/table/table'),
     vi.importActual<typeof import('./code/code-block-view')>('./code/code-block-view'),
@@ -2734,7 +2734,7 @@ describe('context menu', () => {
   it('offers Visual, and not Source, on a block in its source form', async () => {
     await boot()
     const view = await mountDoc('# Hello')
-    const modes = await import('./block-modes')
+    const modes = await import('./editor/blocks/block-modes')
     modes.enterSourceMode(view, 0)
     await flushAsync()
     const sourceMode = view.dom.querySelector<HTMLElement>('.block-source-mode')!
@@ -2751,7 +2751,7 @@ describe('context menu', () => {
   it('enters source mode from the block menu on a diagram', async () => {
     await boot()
     const view = await mountDoc('```mermaid\ngraph TD\n  A[Alpha]\n```')
-    const modes = await import('./block-modes')
+    const modes = await import('./editor/blocks/block-modes')
     const block = view.nodeDOM(0) as HTMLElement
 
     block.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 5, clientY: 5 }))
@@ -2766,7 +2766,7 @@ describe('context menu', () => {
   it('enters and leaves the interaction axis from the block menu', async () => {
     await boot()
     const view = await mountDoc('```mermaid\ngraph TD\n  A[Alpha]\n```')
-    const modes = await import('./block-modes')
+    const modes = await import('./editor/blocks/block-modes')
 
     const openMenu = (): HTMLButtonElement[] => {
       const block = view.nodeDOM(0) as HTMLElement
@@ -2800,7 +2800,7 @@ describe('context menu', () => {
     const view = await mountDoc(
       '```encrypted type="paragraph" label="Secret"\n' + envelope + '\n```',
     )
-    const modes = await import('./block-modes')
+    const modes = await import('./editor/blocks/block-modes')
     const block = view.nodeDOM(0) as HTMLElement
     const menuLabels = (): string[] => {
       block.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, clientX: 5, clientY: 5 }))
@@ -3023,7 +3023,7 @@ describe('the status chip', () => {
 
   it('names the mode and the block it is about, and empties when it closes', async () => {
     await loadMain()
-    const modes = await import('./block-modes')
+    const modes = await import('./editor/blocks/block-modes')
     expect(chip()).toEqual({ text: '', hidden: true })
 
     const view = await mountDoc('## The heading text')
@@ -3046,7 +3046,7 @@ describe('the status chip', () => {
 
   it('names a diagram by its first line, and truncates a long one', async () => {
     await loadMain()
-    const modes = await import('./block-modes')
+    const modes = await import('./editor/blocks/block-modes')
     const view = await mountDoc('```mermaid\nflowchart LR\n  A[Alpha]\n```')
     modes.enterBlockMode(view, 0, { interaction: 'editing' })
     mainState.editorOptions?.onModeChange?.(modes.currentBlockMode(view.state))

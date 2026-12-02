@@ -13,16 +13,16 @@ import {
   modeFor,
   setBlockForm,
   toggleBlockMode,
-} from './block-modes'
+} from './editor/blocks/block-modes'
 import { copyText, readText } from './clipboard'
 import type { ContextMenuEntry, ContextMenuItem } from './contextmenu'
-import { linkRangeAt, type LinkRange } from './editor'
+import { linkRangeAt, type LinkRange } from './editor/editor'
 import { ENCRYPT_LABEL, encryptBlockAt } from './encryption/encrypt'
 import { fileName, UNTITLED } from './files'
 import { copyLineReference } from './lines/commands'
 import { copyMermaidAsImage, saveMermaidAsImage } from './mermaid/mermaid'
 import { spreadsheetMenuEntries } from './spreadsheet/table/table'
-import { pressTarget } from './press'
+import { pressTarget } from './editor/blocks/press'
 import { runOutputSelectionText } from './code/run-output-selection'
 import { getActive } from './state'
 import { applyLink } from './toolbar'
@@ -334,7 +334,7 @@ export function createContextMenuController(
       entries.push({ type: 'item', label, onSelect, ...extra })
     }
 
-    // **The press is classified, not sniffed** (`frontend/press.ts`): the menu is offered for the block
+    // **The press is classified, not sniffed** (`frontend/editor/blocks/press.ts`): the menu is offered for the block
     // the press names, and for nothing else.
     const press = pressTarget(view, event)
     if (press.kind !== 'content' && press.kind !== 'frame' && press.kind !== 'margin') return entries

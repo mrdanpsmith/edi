@@ -1,4 +1,4 @@
-import { codeFence } from './markdown'
+import { codeFence } from './markdown/markdown'
 import { fileExtension } from './files'
 
 /**

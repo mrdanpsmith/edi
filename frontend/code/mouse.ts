@@ -1,7 +1,7 @@
 import { Plugin, Selection, TextSelection } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 import type { Node as ProseNode, ResolvedPos } from 'prosemirror-model'
-import { codeBlockPosForElement } from '../press'
+import { codeBlockPosForElement } from '../editor/blocks/press'
 
 /**
  * **A drag across a highlighted code block treats the block as one thing.**
@@ -9,7 +9,7 @@ import { codeBlockPosForElement } from '../press'
  * A code block drawn by CodeMirror is a selection unit like a diagram (`isSelectionAtom`):
  * a range that covers it is marked whole (`edi-block-selected`), and what it copies is the
  * block's markdown. Two drags broke that, measured with real pointer input
- * (`frontend/tests/browser/edit-blocks.browser.test.ts`):
+ * (`frontend/tests/browser/editor/edit-blocks.browser.test.ts`):
  *
  * 1. **Dragging from the text into the block stopped at the block.** The browser puts the
  *    drag's focus inside CodeMirror's own contenteditable, and ProseMirror can only map a

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { EditorState } from 'prosemirror-state'
 import type { DecorationSet } from 'prosemirror-view'
 
-import { schema } from '../../schema'
-import { markdownToProse, proseToMarkdown } from '../../markdown'
+import { schema } from '../../markdown/schema'
+import { markdownToProse, proseToMarkdown } from '../../markdown/markdown'
 import { applyFunction, num } from './formulas'
 import {
   buildFormulaDefsState,

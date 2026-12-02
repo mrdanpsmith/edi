@@ -17,7 +17,7 @@ in [architecture.md](architecture.md), "The document is the file".
 
 Edi parses CommonMark with the GFM extensions (tables, task lists,
 strikethrough, autolinks, footnotes) through `remark-parse` and `remark-gfm`
-(`frontend/markdown.ts`). What the editor has no model for is kept as the markdown
+(`frontend/markdown/markdown.ts`). What the editor has no model for is kept as the markdown
 it was written as: HTML blocks, link and footnote definitions and YAML front
 matter become a `source_block`, inline HTML and footnote references an
 `inline_source` atom.
@@ -29,15 +29,15 @@ writes the suffix only when the id differs from the heading's own slug.
 
 | Syntax | Meaning | Defined in |
 | --- | --- | --- |
-| `==text==` | Highlight (`<mark>`) | `frontend/remark/highlight.ts` |
-| `^text^` | Superscript | `frontend/remark/sup.ts` |
-| `~text~` | Subscript (GFM's `~~text~~` stays strikethrough) | `frontend/remark/sub.ts` |
+| `==text==` | Highlight (`<mark>`) | `frontend/markdown/remark/highlight.ts` |
+| `^text^` | Superscript | `frontend/markdown/remark/sup.ts` |
+| `~text~` | Subscript (GFM's `~~text~~` stays strikethrough) | `frontend/markdown/remark/sub.ts` |
 | `!masked[…]{label="…"}` | Encrypted field, see [Encrypted fields and blocks](#encrypted-fields-and-blocks) | `frontend/encryption/masked-field.ts` |
-| `:name:` shortcodes | None. The emoji picker inserts the Unicode character, so a file never holds a shortcode Edi has to expand. | `frontend/emoji.ts` |
+| `:name:` shortcodes | None. The emoji picker inserts the Unicode character, so a file never holds a shortcode Edi has to expand. | `frontend/editor/emoji/emoji.ts` |
 
 A paired mark closes on a run of the same length as the one that opened it.
 Whether a run can open or close depends on the characters on either side, as
-with `*` emphasis (`frontend/remark/pairedDelimiter.ts`).
+with `*` emphasis (`frontend/markdown/remark/pairedDelimiter.ts`).
 
 A single tilde is subscript in Edi; GitHub renders it as strikethrough.
 `H~2~O` is the usual case and reads correctly in Edi; a document meant for
@@ -152,7 +152,7 @@ print("hi")
 
 An info-string shebang is moved into the content as the first line on load,
 so the two forms mean the same thing; an edited block is written back as a
-bare fence with the shebang as line one (`frontend/code/exec.ts`, `frontend/markdown.ts`).
+bare fence with the shebang as line one (`frontend/code/exec.ts`, `frontend/markdown/markdown.ts`).
 
 The shebang is split on whitespace, with no quoting (`parse_shebang` in
 `backend/exec.py`). For `env`, leading flags are skipped and the next word is
@@ -181,7 +181,7 @@ A document is UTF-8, read with `utf-8-sig` and universal newlines
 (`backend/files.py`), so the editor only ever sees `\n` and no byte-order mark.
 A save keeps the line ending and BOM of the file it replaces; a new file gets
 the platform's line ending. Opening and saving without an edit writes the
-same bytes; `frontend/markdown-roundtrip.test.ts` holds the files that must survive
+same bytes; `frontend/markdown/roundtrip.test.ts` holds the files that must survive
 that.
 
 Edi writes nothing beside a document. Version history lives in Edi's app-data
@@ -209,5 +209,5 @@ Within 1.x a change may only add, and what it adds must degrade in an older
   ships, since it can change what a `mermaid` block accepts.
 
 Every change to this page comes with a fixture in
-`frontend/markdown-roundtrip.test.ts` that opens and saves the construct byte for
+`frontend/markdown/roundtrip.test.ts` that opens and saves the construct byte for
 byte.

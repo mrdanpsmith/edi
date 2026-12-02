@@ -13,15 +13,15 @@ or footnote definition) is a `code_block` with `raw: true`, so it is shown,
 selected and edited exactly as a fenced block is, keys and mouse included. It
 stays that until Edi renders HTML.
 
-- **On disk it is its text.** `rawCodeBlock` (`frontend/markdown.ts`) builds it from
+- **On disk it is its text.** `rawCodeBlock` (`frontend/markdown/markdown.ts`) builds it from
   the parse, and the serializer writes a raw block's text with no fences, so a
-  file saves byte for byte (`frontend/markdown-roundtrip.test.ts`).
+  file saves byte for byte (`frontend/markdown/roundtrip.test.ts`).
 - **It is highlighted by what it holds**: `language` is `html`, `yaml` (front
   matter) or `markdown` (definitions), from `rawBlockLanguage` in
-  `frontend/schema.ts`. The badge names it instead of the grammar (`rawBlockLabel`:
+  `frontend/markdown/schema.ts`. The badge names it instead of the grammar (`rawBlockLabel`:
   "HTML", "Front matter", "Link definition", "Footnote", else "Markdown").
 - **It has one state**: no Source form (it would be the same text), so no Source
-  button and Alt+click does nothing (`isSourceOnly` in `frontend/block-modes.ts`). It
+  button and Alt+click does nothing (`isSourceOnly` in `frontend/editor/blocks/block-modes.ts`). It
   is never run, whatever its first line.
 - Backspace at its start turns it into paragraphs, as for any code block.
 - Moving a document rebases the relative references in its text
@@ -55,7 +55,7 @@ in one of two ways:
 `codeLanguageLabel` (`frontend/code/languages.ts`) is the one answer to "which
 grammar". It builds nothing, so the node view can ask it on every keystroke;
 `codeLanguageFor` builds the grammar from its label, and `isCodeEditorBlock`
-(`frontend/selectionExpand.ts`) asks the same function, so the selection rules and
+(`frontend/editor/selection-expand.ts`) asks the same function, so the selection rules and
 the renderer cannot disagree about which blocks are CodeMirror. It looks names
 up as **own keys only**: a shebang naming `constructor` must not find
 `Object.prototype`'s.
@@ -89,7 +89,7 @@ undo still has the edits.
 
 A line that is only ```` ``` ````, optionally with an info string, becomes a
 code block on space (the `fenceRule` input rule) or on Enter
-(`blockStartKeymap`), both in `frontend/blockstart.ts`. A fence followed by text on
+(`blockStartKeymap`), both in `frontend/editor/blocks/block-start.ts`. A fence followed by text on
 the same line is prose and declines.
 
 - **The caret goes to the end of the new block's text.** For a language fence
@@ -111,7 +111,7 @@ parsed markdown (`pasteAsMarkdown`) or parsed HTML, spliced in open at depth 1.
 Inside a code block that splice would merge the first line into the code and
 put the rest after the block, so code blocks are answered before it.
 
-`pasteIntoCode` (`frontend/paste.ts`) answers first on every route (Edit → Paste
+`pasteIntoCode` (`frontend/editor/paste.ts`) answers first on every route (Edit → Paste
 in `editController.ts`, Paste as Markdown, and the URL-linking `handlePaste`):
 when the selection is wholly inside one code block, the clipboard's characters
 go in as text, line endings normalised to `\n`, nothing linked or parsed. Edit →
@@ -294,11 +294,11 @@ and its output is not kept.
 
 | Behaviour | Unit (jsdom) | Real input (`npm run test:browser`) |
 | --- | --- | --- |
-| Paste into a code block | `frontend/paste.test.ts` | — |
-| Typing a fence and a shebang | `frontend/blockstart.test.ts` | `frontend/tests/browser/edit-blocks.browser.test.ts` |
-| Renderer switch and caret handoff | — | `frontend/tests/browser/edit-blocks.browser.test.ts` |
-| Backspace / Delete / Esc | `frontend/code/delete.test.ts` | `frontend/tests/browser/edit-blocks.browser.test.ts` (`code block keys`) |
-| Raw blocks and raw inline code: parse, serialize, paste | `frontend/markdown.test.ts`, `frontend/schema.test.ts` | `frontend/tests/browser/code/code-block-keys.browser.test.ts`, `frontend/tests/browser/code/code-block-mouse.browser.test.ts` (`raw block`) |
+| Paste into a code block | `frontend/editor/paste.test.ts` | — |
+| Typing a fence and a shebang | `frontend/editor/blocks/block-start.test.ts` | `frontend/tests/browser/editor/edit-blocks.browser.test.ts` |
+| Renderer switch and caret handoff | — | `frontend/tests/browser/editor/edit-blocks.browser.test.ts` |
+| Backspace / Delete / Esc | `frontend/code/delete.test.ts` | `frontend/tests/browser/editor/edit-blocks.browser.test.ts` (`code block keys`) |
+| Raw blocks and raw inline code: parse, serialize, paste | `frontend/markdown/markdown.test.ts`, `frontend/markdown/schema.test.ts` | `frontend/tests/browser/code/code-block-keys.browser.test.ts`, `frontend/tests/browser/code/code-block-mouse.browser.test.ts` (`raw block`) |
 | Frame press and drags | — | `frontend/tests/browser/code/code-block-mouse.browser.test.ts` |
 | Run output: colors, `\r` and cursor moves, the error mark | `frontend/code/terminal.test.ts`, `frontend/code/runnable-block.test.ts` | — (the run's terminal: `tests/test_exec.py`) |
 | Selecting and copying run output | `frontend/code/run-output-selection.test.ts` | `frontend/tests/browser/code/run-output.browser.test.ts`; the scroll in QtWebEngine: `tests/window/test_window.py` |

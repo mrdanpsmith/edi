@@ -2,8 +2,8 @@ import { Plugin, PluginKey, TextSelection } from 'prosemirror-state'
 import type { EditorState } from 'prosemirror-state'
 import type { Node as ProseNode } from 'prosemirror-model'
 import type { NodeView, EditorView } from 'prosemirror-view'
-import { blockNodeView, showsSource } from '../blockview'
-import { attachBlockControls, type BlockControls } from '../block-modes'
+import { blockNodeView, showsSource } from '../editor/blocks/block-view'
+import { attachBlockControls, type BlockControls } from '../editor/blocks/block-modes'
 import { BridgeError, hasBridge, invoke, invokeStream, type StreamHandle } from '../bridge'
 import { getActive } from '../state'
 import type { CodeResult } from './exec'
@@ -11,9 +11,9 @@ import { createCodeEditor, type BlockCodeMirror } from './codemirror'
 import { exitCodeBlock } from './exit'
 import { codeBlockKey } from './delete'
 import { EditorView as CMEditorView } from '@codemirror/view'
-import { FENCE_OPENED_META } from '../blockstart'
+import { FENCE_OPENED_META } from '../editor/blocks/block-start'
 import { codeLanguageFor, codeLanguageLabel, shebangLanguage } from './languages'
-import { rawBlockLabel } from '../schema'
+import { rawBlockLabel } from '../markdown/schema'
 import { collectFormulaBlocks, formulaDefsKey, subscribeFormulaEnv } from '../spreadsheet/formulas/definitions'
 import { buildDocumentFunctions, countDefinitions, type FormulaDefIssue } from '../spreadsheet/formulas/dsl'
 import { CHECK_ICON, COPY_ICON, RUN_ICON, STOP_ICON, paintIcon } from '../icons'
@@ -731,7 +731,7 @@ const liveBlockViews = new WeakMap<EditorView, Set<RunnableBlockNodeView>>()
 /**
  * **A fence typed in prose puts the caret in the new block's CodeMirror.**
  *
- * The fence rule (`blockstart.ts`) parks ProseMirror's selection inside the new
+ * The fence rule (`editor/blocks/block-start.ts`) parks ProseMirror's selection inside the new
  * `code_block`, but a block shown by CodeMirror has no contentDOM, so that
  * selection has no DOM caret to become and the next keystrokes went nowhere.
  * The rule tags its transaction with {@link FENCE_OPENED_META}; once the view

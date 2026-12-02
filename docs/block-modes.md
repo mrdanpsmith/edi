@@ -1,6 +1,6 @@
 # Block modes
 
-`frontend/block-modes.ts` owns every "this block is being viewed or edited
+`frontend/editor/blocks/block-modes.ts` owns every "this block is being viewed or edited
 differently" mechanism in the app, and there is exactly one of it.
 
 ## One record, two axes
@@ -67,7 +67,7 @@ into `BLOCK_MODE_HANDLERS`; `block-modes.ts` does not import it.
 ## One cluster per top-level block
 
 The cluster sits at the block's right edge and is revealed by one rule in
-`frontend/styles/block-controls.css`.
+`frontend/editor/blocks/block-controls.css`.
 
 `attachBlockControls(node, view, getPos, actions)` generates the mode buttons
 and takes the block's own actions. A button reads its position from `getPos()`
@@ -184,14 +184,14 @@ Both dimensions are load-bearing:
   from the row.
 
 The pill being inert at rest is the other half of the rule: an invisible
-control must not be pressable. `frontend/press.ts` answers a press on the strip that
+control must not be pressable. `frontend/editor/blocks/press.ts` answers a press on the strip that
 is not on a button as `space`, so a press where a button would be before it is
 shown is a caret beside the block, exactly like the page past the margin.
 Beside a line of prose that caret is at the end of the line pressed beside,
 the mirror of a press in the left gutter (`pressBesideLine`). Left to
 ProseMirror, the strip is a non-editable box inside the block, and the
 browser put the caret at the start of the *next* block
-(`frontend/tests/browser/block-caret.browser.test.ts`).
+(`frontend/tests/browser/editor/block-caret.browser.test.ts`).
 
 `attachBlockControls`'s `mousedown` swallow is scoped to the buttons for the
 same reason: it exists to keep the caret out of a control's own label, and
@@ -254,23 +254,23 @@ reveal's frame and half under the outer strip. The gate is
 
 ## The starting caret is never a block selection
 
-`startSelection` in `frontend/editor.ts` puts a fresh document's caret on its first
+`startSelection` in `frontend/editor/editor.ts` puts a fresh document's caret on its first
 text. A document with no text at all, such as a file of tables or an encrypted
 block holding one table, starts on a gap cursor before its first block.
 ProseMirror's default, `Selection.atStart`, node-selects a leading atom, so such
 a table opened selected.
 
-A press beside a block in a document with no text (`frontend/press.ts`) answers with
+A press beside a block in a document with no text (`frontend/editor/blocks/press.ts`) answers with
 a gap cursor on the pressed side. That press used to do nothing, which left a
 selected table with no way to deselect it. A gap cursor creates no block; typing
 at it does.
 
 A press in the empty page below the document, when its last block is a code
 block, table or diagram, also answers with a gap cursor after that block
-(`attachScrollerCaretFallback` in `frontend/editor.ts`). Inserting a paragraph there
+(`attachScrollerCaretFallback` in `frontend/editor/editor.ts`). Inserting a paragraph there
 would mark a file dirty on a stray click. `code_block` sets `createGapCursor`
 so a gap cursor may sit beside one, and `Ctrl+Shift+Up` from that gap cursor
-selects the block (`frontend/selectionExpand.ts`).
+selects the block (`frontend/editor/selection-expand.ts`).
 
 While a gap cursor sits before the first block, its widget is the editor's first
 child, so `editor.css` gives the block after it the first-child zero margin as

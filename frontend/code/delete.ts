@@ -1,7 +1,7 @@
 import { NodeSelection, Plugin, TextSelection } from 'prosemirror-state'
 import type { EditorState, Transaction } from 'prosemirror-state'
 import { keymap } from 'prosemirror-keymap'
-import { currentBlockMode } from '../block-modes'
+import { currentBlockMode } from '../editor/blocks/block-modes'
 
 /**
  * **Code block keys, on Notion's block-editor model.** Two rules, and no key does half of

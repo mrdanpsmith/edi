@@ -2,12 +2,12 @@ import { NodeSelection, Plugin, TextSelection } from 'prosemirror-state'
 import type { Node as ProseNode } from 'prosemirror-model'
 import type { NodeView, EditorView } from 'prosemirror-view'
 import { tableToPipes } from '../pipe-table'
-import { blockNodeView, showsSource } from '../../blockview'
+import { blockNodeView, showsSource } from '../../editor/blocks/block-view'
 import {
   BLOCK_MODE_HANDLERS,
   setBlockForm,
   setBlockModeAt,
-} from '../../block-modes'
+} from '../../editor/blocks/block-modes'
 import { TABLE_TYPE, plainTableViews, tableFormOf } from './shared'
 export { tableFormOf, TABLE_TYPE } from './shared'
 import { TablePlainView } from './plain'

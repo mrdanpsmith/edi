@@ -2021,7 +2021,7 @@ def test_a_code_block_runs_only_after_the_reader_agrees(visible, tmp_path):
     window._bridge.approvals.forget()
 
 
-# --- Right-click on a link (frontend/editor.ts, frontend/main.ts) ---------------------------
+# --- Right-click on a link (frontend/editor/editor.ts, frontend/main.ts) ---------------------------
 
 
 @pytest.mark.parametrize("shebang", ["#!/usr/bin/env python3", "#!/bin/sh"])
@@ -4541,7 +4541,7 @@ def test_a_press_beside_a_table_puts_the_caret_beside_it(window):
     the right of the grid is the block's own margin (the scroller is wider than
     the table) and then the page. ProseMirror's own answer in the empty column
     beside a narrow atom is a `NodeSelection` on that atom — the whole table
-    painted and no caret anywhere — so `frontend/press.ts` answers a press in that
+    painted and no caret anywhere — so `frontend/editor/blocks/press.ts` answers a press in that
     margin as the white space it is and places the caret at the nearest text.
 
     Real engine, real coordinates and a real hit test: which element is under the
@@ -7212,7 +7212,7 @@ def test_opening_a_second_block_takes_the_focus_path_from_the_first(window):
     The rule is two blocks': one holds the page's focus path, and taking it hands it over.
     Which half of that was which used to be worth saying, because the first half was enforced
     by refusing: an open block dimmed every other block, and a press in the dimmed region was
-    refused by `frontend/press.ts`. That scrim is gone, so a second block **can** now be opened
+    refused by `frontend/editor/blocks/press.ts`. That scrim is gone, so a second block **can** now be opened
     while one is open — and what happens is not that nothing occurs but that the first block
     locks itself, which is the rule the focus path always enforced and the one the refusal
     was only ever standing in for.
@@ -8245,7 +8245,7 @@ def test_a_press_beside_a_live_sheet_is_an_ordinary_press(window):
 
     This is the replacement for the dimmed region's gate, and the two claims are the two halves
     of what the withdrawn overlay did. A press over a block it considered *not where the reader
-    is* used to be refused by `frontend/press.ts`, and an `Alt`+click there used to mean *close* —
+    is* used to be refused by `frontend/editor/blocks/press.ts`, and an `Alt`+click there used to mean *close* —
     because the press's coordinates landed in a block the press's target did not name, and the
     classifier had a case for exactly that. The press names the block it is over, and the block it
     is over is a block.
@@ -9730,7 +9730,7 @@ def test_a_click_with_nothing_to_select_drops_a_visual_tables_fill(window):
     # **The space beside a table's grid is white space, and the block knows it.**
     # The block is the row (like a paragraph, whatever the width of what it
     # contains), so the empty room beside the grid is the scroller's own margin,
-    # marked `.block-margin` and answered by `frontend/press.ts` as white space. Both
+    # marked `.block-margin` and answered by `frontend/editor/blocks/press.ts` as white space. Both
     # distances are checked, because "beside the table" has to mean the same thing
     # at the grid's edge and further out into the row.
     margin = _press('margin')
@@ -10040,7 +10040,7 @@ def test_the_space_beside_a_table_is_white_space_not_part_of_the_table(window):
 
     # **A click in the empty strip gives a caret**, and paints nothing at all. 60px past the
     # grid is the block's own margin around the grid (`.ss-plain-scroll.block-margin`), which
-    # paints nothing and is classified as white space by `frontend/press.ts` — so what this asserts
+    # paints nothing and is classified as white space by `frontend/editor/blocks/press.ts` — so what this asserts
     # is the answer, not which box took the press.
     hit = _click_where(beside)
     assert hit.get("missing") is not True and hit["at"] == "ss-plain-scroll", (
@@ -10138,7 +10138,7 @@ def test_the_space_beside_a_table_is_white_space_not_part_of_the_table(window):
     assert nowhere["kinds"] == ["code", "table", "table", "table"], (
         f"a press in the empty strip creates nothing: {nowhere}")
     # **And the gap cursor belongs to the other region.** A press in the strip *beside* the grid
-    # is `frontend/press.ts`'s (`space`, answered with the nearest text when there is one and refused
+    # is `frontend/editor/blocks/press.ts`'s (`space`, answered with the nearest text when there is one and refused
     # when there is not); the editor's *own* white space, past the last block, is where
     # `prosemirror-gapcursor` draws its mark, because ProseMirror maps that point to nothing at
     # all. Two answers, and neither of them an edit.
@@ -10164,7 +10164,7 @@ def test_the_space_beside_a_table_is_white_space_not_part_of_the_table(window):
 
 # -- the press classifier's table: block types by press regions ----------------------
 #
-# Every bug behind `frontend/press.ts` was one press reaching six mechanisms that each answered a
+# Every bug behind `frontend/editor/blocks/press.ts` was one press reaching six mechanisms that each answered a
 # different question, and each rule was stated against whichever one the author was reading. This
 # is the gate that makes the vocabulary checkable: **every region, for every block type, must
 # classify — and the two refusals that are rules rather than wording are asserted as behaviour.**

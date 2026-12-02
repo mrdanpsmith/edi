@@ -18,15 +18,15 @@ vi.mock('../bridge', () => ({
   },
 }))
 
-import { schema } from '../schema'
-import { markdownToProse } from '../markdown'
+import { schema } from '../markdown/schema'
+import { markdownToProse } from '../markdown/markdown'
 import { EditorState } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
 import { Plugin } from 'prosemirror-state'
-import { blockNodeView, BLOCK_NODE_TYPES } from '../blockview'
+import { blockNodeView, BLOCK_NODE_TYPES } from '../editor/blocks/block-view'
 import { codeBlockNodeViewPlugin } from './code-block-view'
-import { blockModePlugin } from '../block-modes'
-import { createBlockEditor } from '../editor'
+import { blockModePlugin } from '../editor/blocks/block-modes'
+import { createBlockEditor } from '../editor/editor'
 import { undoDepth } from 'prosemirror-history'
 
 const invokeMock = invoke as ReturnType<typeof vi.fn>

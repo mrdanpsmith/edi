@@ -3,8 +3,8 @@ import { EditorState } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
 import { keymap } from 'prosemirror-keymap'
 import { baseKeymap } from 'prosemirror-commands'
-import { schema } from './schema'
-import { markdownToProse, proseToMarkdown } from './markdown'
+import { schema } from './markdown/schema'
+import { markdownToProse, proseToMarkdown } from './markdown/markdown'
 import { taskClickPlugin } from './toolbar'
 
 beforeEach(() => {

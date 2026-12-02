@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { parseMarkdown, proseToMarkdown, proseToMarkdownWithSpans } from '../markdown'
-import { schema } from '../schema'
+import { parseMarkdown, proseToMarkdown, proseToMarkdownWithSpans } from '../markdown/markdown'
+import { schema } from '../markdown/schema'
 import {
   buildLineMap,
   formatLineReference,

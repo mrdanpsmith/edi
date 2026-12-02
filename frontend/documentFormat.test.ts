@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { createBlockEditor } from './editor'
+import { createBlockEditor } from './editor/editor'
 import {
   documentFormat,
   fileTextForDisplay,

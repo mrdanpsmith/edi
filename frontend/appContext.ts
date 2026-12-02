@@ -1,16 +1,16 @@
 import type { Node as ProseNode } from 'prosemirror-model'
 
 import { invoke, showError } from './bridge'
-import { blockModeFor, interactionLabels, type BlockMode } from './block-modes'
+import { blockModeFor, interactionLabels, type BlockMode } from './editor/blocks/block-modes'
 import { fileTextForDisplay } from './documentFormat'
 import { UNTITLED } from './files'
 import { getActive, getActiveDocument, getState, isAnyDirty } from './state'
 import { tabName } from './tabs'
 import { canZoomIn, canZoomOut, DEFAULT_ZOOM } from './zoom'
-import type { BlockEditor } from './editor'
+import type { BlockEditor } from './editor/editor'
 import type { ContextMenu } from './contextmenu'
 import type { DiskController } from './diskChanges'
-import type { RemoteImagesBar } from './remoteImages'
+import type { RemoteImagesBar } from './editor/remote-images'
 import type { UpdateNotice } from './updateNotice'
 import type { HomeScreen } from './home'
 import type { SearchPanel } from './find/panel'
@@ -47,7 +47,7 @@ export interface AppContext {
   searchPanel: SearchPanel | null
   /** Documents changed on disk by something else (`frontend/diskChanges.ts`). */
   disk: DiskController | null
-  /** The bar offering a document's remote images (`frontend/remoteImages.ts`). */
+  /** The bar offering a document's remote images (`frontend/editor/remote-images.ts`). */
   remoteImages: RemoteImagesBar | null
   /** "Edi 1.2.0 is available" in the status bar (`frontend/updateNotice.ts`). */
   updateNotice: UpdateNotice | null

@@ -233,7 +233,7 @@ def _enter_edit_mode(win, timeout=15):
     """Click the real Edit button and wait for the labels to be marked.
 
     The button is generated into the block's one control cluster from the mode
-    descriptor (`frontend/block-modes.ts`), so it is found by its own class rather than
+    descriptor (`frontend/editor/blocks/block-modes.ts`), so it is found by its own class rather than
     by the toolbar it used to be injected into.
     """
     clicked = _dump(

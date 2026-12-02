@@ -290,7 +290,7 @@ transaction`.
 
 ### Alt+click anywhere ends edit mode
 
-`blockModePlugin`'s click handler in `frontend/block-modes.ts` toggles the block
+`blockModePlugin`'s click handler in `frontend/editor/blocks/block-modes.ts` toggles the block
 under the pointer between the two modes that block type has:
 
 - a diagram's interaction axis;

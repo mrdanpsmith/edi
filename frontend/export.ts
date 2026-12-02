@@ -1,6 +1,6 @@
 import type { Node as ProseNode } from 'prosemirror-model'
 import { DOMSerializer } from 'prosemirror-model'
-import { schema } from './schema'
+import { schema } from './markdown/schema'
 import { computeSpreadsheet } from './spreadsheet/spreadsheet'
 import { BUILTIN_ENV, type FormulaEnv } from './spreadsheet/formulas/formulas'
 import { escapeHtml } from './utils'

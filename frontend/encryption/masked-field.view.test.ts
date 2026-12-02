@@ -1,6 +1,6 @@
 import { describe, expect, it, beforeEach, vi } from 'vitest'
-import { createBlockEditor } from '../editor'
-import { proseToMarkdown } from '../markdown'
+import { createBlockEditor } from '../editor/editor'
+import { proseToMarkdown } from '../markdown/markdown'
 import { encryptField } from './crypto'
 
 beforeEach(() => {

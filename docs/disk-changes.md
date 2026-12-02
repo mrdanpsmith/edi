@@ -188,7 +188,7 @@ does not clear the marker it has just earned.
 
 Only the markdown file is watched; the images it references are not. Changed
 images are picked up by **File › Revert**: it bumps a reload generation
-(`bumpImageReload` in `frontend/image.ts`), which the resolver appends to every
+(`bumpImageReload` in `frontend/editor/image.ts`), which the resolver appends to every
 `file://` image URL as `?edi-reload=N`, and re-resolves the rendered images.
 Without the new URL, the engine's image cache keeps serving the old pixels for
 the same `file://` URL.
