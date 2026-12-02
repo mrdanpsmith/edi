@@ -179,7 +179,7 @@ describe('undo and redo', () => {
   })
 })
 
-// `frontend/codeBlockDelete.test.ts` runs the commands on a bare state. These press
+// `frontend/code/delete.test.ts` runs the commands on a bare state. These press
 // the keys for real, which is the only place the CodeMirror-drawn block can be
 // tested: Backspace and Escape there are CodeMirror's keys, handed back across.
 describe('code block keys (Notion\'s model)', () => {

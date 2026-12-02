@@ -29,8 +29,8 @@ import {
 } from '../block-modes'
 import { MERMAID_TYPE } from '../remark/mermaid'
 import { markdownToProse, serializeBlock } from '../markdown'
-import { createBlockCodeMirror } from '../codemirror-block'
-import type { BlockCodeMirror } from '../codemirror-block'
+import { createBlockCodeMirror } from '../code/codemirror'
+import type { BlockCodeMirror } from '../code/codemirror'
 import { showError } from '../bridge'
 import { promptForKanbanColumns } from '../urlDialog'
 

@@ -1,7 +1,7 @@
 import { NodeSelection, Plugin, TextSelection } from 'prosemirror-state'
 import type { EditorState, Transaction } from 'prosemirror-state'
 import { keymap } from 'prosemirror-keymap'
-import { currentBlockMode } from './block-modes'
+import { currentBlockMode } from '../block-modes'
 
 /**
  * **Code block keys, on Notion's block-editor model.** Two rules, and no key does half of
@@ -12,7 +12,7 @@ import { currentBlockMode } from './block-modes'
  *    Source, which was the only way out before. A second Backspace is then any paragraph's.
  * 2. **A whole block is deleted by selecting it, then deleting.** Esc inside a code block
  *    selects it (Notion's gesture), as does a press on its frame (`press.ts`) or a drag
- *    across it (`codeBlockMouse.ts`); Backspace or Delete on the selection removes it
+ *    across it (`mouse.ts`); Backspace or Delete on the selection removes it
  *    (`deleteSelection`, unchanged). A delete key never selects a block as a side effect
  *    of being pressed *inside* one.
  *
@@ -22,7 +22,7 @@ import { currentBlockMode } from './block-modes'
  * the end of the line before one, selects it (an empty line in between goes first).
  *
  * A CodeMirror-drawn block never lets these keys reach this keymap, so it calls
- * `codeBlockKey` from its own bindings (`createCodeEditor`, `node/execblock.ts`).
+ * `codeBlockKey` from its own bindings (`createCodeEditor`, `code-block-view.ts`).
  */
 
 type Dispatch = ((tr: Transaction) => void) | undefined

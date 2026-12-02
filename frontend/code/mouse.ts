@@ -1,7 +1,7 @@
 import { Plugin, Selection, TextSelection } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 import type { Node as ProseNode, ResolvedPos } from 'prosemirror-model'
-import { codeBlockPosForElement } from './press'
+import { codeBlockPosForElement } from '../press'
 
 /**
  * **A drag across a highlighted code block treats the block as one thing.**

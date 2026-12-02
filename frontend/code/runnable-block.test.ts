@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { invoke, invokeStream } from './bridge'
+import { invoke, invokeStream } from '../bridge'
 
 // Replace the bridge invoke so the node view's run() resolves without any
 // real QWebChannel. We assert on the arguments and return a known result.
-vi.mock('./bridge', () => ({
+vi.mock('../bridge', () => ({
   invoke: vi.fn(),
   invokeStream: vi.fn(),
   hasBridge: () => true,
@@ -18,15 +18,15 @@ vi.mock('./bridge', () => ({
   },
 }))
 
-import { schema } from './schema'
-import { markdownToProse } from './markdown'
+import { schema } from '../schema'
+import { markdownToProse } from '../markdown'
 import { EditorState } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
 import { Plugin } from 'prosemirror-state'
-import { blockNodeView, BLOCK_NODE_TYPES } from './blockview'
-import { codeBlockNodeViewPlugin } from './node/execblock'
-import { blockModePlugin } from './block-modes'
-import { createBlockEditor } from './editor'
+import { blockNodeView, BLOCK_NODE_TYPES } from '../blockview'
+import { codeBlockNodeViewPlugin } from './code-block-view'
+import { blockModePlugin } from '../block-modes'
+import { createBlockEditor } from '../editor'
 import { undoDepth } from 'prosemirror-history'
 
 const invokeMock = invoke as ReturnType<typeof vi.fn>
@@ -139,7 +139,7 @@ describe('runnable code block node view', () => {
   })
 
   it('shows nothing and returns to Run when the reader declines in the shell', async () => {
-    const { BridgeError } = await import('./bridge')
+    const { BridgeError } = await import('../bridge')
     const handle = streamHandle(undefined)
     handle.result = Promise.reject(new BridgeError('The run was cancelled', 'runDeclined'))
     invokeStreamMock.mockReturnValue(handle)
@@ -157,7 +157,7 @@ describe('runnable code block node view', () => {
   })
 
   it('names the document a run comes from, or the untitled tab', async () => {
-    const { activateSession, closeSession, createSession, setActivePath } = await import('./state')
+    const { activateSession, closeSession, createSession, setActivePath } = await import('../state')
     const id = createSession()
     activateSession(id)
     invokeStreamMock.mockReturnValue(streamHandle({ exitCode: 0, stdout: '', stderr: '', timedOut: false }))

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { EditorState, NodeSelection, TextSelection, type Transaction } from 'prosemirror-state'
 import { baseKeymap } from 'prosemirror-commands'
-import { schema } from './schema'
-import { markdownToProse } from './markdown'
-import { codeBlockDeleteKeymap, codeBlockKey } from './codeBlockDelete'
+import { schema } from '../schema'
+import { markdownToProse } from '../markdown'
+import { codeBlockDeleteKeymap, codeBlockKey } from './delete'
 
 const plugin = codeBlockDeleteKeymap()
 

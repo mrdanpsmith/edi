@@ -1,22 +1,22 @@
 import { describe, expect, it, beforeEach, afterEach } from 'vitest'
 import { vi } from 'vitest'
 
-vi.mock('./bridge', () => ({
+vi.mock('../bridge', () => ({
   invoke: vi.fn(),
   invokeStream: vi.fn(),
   hasBridge: () => true,
   confirmAction: vi.fn(),
 }))
 
-import { schema } from './schema'
-import { markdownToProse, proseToMarkdown } from './markdown'
+import { schema } from '../schema'
+import { markdownToProse, proseToMarkdown } from '../markdown'
 import { EditorState } from 'prosemirror-state'
 import { EditorView } from 'prosemirror-view'
 import { Plugin } from 'prosemirror-state'
-import { blockNodeView, BLOCK_NODE_TYPES } from './blockview'
-import { codeBlockNodeViewPlugin } from './node/execblock'
-import { blockModePlugin } from './block-modes'
-import { formulaDefsPlugin } from './spreadsheet/formulas/definitions'
+import { blockNodeView, BLOCK_NODE_TYPES } from '../blockview'
+import { codeBlockNodeViewPlugin } from './code-block-view'
+import { blockModePlugin } from '../block-modes'
+import { formulaDefsPlugin } from '../spreadsheet/formulas/definitions'
 import { EditorView as CMEditorView } from '@codemirror/view'
 
 function makeView(md: string) {

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { completionStatus, currentCompletions, startCompletion } from '@codemirror/autocomplete'
-import { createBlockCodeMirror } from './codemirror-block'
+import { createBlockCodeMirror } from './code/codemirror'
 
 beforeEach(() => {
   document.body.innerHTML = ''

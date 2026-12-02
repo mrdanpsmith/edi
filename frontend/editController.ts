@@ -14,7 +14,7 @@ import { snapshotMermaidHtml } from './mermaid/export'
 import { computeSpreadsheet } from './spreadsheet/spreadsheet'
 import { formulaEnvFor } from './spreadsheet/formulas/definitions'
 import { plainTableSelectionText } from './spreadsheet/table-text-selection'
-import { runOutputSelectionText } from './runOutputSelection'
+import { runOutputSelectionText } from './code/run-output-selection'
 import type { AppContext } from './appContext'
 
 export interface EditController {
@@ -128,7 +128,7 @@ function richSelectionHtml(
  * markdown, and it still copies the editor's own selection.
  *
  * **A run's output is the other selection the editor cannot see**
- * (`frontend/runOutputSelection.ts`): it is not document content at all, so Copy and
+ * (`frontend/code/run-output-selection.ts`): it is not document content at all, so Copy and
  * Copy as Markdown both copy its text, and Cut leaves it alone.
  */
 export function createEditController(ctx: AppContext): EditController {

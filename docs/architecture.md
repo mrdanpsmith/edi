@@ -225,7 +225,7 @@ bridge methods and preference defaults are declared in
 | `frontend/zoomController.ts` | Document zoom commands, wheel handling and the status indicator. |
 | `frontend/editor.ts` | Builds the ProseMirror editor. |
 | `frontend/sourceLines.ts`, `frontend/goToLine.ts`, `frontend/lineCommands.ts` | File line numbers mapped onto the document and back, for Go to Line and Copy Line Reference; see [line-numbers.md](line-numbers.md). |
-| `frontend/codeBlockDelete.ts`, `frontend/codeBlockMouse.ts` | Selecting and deleting code blocks from the keyboard, and the frame press and drags across them; see [code-blocks.md](code-blocks.md). |
+| `frontend/code/delete.ts`, `frontend/code/mouse.ts` | Selecting and deleting code blocks from the keyboard, and the frame press and drags across them; see [code-blocks.md](code-blocks.md). |
 | `frontend/styles.css` | Application stylesheet entry; imports the component sheets in cascade order. |
 | `frontend/styles/` | One stylesheet per component (`tabs`, `toolbar`, `block-controls`, `tables`, `mermaid`, …). |
 | `frontend/docs/` | Markdown used by the in-app Help guide. |

@@ -6,19 +6,19 @@ import { blockNodeView, showsSource } from '../blockview'
 import { attachBlockControls, type BlockControls } from '../block-modes'
 import { BridgeError, hasBridge, invoke, invokeStream, type StreamHandle } from '../bridge'
 import { getActive } from '../state'
-import type { CodeResult } from '../exec'
-import { createCodeEditor, type BlockCodeMirror } from '../codemirror-block'
-import { exitCodeBlock } from '../codeBlockExit'
-import { codeBlockKey } from '../codeBlockDelete'
+import type { CodeResult } from './exec'
+import { createCodeEditor, type BlockCodeMirror } from './codemirror'
+import { exitCodeBlock } from './exit'
+import { codeBlockKey } from './delete'
 import { EditorView as CMEditorView } from '@codemirror/view'
 import { FENCE_OPENED_META } from '../blockstart'
-import { codeLanguageFor, codeLanguageLabel, shebangLanguage } from '../codeLanguages'
+import { codeLanguageFor, codeLanguageLabel, shebangLanguage } from './languages'
 import { rawBlockLabel } from '../schema'
 import { collectFormulaBlocks, formulaDefsKey, subscribeFormulaEnv } from '../spreadsheet/formulas/definitions'
 import { buildDocumentFunctions, countDefinitions, type FormulaDefIssue } from '../spreadsheet/formulas/dsl'
 import { CHECK_ICON, COPY_ICON, RUN_ICON, STOP_ICON, paintIcon } from '../icons'
-import { TerminalOutput } from '../terminal'
-import { keepsRuns, recordRun, runRecordAt, runsChanged, type RunRecord } from '../runResults'
+import { TerminalOutput } from './terminal'
+import { keepsRuns, recordRun, runRecordAt, runsChanged, type RunRecord } from './run-results'
 
 // A runnable code block is an ordinary `code_block` whose first line starts
 // with `#!`. Code blocks whose language tag (or shebang) resolves to a code
@@ -215,9 +215,9 @@ class RunnableBlockNodeView implements NodeView {
   private unsubscribeEnv: (() => void) | null = null
   private runButton: HTMLButtonElement | null = null
   private output: HTMLPreElement | null = null
-  /** The current run's screen, drawn into `output` (`frontend/terminal.ts`). */
+  /** The current run's screen, drawn into `output` (`frontend/code/terminal.ts`). */
   private terminal: TerminalOutput | null = null
-  /** The kept run `output` is showing (`frontend/runResults.ts`), or null. */
+  /** The kept run `output` is showing (`frontend/code/run-results.ts`), or null. */
   private shownRecord: RunRecord | null = null
   private outputCopy: HTMLButtonElement | null = null
   private controlsLayer: HTMLElement | null = null
@@ -589,7 +589,7 @@ class RunnableBlockNodeView implements NodeView {
     const failed = 'error' in cached || cached.exitCode !== 0
     out.classList.toggle('exec-error', failed)
     // Kept with the editor state, so the output outlives this view: a tab
-    // switch rebuilds every node view (`frontend/runResults.ts`).
+    // switch rebuilds every node view (`frontend/code/run-results.ts`).
     const pos = this.getPos()
     if (pos !== undefined) {
       const record = { source: this.node.textContent, output: terminal.written, status, failed }

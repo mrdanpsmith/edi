@@ -1,8 +1,8 @@
 import type { Node as ProseNode } from 'prosemirror-model'
 import type { EditorView, NodeView } from 'prosemirror-view'
-import { createBlockCodeMirror, type BlockCodeMirror } from './codemirror-block'
+import { createBlockCodeMirror, type BlockCodeMirror } from './code/codemirror'
 import { attachBlockControls, commitSourceBlock, modeFor, sourceMarkdownFor } from './block-modes'
-import { exitCodeBlock } from './codeBlockExit'
+import { exitCodeBlock } from './code/exit'
 import { headingSlug } from './schema'
 
 /**

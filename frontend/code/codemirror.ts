@@ -18,8 +18,8 @@ import { languages } from '@codemirror/language-data'
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language'
 import { tags } from '@lezer/highlight'
 import { defaultKeymap, indentWithTab } from '@codemirror/commands'
-import { EMOJI_ENTRIES, matchEmoji } from './emoji'
-import { emojiTokenAt } from './emojiToken'
+import { EMOJI_ENTRIES, matchEmoji } from '../emoji'
+import { emojiTokenAt } from '../emojiToken'
 
 export const highlight = HighlightStyle.define([
   { tag: tags.heading, color: 'var(--md-heading)', fontWeight: '600' },
@@ -125,7 +125,7 @@ function arrowExitBindings(onArrowOut: ArrowOut | undefined): KeyBinding[] {
   return [binding(1), binding(-1)]
 }
 
-/** A key that is about the whole block rather than its text (`codeBlockDelete.ts`). */
+/** A key that is about the whole block rather than its text (`delete.ts`). */
 export type BlockKey = 'Backspace' | 'Escape'
 
 /**

@@ -12,7 +12,7 @@ import {
   remarkPlugin as maskedFieldRemarkPlugin,
   maskedFieldToMarkdown,
 } from './encryption/masked-field'
-import { shebangFromFenceInfo } from './exec'
+import { shebangFromFenceInfo } from './code/exec'
 import { isFormula } from './spreadsheet/spreadsheet'
 import { BUILTIN_ENV, type FormulaEnv } from './spreadsheet/formulas/formulas'
 import { headingSlug, rawBlockLanguage } from './schema'

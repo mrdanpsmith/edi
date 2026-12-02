@@ -1,7 +1,7 @@
 /**
  * What the reader has selected in a run's output, for Copy.
  *
- * The output (`.exec-output`, `frontend/terminal.ts`) is not document content, so the
+ * The output (`.exec-output`, `frontend/code/terminal.ts`) is not document content, so the
  * document model cannot hold a selection in it: a drag there is the browser's
  * own selection, and ProseMirror's stays wherever it was before. The editor's
  * Copy, Cut and "is anything selected" read ProseMirror's, so they would copy

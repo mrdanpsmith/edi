@@ -3,7 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
-import { bootApp, pointer, settle, waitFor, type BootedApp, type Point } from './app'
+import { bootApp, pointer, settle, waitFor, type BootedApp, type Point } from '../app'
 
 let app: BootedApp
 

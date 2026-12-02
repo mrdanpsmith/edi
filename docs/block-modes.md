@@ -80,7 +80,7 @@ A block's own controls go in the cluster too. That is how a code block's
 control absolutely positioned in the *same corner* as the cluster, reserving
 `padding-right` on the source to keep off the code.
 
-`frontend/node/execblock.ts` contributes the copy now (`copyButton`, one plain
+`frontend/code/code-block-view.ts` contributes the copy now (`copyButton`, one plain
 button). It carries **no** look of its own; `.block-control` styles it. A
 second border around one button was what it had before, and a second set of
 metrics with it, so it stood 3px taller than its neighbour and made the row

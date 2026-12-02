@@ -152,7 +152,7 @@ print("hi")
 
 An info-string shebang is moved into the content as the first line on load,
 so the two forms mean the same thing; an edited block is written back as a
-bare fence with the shebang as line one (`frontend/exec.ts`, `frontend/markdown.ts`).
+bare fence with the shebang as line one (`frontend/code/exec.ts`, `frontend/markdown.ts`).
 
 The shebang is split on whitespace, with no quoting (`parse_shebang` in
 `backend/exec.py`). For `env`, leading flags are skipped and the next word is

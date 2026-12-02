@@ -29,7 +29,7 @@ import { GapCursor } from 'prosemirror-gapcursor'
 import { Decoration, DecorationSet } from 'prosemirror-view'
 import type { EditorView } from 'prosemirror-view'
 import type { Node as ProseNode, Slice } from 'prosemirror-model'
-import { codeLanguageLabel } from './codeLanguages'
+import { codeLanguageLabel } from './code/languages'
 import { blockFormMode, modeFor } from './block-modes'
 
 type Dir = 1 | -1

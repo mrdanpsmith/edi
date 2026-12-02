@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { runOutputSelectionText } from './runOutputSelection'
+import { runOutputSelectionText } from './run-output-selection'
 
 function setUp(): { prose: Text; first: Text; second: Text; other: Text } {
   document.body.innerHTML =

@@ -373,7 +373,7 @@ async function mainSideNodeViews(): Promise<MainSideNodeViews> {
     vi.importActual<typeof import('./blockview')>('./blockview'),
     import('./mermaid/node-view'),
     vi.importActual<typeof import('./spreadsheet/table/table')>('./spreadsheet/table/table'),
-    vi.importActual<typeof import('./node/execblock')>('./node/execblock'),
+    vi.importActual<typeof import('./code/code-block-view')>('./code/code-block-view'),
     // `importActual` because this is the module that registers
     // `encrypted_block`'s **own vocabulary** into `BLOCK_MODE_HANDLERS`, so the
     // menu and the chip read the same words the node view's cluster paints.

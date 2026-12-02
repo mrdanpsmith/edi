@@ -136,7 +136,7 @@ function insertFence(
   // only position of an empty block. (It used to be the first position, which
   // put the caret *before* a shebang.) A block CodeMirror draws has no DOM
   // caret for that selection, so the tag tells `codeBlockNodeViewPlugin`
-  // (`node/execblock.ts`) to hand it the focus once the block is drawn.
+  // (`code/code-block-view.ts`) to hand it the focus once the block is drawn.
   tr.setSelection(TextSelection.create(tr.doc, blockFrom + 1 + built.node.content.size))
   tr.setMeta(FENCE_OPENED_META, blockFrom)
   return tr

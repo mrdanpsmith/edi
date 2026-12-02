@@ -112,7 +112,7 @@
   font-size: 0.85em;
   white-space: pre-wrap;
   overflow-x: auto;
-  /* The 16 ANSI colors a run's output can ask for (`frontend/terminal.ts`). The
+  /* The 16 ANSI colors a run's output can ask for (`frontend/code/terminal.ts`). The
      output is dark in both themes, so one palette suits both: GitHub dark's
      terminal colors, chosen to read on --exec-bg. */
   --term-0: #484f58;
@@ -187,7 +187,7 @@
 }
 
 /* Only the floating one fades, and only because it is over the reader's text; the
-   cluster's copy keeps its slot and its label (`copyButton` in node/execblock.ts
+   cluster's copy keeps its slot and its label (`copyButton` in code-block-view.ts
    is where that split is made). */
 .ProseMirror .code-copy-float.code-copy-fade {
   opacity: 0 !important;

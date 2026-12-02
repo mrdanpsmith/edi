@@ -1,0 +1,22 @@
+{
+  "moves": [
+    ["frontend/codemirror-block.ts", "frontend/code/codemirror.ts"],
+    ["frontend/codeLanguages.ts", "frontend/code/languages.ts"],
+    ["frontend/code-languages.test.ts", "frontend/code/languages.test.ts"],
+    ["frontend/node/execblock.ts", "frontend/code/code-block-view.ts"],
+    ["frontend/code-block-editor.test.ts", "frontend/code/code-block-view.test.ts"],
+    ["frontend/runnable-block.test.ts", "frontend/code/runnable-block.test.ts"],
+    ["frontend/codeBlockDelete.ts", "frontend/code/delete.ts"],
+    ["frontend/codeBlockExit.ts", "frontend/code/exit.ts"],
+    ["frontend/code-block-exit.test.ts", "frontend/code/exit.test.ts"],
+    ["frontend/codeBlockMouse.ts", "frontend/code/mouse.ts"],
+    ["frontend/exec.ts", "frontend/code/exec.ts"],
+    ["frontend/terminal.ts", "frontend/code/terminal.ts"],
+    ["frontend/runResults.ts", "frontend/code/run-results.ts"],
+    ["frontend/runOutputSelection.ts", "frontend/code/run-output-selection.ts"],
+    ["frontend/styles/code.css", "frontend/code/code.css"],
+    ["frontend/tests/browser/code-block-keys.browser.test.ts", "frontend/tests/browser/code/code-block-keys.browser.test.ts"],
+    ["frontend/tests/browser/code-block-mouse.browser.test.ts", "frontend/tests/browser/code/code-block-mouse.browser.test.ts"],
+    ["frontend/tests/browser/run-output.browser.test.ts", "frontend/tests/browser/code/run-output.browser.test.ts"]
+  ]
+}

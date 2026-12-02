@@ -479,7 +479,7 @@ export function init(roots: AppRoots): () => void {
     if (entries.length === 0) return
     const target = event.target instanceof Element ? event.target : null
     // A run's output is selected by the browser, not the editor
-    // (`frontend/runOutputSelection.ts`). Focus moving to the menu and back would hand
+    // (`frontend/code/run-output-selection.ts`). Focus moving to the menu and back would hand
     // it to the editor, which writes its own selection back into the page: the
     // reader's selection goes, and the view scrolls to the editor's caret.
     const preserveFocus =

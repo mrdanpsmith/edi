@@ -12,7 +12,7 @@
 @import './styles/markdown.css';
 @import './spreadsheet/tables.css';
 @import './mermaid/mermaid.css';
-@import './styles/code.css';
+@import './code/code.css';
 @import './styles/statusbar.css';
 @import './styles/preview.css';
 @import './styles/dialogs.css';

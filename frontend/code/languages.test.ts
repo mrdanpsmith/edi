@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { codeLanguageFor, shebangLanguage } from './codeLanguages'
+import { codeLanguageFor, shebangLanguage } from './languages'
 
 describe('codeLanguageFor', () => {
   it('resolves a language tag alias to its grammar', () => {

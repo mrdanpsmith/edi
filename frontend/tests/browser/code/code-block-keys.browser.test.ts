@@ -4,13 +4,13 @@
 // in `tests/window/test_window.py`, which dispatches synthetic keydowns. A
 // grammar-backed code block is an embedded CodeMirror whose own arrow keymap
 // prevents the default even where its cursor cannot move, so the exit has to
-// come from `arrowExitBindings` (`frontend/codemirror-block.ts`) and
-// `exitCodeBlock` (`frontend/codeBlockExit.ts`). Moving between visual lines needs
+// come from `arrowExitBindings` (`frontend/code/codemirror.ts`) and
+// `exitCodeBlock` (`frontend/code/exit.ts`). Moving between visual lines needs
 // real layout, which jsdom does not have.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
-import { bootApp, center, pointer, settle, waitFor, type BootedApp } from './app'
+import { bootApp, center, pointer, settle, waitFor, type BootedApp } from '../app'
 import {
   caretParagraphText,
   charBox,
@@ -18,7 +18,7 @@ import {
   pressControl,
   topBlocks,
   waitForSelector,
-} from './block-helpers'
+} from '../block-helpers'
 
 let app: BootedApp
 
