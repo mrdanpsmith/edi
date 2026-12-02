@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { parseMarkdown, proseToMarkdown, proseToMarkdownWithSpans } from './markdown'
-import { schema } from './schema'
+import { parseMarkdown, proseToMarkdown, proseToMarkdownWithSpans } from '../markdown'
+import { schema } from '../schema'
 import {
   buildLineMap,
   formatLineReference,
@@ -10,7 +10,7 @@ import {
   parseLineReference,
   textblockLinePos,
   type LineMap,
-} from './sourceLines'
+} from './source-lines'
 
 function mapOf(markdown: string, offset = 0): LineMap {
   const { doc, source } = parseMarkdown(markdown, schema)

@@ -157,7 +157,7 @@
   background-color: var(--selection);
 }
 
-/* Go to Line's landing (`frontend/lineFlash.ts`): found, then gone. 1.6s is the
+/* Go to Line's landing (`frontend/lines/flash.ts`): found, then gone. 1.6s is the
  * plugin's `FLASH_MS`, after which it stops drawing the decoration. */
 .edi-line-flash {
   animation: edi-line-flash 1.6s ease-out forwards;

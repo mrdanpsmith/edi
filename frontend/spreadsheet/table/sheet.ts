@@ -4,7 +4,7 @@ import { parsePipes, tableToPipes, parsePipesAlign, type TableAlign } from '../p
 import { solve, isFormula, type SpreadsheetSolution } from '../spreadsheet'
 import { BUILTIN_FORMULAS, type FormulaFunction } from '../formulas/formulas'
 import { documentFunctionsFor, formulaEnvFor, subscribeFormulaEnv } from '../formulas/definitions'
-import { subscribeSearchChanges } from '../../search'
+import { subscribeSearchChanges } from '../../find/search'
 import { undoNoScroll, redoNoScroll, undoDepth, redoDepth } from 'prosemirror-history'
 import { deleteFormulaRefs, insertFormulaRefs, remapFormulaRefs } from '../series'
 import { copyText, readText } from '../../clipboard'

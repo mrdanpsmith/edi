@@ -13,7 +13,7 @@ import type { DiskController } from './diskChanges'
 import type { RemoteImagesBar } from './remoteImages'
 import type { UpdateNotice } from './updateNotice'
 import type { HomeScreen } from './home'
-import type { SearchPanel } from './searchPanel'
+import type { SearchPanel } from './find/panel'
 import type { Tabs } from './tabs'
 import type { Toolbar } from './toolbar'
 

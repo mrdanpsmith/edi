@@ -1177,7 +1177,7 @@ export function proseToMarkdown(
 /**
  * {@link proseToMarkdown}, plus where each top-level block of `doc` was written:
  * `spans[i]` is the `[start, end)` offset range of child `i` in `text`. Line
- * numbers (`frontend/sourceLines.ts`) are counted in exactly the text a save writes.
+ * numbers (`frontend/lines/source-lines.ts`) are counted in exactly the text a save writes.
  */
 export function proseToMarkdownWithSpans(
   doc: ProseNode,

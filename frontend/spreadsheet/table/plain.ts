@@ -3,7 +3,7 @@ import type { NodeView, EditorView } from 'prosemirror-view'
 import { parsePipes, parsePipesAlign, tableToPipes, inlineMarkdownToHtml, type TableAlign } from '../pipe-table'
 import { solve, type CellSolution } from '../spreadsheet'
 import { formulaEnvFor } from '../formulas/definitions'
-import { subscribeSearchChanges } from '../../search'
+import { subscribeSearchChanges } from '../../find/search'
 import {
   paintPlainTableSelection,
   selectionEndsIn,

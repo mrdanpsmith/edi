@@ -11,9 +11,9 @@ it as `path:42` or `path:40-47`. Two Edit commands bridge that:
   reference for the selection, or for the line right-clicked when nothing is
   selected.
 
-`frontend/sourceLines.ts` is the pure mapping, `frontend/goToLine.ts` the editor side
-(caret, source mode, scrolling) and `frontend/lineCommands.ts` the two commands.
-`frontend/lineFlash.ts` is the brief highlight on what Go to Line landed on.
+`frontend/lines/source-lines.ts` is the pure mapping, `frontend/lines/go-to-line.ts` the editor side
+(caret, source mode, scrolling) and `frontend/lines/commands.ts` the two commands.
+`frontend/lines/flash.ts` is the brief highlight on what Go to Line landed on.
 
 ## What the lines count
 
@@ -102,9 +102,9 @@ a copy gives the focus back to where it was.
 
 ## Tests
 
-- `frontend/sourceLines.test.ts`: spans, leaves inside lists, fences, tables,
+- `frontend/lines/source-lines.test.ts`: spans, leaves inside lists, fences, tables,
   Mermaid files, the reverse mapping and the reference syntax.
-- `frontend/tests/browser/go-to-line.browser.test.ts`: the real dialog and keys, the
+- `frontend/tests/browser/lines/go-to-line.browser.test.ts`: the real dialog and keys, the
   caret in prose, CodeMirror and source mode, a clean file after visiting a
   diagram and a table, copying from the dialog and the context menu, and a
   round trip: going to each line and copying its reference gives that line

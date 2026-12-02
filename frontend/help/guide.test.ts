@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { buildHelpGuideMarkdown } from './helpGuide'
+import { buildHelpGuideMarkdown } from './guide'
 
 describe('buildHelpGuideMarkdown', () => {
   const guide = buildHelpGuideMarkdown()

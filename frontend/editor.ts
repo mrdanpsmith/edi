@@ -60,8 +60,8 @@ import { emojiPlugin } from './emojiPlugin'
 import { insertPastedText, containsRawUrl } from './paste'
 import { isMisleadingLink } from './linkSecurity'
 import { imageNodeView, reResolveImages, type ResolveImage } from './image'
-import { searchPlugin } from './search'
-import { lineFlashPlugin } from './lineFlash'
+import { searchPlugin } from './find/search'
+import { lineFlashPlugin } from './lines/flash'
 
 function inlineMarkRules(): InputRule[] {
   function markRule(pattern: RegExp, markType: import('prosemirror-model').MarkType): InputRule {
@@ -350,7 +350,7 @@ const markdownSourcePlugin = new Plugin<MarkdownSource | null>({
 
 /**
  * The markdown a save of `state` writes, with where each top-level block is in
- * it: what file line numbers are counted in (`frontend/sourceLines.ts`).
+ * it: what file line numbers are counted in (`frontend/lines/source-lines.ts`).
  */
 export function markdownWithSpans(state: EditorState): { text: string; spans: Array<[number, number]> } {
   return proseToMarkdownWithSpans(state.doc, formulaEnvFor(state), markdownSourceKey.getState(state) ?? null)

@@ -224,11 +224,11 @@ bridge methods and preference defaults are declared in
 | `frontend/contextMenuController.ts` | Document, input, source-editor and block context menus. |
 | `frontend/zoomController.ts` | Document zoom commands, wheel handling and the status indicator. |
 | `frontend/editor.ts` | Builds the ProseMirror editor. |
-| `frontend/sourceLines.ts`, `frontend/goToLine.ts`, `frontend/lineCommands.ts` | File line numbers mapped onto the document and back, for Go to Line and Copy Line Reference; see [line-numbers.md](line-numbers.md). |
+| `frontend/lines/source-lines.ts`, `frontend/lines/go-to-line.ts`, `frontend/lines/commands.ts` | File line numbers mapped onto the document and back, for Go to Line and Copy Line Reference; see [line-numbers.md](line-numbers.md). |
 | `frontend/code/delete.ts`, `frontend/code/mouse.ts` | Selecting and deleting code blocks from the keyboard, and the frame press and drags across them; see [code-blocks.md](code-blocks.md). |
 | `frontend/styles.css` | Application stylesheet entry; imports the component sheets in cascade order. |
 | `frontend/styles/` | One stylesheet per component (`tabs`, `toolbar`, `block-controls`, `tables`, `mermaid`, …). |
-| `frontend/docs/` | Markdown used by the in-app Help guide. |
+| `frontend/help/` | The Edi Guide and the Welcome document: their Markdown and the code that opens them. |
 | `backend/` | Python shell: `main.py`, `window.py` (the main window, with its menus in `menubar.py`, native prompts and pickers in `nativedialogs.py`, About, Settings and update checks in `appactions.py`, and the icon in `about.py`), `bridge.py`, file IO, version history (`history.py`, recovering deleted documents in `recovery.py`, and a tracked document's git commits in `githistory.py`), code execution, table import, printing, preferences (and the Settings dialog in `settingsdialog.py`), recent documents (`recents.py`, and the Manage dialog in `recentsmanager.py`) and theming. |
 | `shared/edi-contract.json` | Single source of truth for menu-command, bridge-method and preference names. |
 | `tests/` | Python tests, including the real-WebEngine tests in `tests/window/test_window.py` and helpers in `tests/mermaid_render.py`. |

@@ -1,6 +1,6 @@
 // The find/replace bar with real keys (docs/find-replace.md).
 //
-// `frontend/search.test.ts` and `frontend/searchPanel.test.ts` cover matching and the
+// `frontend/find/search.test.ts` and `frontend/find/panel.test.ts` cover matching and the
 // panel's handlers. These open the bar with the real shortcut, type into its
 // real input, and read what is painted: the highlight decorations as styled
 // elements in the editor, where the caret and the focus actually are, and
@@ -8,8 +8,8 @@
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
-import { bootApp, settle, waitFor, type BootedApp } from './app'
-import { MOD, caretAfter, press, runs, type } from './edit-helpers'
+import { bootApp, settle, waitFor, type BootedApp } from '../app'
+import { MOD, caretAfter, press, runs, type } from '../edit-helpers'
 
 let app: BootedApp
 

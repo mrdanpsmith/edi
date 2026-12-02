@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
-import { BUILTIN_FORMULAS } from './spreadsheet/formulas/formulas'
-import { buildWelcomeMarkdown } from './welcomeDoc'
+import { BUILTIN_FORMULAS } from '../spreadsheet/formulas/formulas'
+import { buildWelcomeMarkdown } from './welcome'
 
 describe('buildWelcomeMarkdown', () => {
   const welcome = buildWelcomeMarkdown()
 
   // Same shape of regression as `formulaReference.test.ts`: `{{BUILTIN_FUNCTIONS}}`
-  // is a marker in `frontend/docs/welcome.md`, so losing it is silent.
+  // is a marker in `frontend/help/welcome.md`, so losing it is silent.
   it('fills every placeholder, so no template marker reaches the reader', () => {
     expect(welcome).not.toContain('{{')
   })

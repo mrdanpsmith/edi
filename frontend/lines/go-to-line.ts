@@ -3,10 +3,10 @@ import { EditorView as CMEditorView } from '@codemirror/view'
 import { NodeSelection, TextSelection } from 'prosemirror-state'
 import type { EditorView } from 'prosemirror-view'
 
-import { blockModeFor, commitSourceMode, enterSourceMode, modeFor } from './block-modes'
-import { documentFormat } from './documentFormat'
-import { markdownWithSpans } from './editor'
-import { flashNodes } from './lineFlash'
+import { blockModeFor, commitSourceMode, enterSourceMode, modeFor } from '../block-modes'
+import { documentFormat } from '../documentFormat'
+import { markdownWithSpans } from '../editor'
+import { flashNodes } from './flash'
 import {
   buildLineMap,
   codeLineShift,
@@ -19,10 +19,10 @@ import {
   textblockLinePos,
   type LineMap,
   type LineSpan,
-} from './sourceLines'
+} from './source-lines'
 
 /**
- * Go to Line and Copy Line Reference: the editor side of `frontend/sourceLines.ts`.
+ * Go to Line and Copy Line Reference: the editor side of `frontend/lines/source-lines.ts`.
  * See docs/line-numbers.md.
  */
 

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { TextSelection } from 'prosemirror-state'
-import { createBlockEditor, type BlockEditor } from './editor'
-import { SearchPanel } from './searchPanel'
+import { createBlockEditor, type BlockEditor } from '../editor'
+import { SearchPanel } from './panel'
 
 beforeEach(() => {
   document.body.innerHTML = ''

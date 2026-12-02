@@ -1,7 +1,7 @@
 # Find and replace
 
-`frontend/search.ts` is the ProseMirror plugin and pure matching layer.
-`frontend/searchPanel.ts` is the `#edi-search-bar` UI.
+`frontend/find/search.ts` is the ProseMirror plugin and pure matching layer.
+`frontend/find/panel.ts` is the `#edi-search-bar` UI.
 
 ## What is searched
 

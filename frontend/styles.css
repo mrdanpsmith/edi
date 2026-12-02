@@ -1,7 +1,7 @@
 @import './styles/base.css';
 @import './styles/tabbar.css';
 @import './styles/toolbar.css';
-@import './styles/find-bar.css';
+@import './find/find-bar.css';
 @import './styles/tabs.css';
 @import './styles/workspace.css';
 @import './styles/home.css';

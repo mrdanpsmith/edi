@@ -1,17 +1,17 @@
 // Go to Line and Copy Line Reference (docs/line-numbers.md), with the real
 // dialog, real keys, real CodeMirror and the real source mode.
 //
-// `frontend/sourceLines.test.ts` covers the line arithmetic. These check where the
+// `frontend/lines/source-lines.test.ts` covers the line arithmetic. These check where the
 // caret and the focus actually end up, and that going to a line and copying
 // its reference give back the same line.
 
 import { EditorView as CMEditorView } from '@codemirror/view'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { bootApp, settle, waitFor, type BootedApp } from './app'
-import { MOD, caretAfter, contextMenuItem, press, type } from './edit-helpers'
-import { BLOCK_MODE_SOURCE_CLASS } from '../../block-modes'
-import { LINE_FLASH_CLASS } from '../../lineFlash'
-import { getActive } from '../../state'
+import { bootApp, settle, waitFor, type BootedApp } from '../app'
+import { MOD, caretAfter, contextMenuItem, press, type } from '../edit-helpers'
+import { BLOCK_MODE_SOURCE_CLASS } from '../../../block-modes'
+import { LINE_FLASH_CLASS } from '../../../lines/flash'
+import { getActive } from '../../../state'
 
 const PATH = '/docs/review.md'
 

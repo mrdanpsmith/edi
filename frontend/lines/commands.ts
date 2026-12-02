@@ -1,9 +1,9 @@
-import type { AppContext } from './appContext'
-import { copyText } from './clipboard'
-import { goToLines, lineMapFor, selectedLines } from './goToLine'
-import { formatLineReference, parseLineReference } from './sourceLines'
-import { getActiveDocument, type SessionMeta } from './state'
-import { promptForLine } from './urlDialog'
+import type { AppContext } from '../appContext'
+import { copyText } from '../clipboard'
+import { goToLines, lineMapFor, selectedLines } from './go-to-line'
+import { formatLineReference, parseLineReference } from './source-lines'
+import { getActiveDocument, type SessionMeta } from '../state'
+import { promptForLine } from '../urlDialog'
 
 /**
  * The two commands that let a reader and an agent talk about a document by

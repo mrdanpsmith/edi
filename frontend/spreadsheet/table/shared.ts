@@ -5,7 +5,7 @@ import { blockFormMode, blockModeFor, setBlockForm } from '../../block-modes'
 import { listMaskedTokens, isDelimiterRow } from '../pipe-table'
 import { formulaParts, SPREADSHEET_PREFIX, type CellSolution, isFormula } from '../spreadsheet'
 import { fillTextValues, shiftFormulaRefs } from '../series'
-import { getSearchState, searchMatchesInText } from '../../search'
+import { getSearchState, searchMatchesInText } from '../../find/search'
 import {
   setActiveCellHost,
 } from '../cell-formatting'

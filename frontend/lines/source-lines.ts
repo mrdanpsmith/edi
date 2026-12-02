@@ -1,6 +1,6 @@
 import type { Node as ProseNode } from 'prosemirror-model'
 
-import { leafBlockLines } from './markdown'
+import { leafBlockLines } from '../markdown'
 
 /**
  * Line numbers of the file, mapped onto the document and back.
