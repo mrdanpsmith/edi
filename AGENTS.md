@@ -140,9 +140,12 @@ the container-specific quirks are in [docs/development.md](docs/development.md).
 
 | Path | Contents |
 | --- | --- |
-| `frontend/` | TypeScript frontend; `entry.ts` is the page entry point and `main.ts` owns `init` plus the app shell. Its browser tests and the window-test harness are in `frontend/tests/`. |
-| `backend/` | Python shell, bridge, menus, file IO, execution and preferences. Its tests, including the real-WebEngine tests in `backend/tests/window/`, are in `backend/tests/`. |
+| `frontend/` | The TypeScript page, one folder per feature; it boots from `frontend/app/entry.ts`. Unit tests sit beside their modules; browser tests and the window-test harness are in `frontend/tests/`. |
+| `backend/` | The Python shell, one package per job. Its tests, including the real-WebEngine tests in `backend/tests/window/`, are in `backend/tests/`. |
 | `shared/edi-contract.json` | Cross-language names and preference defaults. |
-| `scripts/` | Setup, build, packaging and release scripts. |
+| `scripts/` | Setup, build, packaging and release scripts, with their tests in `scripts/tests/`. |
 | `pm/` | Product specification and design history. |
 | `docs/` | Detailed developer documentation. |
+
+What each feature folder owns is in the repository map in
+[docs/architecture.md](docs/architecture.md).

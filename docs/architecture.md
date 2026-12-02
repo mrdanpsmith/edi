@@ -214,33 +214,20 @@ bridge methods and preference defaults are declared in
 
 ## Repository map
 
+The tree is grouped by feature, so a folder's name says what it owns. Each
+side has one folder per feature and keeps its tests to itself.
+
 | Path | Contents |
 | --- | --- |
-| `frontend/` | TypeScript frontend. `entry.ts` is the page entry point; `main.ts` boots from `init(roots)`; `node/` holds node views; `tests/` holds the browser tests and the window-test harness. |
-| `frontend/app/app-context.ts` | The shared `AppContext`, roots and app-chrome updates (title, status, menu state). |
-| `frontend/documents/file-controller.ts` | File lifecycle: open, save, rename or move, move to Trash, revert, version history, import and export. |
-| `frontend/documents/relink.ts` | Rebases a moved document's relative images, links and link definitions so they still name the same files. A reference that names nothing at the old location is left as written. |
-| `frontend/app/edit-controller.ts` | Clipboard, paste, select-all and menu undo/redo. |
-| `frontend/app/context-menu-controller.ts` | Document, input, source-editor and block context menus. |
-| `frontend/app/zoom-controller.ts` | Document zoom commands, wheel handling and the status indicator. |
-| `frontend/editor/editor.ts` | Builds the ProseMirror editor. |
-| `frontend/lines/source-lines.ts`, `frontend/lines/go-to-line.ts`, `frontend/lines/commands.ts` | File line numbers mapped onto the document and back, for Go to Line and Copy Line Reference; see [line-numbers.md](line-numbers.md). |
-| `frontend/code/delete.ts`, `frontend/code/mouse.ts` | Selecting and deleting code blocks from the keyboard, and the frame press and drags across them; see [code-blocks.md](code-blocks.md). |
-| `frontend/styles.css` | Application stylesheet entry; imports the component sheets in cascade order. Each sheet lives beside its feature (`frontend/mermaid/mermaid.css`); the app-wide ones (`base`, `tabs`, `toolbar`, `dialogs`, …) are in `frontend/app/styles/`. |
-| `frontend/help/` | The Edi Guide and the Welcome document: their Markdown and the code that opens them. |
-| `backend/` | Python shell: `main.py` and `bridge.py`, then one package per job: `shell/` (the window, menus, dialogs, About and Settings, printing, theming), `documents/` (file IO, watching, recents, the session), `history/` (saved versions and recovery), `running/` (code blocks and their approval) and `settings/` (preferences and updates). |
-| `backend/tests/` | Python tests, by package, with the real-WebEngine tests and their helpers in `backend/tests/window/`. |
-| `shared/edi-contract.json` | Single source of truth for menu-command, bridge-method and preference names. |
-| `index.html` | The page, at the root because Vite's project root is where `index.html` is. |
-| `scripts/` | Developer, build, packaging and release scripts. |
+| `frontend/` | The page, in TypeScript. `app/` boots it (`entry.ts`, then `main.ts`) and owns the app chrome: tabs, toolbar, menus, dialogs, zoom and the launcher. `shell/` is the page's side of the bridge, `documents/` the file lifecycle, `markdown/` the document model and its Markdown parser and serializer, and `editor/` the ProseMirror editor and its block controls. Then one folder per kind of content or tool: `code/`, `mermaid/`, `spreadsheet/`, `encryption/`, `lines/` (Go to Line), `find/` and `help/`. Each feature's stylesheet sits beside it; `styles.css` imports them in cascade order. |
+| `frontend/tests/` | The browser tests, by feature, their shared helpers, and the window-test harness. Unit tests sit beside their modules as `*.test.ts`. |
+| `backend/` | The Python shell. `main.py` starts it and `bridge.py` is the Python side of the bridge, with one package per job: `shell/` (the window, menus, dialogs, printing and theming), `documents/` (file IO, watching, recents and the session), `history/` (saved versions and recovery), `running/` (code blocks and their approval) and `settings/` (preferences and updates). |
+| `backend/tests/` | Python tests, one folder per package. The real-WebEngine tests are in `backend/tests/window/` and share one session window, because each `MainWindow` is a full WebEngine page. |
+| `shared/edi-contract.json` | The menu-command, bridge-method and preference names, and the preference defaults. |
+| `index.html` | The page. It sits at the root because Vite's project root is wherever `index.html` is. |
+| `scripts/` | Developer, build, packaging and release scripts. Their tests, and the docs-path check, are in `scripts/tests/`. |
 | `pm/` | Product specification and design history. |
 | `docs/` | These developer documents. |
-
-Frontend unit tests live beside their modules as `frontend/**/*.test.ts`. Python tests
-are `backend/tests/**/test_*.py`, and the tests of the release scripts and docs
-are in `scripts/tests/`; the real-engine Mermaid tests share the session window
-because each `MainWindow` is a full WebEngine page and the suite deliberately
-keeps the number of pages small.
 
 ## Build outputs
 

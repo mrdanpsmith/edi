@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from backend.tests.window.mermaid_render import _pump_until, _wait
+from backend.tests.window.mermaid_render import _pump_until
 
 
 def _run_prompt(window, timeout=5):
@@ -44,17 +44,3 @@ BAND_SELECTOR = (
     ":not(.encrypted-block-reveal-editor *):hover::before"
 )
 BAND_SELECTOR_JS = json.dumps(BAND_SELECTOR)
-
-
-
-
-def _dialog_button(window, label):
-    return _wait(
-        window,
-        """(() => {
-          const btn = [...document.querySelectorAll('.edi-dialog-actions button')]
-            .find((b) => b.textContent.trim() === %s);
-          return { found: !!btn };
-        })()""" % json.dumps(label),
-        lambda d: d.get("found") is True,
-        timeout=10)

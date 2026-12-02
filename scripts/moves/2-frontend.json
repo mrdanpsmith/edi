@@ -1,8 +1,0 @@
-{
-  "moves": [
-    ["src", "frontend"],
-    ["src/test-setup.ts", "frontend/tests/unit-setup.ts"],
-    ["tests/browser", "frontend/tests/browser"],
-    ["tests/harness", "frontend/tests/harness"]
-  ]
-}
