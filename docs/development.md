@@ -34,7 +34,7 @@ it is not the app.
 | `npm run coverage` | Frontend unit tests with the Cobertura and HTML coverage reports. |
 | `npm run test:browser` | Browser-mode tests in headless Chromium (see [Browser tests](#browser-tests)). Not part of `npm run check`. |
 | `npm run dupcheck` | `jscpd .` at the 5% threshold in `.jscpd.json`. It scans Python and scripts too, not just `src/`. |
-| `npm run audit` | `scripts/audit.mjs` (needs network): npm's audit at `high`. See [The npm audit gate](#the-npm-audit-gate). The Vitest toolchain is pinned to patched 4.1.11, so do not drift below it. `package.json` `overrides` forces `minimatch ^11.0.3` (GHSA-g3hv-75wg-m249) under ESLint, whose releases still ask for `^10`; drop it once they don't. |
+| `npm run audit` | `scripts/audit.mjs` (needs network): npm's audit at `high`. See [The npm audit gate](#the-npm-audit-gate). The Vitest toolchain is pinned to patched 4.1.11, so do not drift below it. `package.json` `overrides` forces `minimatch ^11.0.10` (GHSA-g3hv-75wg-m249, and GHSA-cf2h-pxjq-68xw in 11.0.0–11.0.6) under ESLint, whose releases still ask for `^10`; drop it once they don't. |
 | `.venv/bin/pytest tests/` | Python tests (needs `npm run build:test`; see below). |
 | `./scripts/version.sh check` | Version agreement plus the Python-pin guard (pins only in `requirements*.txt`). |
 
