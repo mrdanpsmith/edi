@@ -552,7 +552,7 @@ class Bridge(QObject):
         """Which of ``paths`` exist, for moving the document at ``documentPath``.
 
         A move rebases the document's relative references only where they name
-        something (``src/relink.ts``), and the page cannot look. The answer is
+        something (``frontend/relink.ts``), and the page cannot look. The answer is
         one boolean per path and nothing else: no contents, no kinds, no
         listing. It is given only for a document the page may write, which is
         the only kind a move can start from (``check_rename``); a relative path

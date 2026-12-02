@@ -3,7 +3,7 @@
 A document is untrusted input, and a remote image is a request: its server
 learns when the document was opened, and from what address. So the page loads
 nothing from a site the reader has not allowed. The page shows what a document
-would load and asks (``src/remoteImages.ts``); this module is what holds it to
+would load and asks (``frontend/remoteImages.ts``); this module is what holds it to
 the answer, for every request the web engine makes, whatever started it: an
 ``<img>``, a CSS ``url()``, an image inside a diagram's SVG, or the print view.
 

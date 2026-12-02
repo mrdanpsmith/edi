@@ -11,14 +11,14 @@ it as `path:42` or `path:40-47`. Two Edit commands bridge that:
   reference for the selection, or for the line right-clicked when nothing is
   selected.
 
-`src/sourceLines.ts` is the pure mapping, `src/goToLine.ts` the editor side
-(caret, source mode, scrolling) and `src/lineCommands.ts` the two commands.
-`src/lineFlash.ts` is the brief highlight on what Go to Line landed on.
+`frontend/sourceLines.ts` is the pure mapping, `frontend/goToLine.ts` the editor side
+(caret, source mode, scrolling) and `frontend/lineCommands.ts` the two commands.
+`frontend/lineFlash.ts` is the brief highlight on what Go to Line landed on.
 
 ## What the lines count
 
 Lines are counted in the markdown a save would write: `markdownWithSpans`
-(`src/editor.ts`), which is `proseToMarkdown` with the source record, plus the
+(`frontend/editor.ts`), which is `proseToMarkdown` with the source record, plus the
 `[start, end)` span of each top-level block in the text it wrote. An unedited
 document writes back byte for byte ([architecture.md](architecture.md)), so
 for a clean tab the numbers are the file's. With unsaved changes they count the
@@ -26,7 +26,7 @@ document as it would be saved; the dialog and the copy's status message both
 say so.
 
 A Mermaid file (`.mmd`, `.mermaid`) is bare diagram source on disk, but the
-editor sees it with an opening fence (`src/documentFormat.ts`). The map's
+editor sees it with an opening fence (`frontend/documentFormat.ts`). The map's
 `offset` of 1 takes that line off both directions.
 
 Go to Line commits an open source buffer first (`commitSourceMode`): its edit
@@ -40,7 +40,7 @@ belongs to the block after it, and a line past the end to the last block.
 
 Inside the block, the line belongs to a **leaf**: a paragraph, heading, code
 block, table, diagram, rule or raw block, however deep in lists and quotes.
-`leafBlockLines` (`src/markdown.ts`) parses the block's text again for the
+`leafBlockLines` (`frontend/markdown.ts`) parses the block's text again for the
 parser's leaves and their lines; `leavesOf` pairs them in order with the
 editor's leaves, descending the same containers (`bullet_list`,
 `ordered_list`, `list_item`, `blockquote`). The two sequences agree because
@@ -86,7 +86,7 @@ shell enables it with Copy File Path (`canCopyPath`).
 
 Both commands are page commands in the Edit menu, so their `QAction`s carry no
 shortcut (see the module docstring of `backend/menubar.py`). The page takes Go to
-Line's keys in the **capture phase** (`onLineKey` in `src/main.ts`), as it does
+Line's keys in the **capture phase** (`onLineKey` in `frontend/main.ts`), as it does
 `Ctrl+A`: inside a code block CodeMirror binds `Mod-l` to "select line", and the
 dialog opens on that CodeMirror's selection. `Ctrl+G` is the Windows and Linux
 convention for Go to Line; on macOS it is the Control key, and `Cmd+G` is left
@@ -102,9 +102,9 @@ a copy gives the focus back to where it was.
 
 ## Tests
 
-- `src/sourceLines.test.ts`: spans, leaves inside lists, fences, tables,
+- `frontend/sourceLines.test.ts`: spans, leaves inside lists, fences, tables,
   Mermaid files, the reverse mapping and the reference syntax.
-- `tests/browser/go-to-line.browser.test.ts`: the real dialog and keys, the
+- `frontend/tests/browser/go-to-line.browser.test.ts`: the real dialog and keys, the
   caret in prose, CodeMirror and source mode, a clean file after visiting a
   diagram and a table, copying from the dialog and the context menu, and a
   round trip: going to each line and copying its reference gives that line

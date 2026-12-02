@@ -101,7 +101,7 @@ class AppActions(QObject):
         """Store a preference the page applies, then tell the page.
 
         The page adopts it without writing it back (``adoptPreference`` in
-        ``src/preferences.ts``), so the store has one writer per change.
+        ``frontend/preferences.ts``), so the store has one writer per change.
         """
         self._window.set_preference(name, value)
         self._window.push_event(

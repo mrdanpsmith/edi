@@ -1,6 +1,6 @@
 # Block modes
 
-`src/block-modes.ts` owns every "this block is being viewed or edited
+`frontend/block-modes.ts` owns every "this block is being viewed or edited
 differently" mechanism in the app, and there is exactly one of it.
 
 ## One record, two axes
@@ -46,7 +46,7 @@ pins the gesture that found it.
 
 The one exception is a table's text ⇄ sheet **form**. It is per-block, not
 exclusive, and it outlives a visit, so it stays the session-only `_plain`
-document attribute (`tableFormOf`/`setTableForm` in `src/node/table.ts`).
+document attribute (`tableFormOf`/`setTableForm` in `frontend/node/table.ts`).
 
 ## Transitions
 
@@ -67,7 +67,7 @@ into `BLOCK_MODE_HANDLERS`; `block-modes.ts` does not import it.
 ## One cluster per top-level block
 
 The cluster sits at the block's right edge and is revealed by one rule in
-`src/styles/block-controls.css`.
+`frontend/styles/block-controls.css`.
 
 `attachBlockControls(node, view, getPos, actions)` generates the mode buttons
 and takes the block's own actions. A button reads its position from `getPos()`
@@ -80,7 +80,7 @@ A block's own controls go in the cluster too. That is how a code block's
 control absolutely positioned in the *same corner* as the cluster, reserving
 `padding-right` on the source to keep off the code.
 
-`src/node/execblock.ts` contributes the copy now (`copyButton`, one plain
+`frontend/node/execblock.ts` contributes the copy now (`copyButton`, one plain
 button). It carries **no** look of its own; `.block-control` styles it. A
 second border around one button was what it had before, and a second set of
 metrics with it, so it stood 3px taller than its neighbour and made the row
@@ -146,7 +146,7 @@ the caret on load would let an HTML comment under the title swallow `Ctrl+A`
 and Edit → Select All.
 
 `Ctrl+A` and Edit → Select All are one command (`editSelectAll` in
-`src/editController.ts`; the key is taken in the capture phase in `main.ts`). It
+`frontend/editController.ts`; the key is taken in the capture phase in `main.ts`). It
 acts on what has focus: a CodeMirror selects its own text, a live sheet its cells,
 an open encrypted block its reveal, and otherwise the whole document.
 
@@ -184,14 +184,14 @@ Both dimensions are load-bearing:
   from the row.
 
 The pill being inert at rest is the other half of the rule: an invisible
-control must not be pressable. `src/press.ts` answers a press on the strip that
+control must not be pressable. `frontend/press.ts` answers a press on the strip that
 is not on a button as `space`, so a press where a button would be before it is
 shown is a caret beside the block, exactly like the page past the margin.
 Beside a line of prose that caret is at the end of the line pressed beside,
 the mirror of a press in the left gutter (`pressBesideLine`). Left to
 ProseMirror, the strip is a non-editable box inside the block, and the
 browser put the caret at the start of the *next* block
-(`tests/browser/block-caret.browser.test.ts`).
+(`frontend/tests/browser/block-caret.browser.test.ts`).
 
 `attachBlockControls`'s `mousedown` swallow is scoped to the buttons for the
 same reason: it exists to keep the caret out of a control's own label, and
@@ -235,7 +235,7 @@ or solid outline is on screen does not change the answer.
 
 A revealed encrypted block's inner editor has a gutter of `0`, but its blocks'
 rows still go in the **page's** gutter, in the same column as every other row.
-`src/styles/encrypted.css` does this in two steps:
+`frontend/styles/encrypted.css` does this in two steps:
 
 - `--edi-reveal-inset` (22px) is the distance from an inner block's edge to the
   encrypted block's edge: the reveal's padding and border, then the block's. The
@@ -254,23 +254,23 @@ reveal's frame and half under the outer strip. The gate is
 
 ## The starting caret is never a block selection
 
-`startSelection` in `src/editor.ts` puts a fresh document's caret on its first
+`startSelection` in `frontend/editor.ts` puts a fresh document's caret on its first
 text. A document with no text at all, such as a file of tables or an encrypted
 block holding one table, starts on a gap cursor before its first block.
 ProseMirror's default, `Selection.atStart`, node-selects a leading atom, so such
 a table opened selected.
 
-A press beside a block in a document with no text (`src/press.ts`) answers with
+A press beside a block in a document with no text (`frontend/press.ts`) answers with
 a gap cursor on the pressed side. That press used to do nothing, which left a
 selected table with no way to deselect it. A gap cursor creates no block; typing
 at it does.
 
 A press in the empty page below the document, when its last block is a code
 block, table or diagram, also answers with a gap cursor after that block
-(`attachScrollerCaretFallback` in `src/editor.ts`). Inserting a paragraph there
+(`attachScrollerCaretFallback` in `frontend/editor.ts`). Inserting a paragraph there
 would mark a file dirty on a stray click. `code_block` sets `createGapCursor`
 so a gap cursor may sit beside one, and `Ctrl+Shift+Up` from that gap cursor
-selects the block (`src/selectionExpand.ts`).
+selects the block (`frontend/selectionExpand.ts`).
 
 While a gap cursor sits before the first block, its widget is the editor's first
 child, so `editor.css` gives the block after it the first-child zero margin as
@@ -377,7 +377,7 @@ completion keymap also claims Escape for the ~100ms a completion is merely
 *pending* after each keystroke, so Escape straight after typing did nothing.
 
 A live sheet's grid runs its own ladder (`onGridKeydown` in
-`src/node/tableSheet.ts`): the suggestion list, then the cell edit, then a
+`frontend/node/tableSheet.ts`): the suggestion list, then the cell edit, then a
 pending cut, and the last rung leaves the sheet. Leaving puts the caret beside
 the table (after it, via `caretBeside`) and focuses the editor, as Alt+click
 does; the grid that held focus is torn down with the sheet.

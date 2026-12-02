@@ -10,7 +10,7 @@ RUN npm ci
 
 COPY tsconfig.json vite.config.ts index.html ./
 COPY scripts/ scripts/
-COPY src/ src/
+COPY frontend/ frontend/
 COPY shared/ shared/
 
 # The app bundle only. The window-test harness (`npm run build:harness`) is

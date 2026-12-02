@@ -17,7 +17,7 @@ in [architecture.md](architecture.md), "The document is the file".
 
 Edi parses CommonMark with the GFM extensions (tables, task lists,
 strikethrough, autolinks, footnotes) through `remark-parse` and `remark-gfm`
-(`src/markdown.ts`). What the editor has no model for is kept as the markdown
+(`frontend/markdown.ts`). What the editor has no model for is kept as the markdown
 it was written as: HTML blocks, link and footnote definitions and YAML front
 matter become a `source_block`, inline HTML and footnote references an
 `inline_source` atom.
@@ -29,15 +29,15 @@ writes the suffix only when the id differs from the heading's own slug.
 
 | Syntax | Meaning | Defined in |
 | --- | --- | --- |
-| `==text==` | Highlight (`<mark>`) | `src/remark/highlight.ts` |
-| `^text^` | Superscript | `src/remark/sup.ts` |
-| `~text~` | Subscript (GFM's `~~text~~` stays strikethrough) | `src/remark/sub.ts` |
-| `!masked[…]{label="…"}` | Encrypted field, see [Encrypted fields and blocks](#encrypted-fields-and-blocks) | `src/node/masked.ts` |
-| `:name:` shortcodes | None. The emoji picker inserts the Unicode character, so a file never holds a shortcode Edi has to expand. | `src/emoji.ts` |
+| `==text==` | Highlight (`<mark>`) | `frontend/remark/highlight.ts` |
+| `^text^` | Superscript | `frontend/remark/sup.ts` |
+| `~text~` | Subscript (GFM's `~~text~~` stays strikethrough) | `frontend/remark/sub.ts` |
+| `!masked[…]{label="…"}` | Encrypted field, see [Encrypted fields and blocks](#encrypted-fields-and-blocks) | `frontend/node/masked.ts` |
+| `:name:` shortcodes | None. The emoji picker inserts the Unicode character, so a file never holds a shortcode Edi has to expand. | `frontend/emoji.ts` |
 
 A paired mark closes on a run of the same length as the one that opened it.
 Whether a run can open or close depends on the characters on either side, as
-with `*` emphasis (`src/remark/pairedDelimiter.ts`).
+with `*` emphasis (`frontend/remark/pairedDelimiter.ts`).
 
 A single tilde is subscript in Edi; GitHub renders it as strikethrough.
 `H~2~O` is the usual case and reads correctly in Edi; a document meant for
@@ -49,7 +49,7 @@ A GFM pipe table is a spreadsheet. A cell whose trimmed text starts with `=`
 is a formula and is written raw, without markdown escaping, because it is the
 formula's source. Cells are addressed A1-style: the header row is row 1, so
 the first body row is row 2. The functions, operators and their results are
-listed in [`src/docs/formula-reference.md`](../src/docs/formula-reference.md);
+listed in [`frontend/docs/formula-reference.md`](../src/docs/formula-reference.md);
 for format purposes a function's **name, arity and result** are part of this
 specification.
 
@@ -66,7 +66,7 @@ after the table, separated by one blank line:
 ```
 
 The payload is a JSON object from cell reference to formula
-(`formatTableCarrier` in `src/spreadsheet-util.ts`). On load, a table
+(`formatTableCarrier` in `frontend/spreadsheet-util.ts`). On load, a table
 followed by such a comment gets its formulas back; a reference outside the
 table is skipped, so a resolved table edited elsewhere still opens. Other
 tools show the computed values and hide the comment.
@@ -84,7 +84,7 @@ TAX(amount) = ROUND(amount * 0.2, 2)  # a comment
 A definition is `NAME(params) = expression`, where names and parameters match
 `[A-Za-z_][A-Za-z0-9_]*` and names are case-insensitive. `#` starts a comment
 outside a string literal. Every block in the document contributes to one set
-(`src/formulaDsl.ts`), validated together:
+(`frontend/formulaDsl.ts`), validated together:
 
 - A name that is also a built-in is rejected.
 - A repeated name keeps its first definition.
@@ -105,7 +105,7 @@ document's results without a visible sign. See
 **A field** is inline: `!masked[ENVELOPE]{label="LABEL"}`. The label is
 optional; without one the token is `!masked[ENVELOPE]`. A `"` in the label is
 written as `\"`, and a label may not hold `]`, `}`, `\` or a line break
-(`src/node/masked.ts`).
+(`frontend/node/masked.ts`).
 
 **A block** is a fence tagged `encrypted` holding the envelope of one or more
 top-level blocks' markdown:
@@ -119,7 +119,7 @@ ENVELOPE
 The label drops `"` and backticks, so it fits a fence info string. A `type="…"`
 attribute is still read but no longer written.
 
-**The envelope** is base64 of (`src/crypto.ts`):
+**The envelope** is base64 of (`frontend/crypto.ts`):
 
 | Offset | Size | Field |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ print("hi")
 
 An info-string shebang is moved into the content as the first line on load,
 so the two forms mean the same thing; an edited block is written back as a
-bare fence with the shebang as line one (`src/exec.ts`, `src/markdown.ts`).
+bare fence with the shebang as line one (`frontend/exec.ts`, `frontend/markdown.ts`).
 
 The shebang is split on whitespace, with no quoting (`parse_shebang` in
 `backend/exec.py`). For `env`, leading flags are skipped and the next word is
@@ -173,7 +173,7 @@ bundled Mermaid version, so a Mermaid upgrade is a format change to check.
 
 A `.mmd` or `.mermaid` file holds bare diagram source, with no fence. Edi
 opens it as one diagram block and writes the source back without a fence
-(`src/documentFormat.ts`; [mermaid.md](mermaid.md), "Mermaid files").
+(`frontend/documentFormat.ts`; [mermaid.md](mermaid.md), "Mermaid files").
 
 ## Bytes on disk
 
@@ -181,7 +181,7 @@ A document is UTF-8, read with `utf-8-sig` and universal newlines
 (`backend/files.py`), so the editor only ever sees `\n` and no byte-order mark.
 A save keeps the line ending and BOM of the file it replaces; a new file gets
 the platform's line ending. Opening and saving without an edit writes the
-same bytes; `src/markdown-roundtrip.test.ts` holds the files that must survive
+same bytes; `frontend/markdown-roundtrip.test.ts` holds the files that must survive
 that.
 
 Edi writes nothing beside a document. Version history lives in Edi's app-data
@@ -209,5 +209,5 @@ Within 1.x a change may only add, and what it adds must degrade in an older
   ships, since it can change what a `mermaid` block accepts.
 
 Every change to this page comes with a fixture in
-`src/markdown-roundtrip.test.ts` that opens and saves the construct byte for
+`frontend/markdown-roundtrip.test.ts` that opens and saves the construct byte for
 byte.

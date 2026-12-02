@@ -32,9 +32,9 @@ from typing import Any
 from PySide6.QtCore import QSettings
 
 #: Every preference, its default, and how a stored value is read back.
-#: Defaults must match ``DEFAULT_PREFERENCES`` in ``src/preferences.ts``; the
+#: Defaults must match ``DEFAULT_PREFERENCES`` in ``frontend/preferences.ts``; the
 #: frontend is the source of truth for what a *valid* value is (the zoom ladder
-#: in ``src/zoom.ts`` in particular), so nothing here clamps — an out-of-range
+#: in ``frontend/zoom.ts`` in particular), so nothing here clamps — an out-of-range
 #: level is stored as asked for and clamped on the way in to the editor.
 DEFAULTS: dict[str, Any] = {
     "zoomFactor": 1.0,

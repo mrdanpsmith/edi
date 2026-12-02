@@ -13,19 +13,19 @@ or footnote definition) is a `code_block` with `raw: true`, so it is shown,
 selected and edited exactly as a fenced block is, keys and mouse included. It
 stays that until Edi renders HTML.
 
-- **On disk it is its text.** `rawCodeBlock` (`src/markdown.ts`) builds it from
+- **On disk it is its text.** `rawCodeBlock` (`frontend/markdown.ts`) builds it from
   the parse, and the serializer writes a raw block's text with no fences, so a
-  file saves byte for byte (`src/markdown-roundtrip.test.ts`).
+  file saves byte for byte (`frontend/markdown-roundtrip.test.ts`).
 - **It is highlighted by what it holds**: `language` is `html`, `yaml` (front
   matter) or `markdown` (definitions), from `rawBlockLanguage` in
-  `src/schema.ts`. The badge names it instead of the grammar (`rawBlockLabel`:
+  `frontend/schema.ts`. The badge names it instead of the grammar (`rawBlockLabel`:
   "HTML", "Front matter", "Link definition", "Footnote", else "Markdown").
 - **It has one state**: no Source form (it would be the same text), so no Source
-  button and Alt+click does nothing (`isSourceOnly` in `src/block-modes.ts`). It
+  button and Alt+click does nothing (`isSourceOnly` in `frontend/block-modes.ts`). It
   is never run, whatever its first line.
 - Backspace at its start turns it into paragraphs, as for any code block.
 - Moving a document rebases the relative references in its text
-  (`src/relink.ts`), as for a link.
+  (`frontend/relink.ts`), as for a link.
 - The clipboard's HTML marks it `pre[data-raw]`, so it pastes back raw.
   `[data-source-block]`, the form older builds wrote, is read as raw too.
 
@@ -44,7 +44,7 @@ carrier, is taken with its table before raw HTML is looked at.
 
 ## Two renderers, one node
 
-`RunnableBlockNodeView` (`src/node/execblock.ts`) draws every Visual code block
+`RunnableBlockNodeView` (`frontend/node/execblock.ts`) draws every Visual code block
 in one of two ways:
 
 | The block resolves to | Renderer | Its text is |
@@ -52,10 +52,10 @@ in one of two ways:
 | a grammar, from its language tag or else its shebang | an embedded CodeMirror (`createCodeEditor`) | CodeMirror's, mirrored into the node by `commitEditorText` |
 | nothing | a `<pre><code>` that is ProseMirror's own `contentDOM` | ProseMirror's, edited natively |
 
-`codeLanguageLabel` (`src/codeLanguages.ts`) is the one answer to "which
+`codeLanguageLabel` (`frontend/codeLanguages.ts`) is the one answer to "which
 grammar". It builds nothing, so the node view can ask it on every keystroke;
 `codeLanguageFor` builds the grammar from its label, and `isCodeEditorBlock`
-(`src/selectionExpand.ts`) asks the same function, so the selection rules and
+(`frontend/selectionExpand.ts`) asks the same function, so the selection rules and
 the renderer cannot disagree about which blocks are CodeMirror. It looks names
 up as **own keys only**: a shebang naming `constructor` must not find
 `Object.prototype`'s.
@@ -89,7 +89,7 @@ undo still has the edits.
 
 A line that is only ```` ``` ````, optionally with an info string, becomes a
 code block on space (the `fenceRule` input rule) or on Enter
-(`blockStartKeymap`), both in `src/blockstart.ts`. A fence followed by text on
+(`blockStartKeymap`), both in `frontend/blockstart.ts`. A fence followed by text on
 the same line is prose and declines.
 
 - **The caret goes to the end of the new block's text.** For a language fence
@@ -111,7 +111,7 @@ parsed markdown (`pasteAsMarkdown`) or parsed HTML, spliced in open at depth 1.
 Inside a code block that splice would merge the first line into the code and
 put the rest after the block, so code blocks are answered before it.
 
-`pasteIntoCode` (`src/paste.ts`) answers first on every route (Edit → Paste
+`pasteIntoCode` (`frontend/paste.ts`) answers first on every route (Edit → Paste
 in `editController.ts`, Paste as Markdown, and the URL-linking `handlePaste`):
 when the selection is wholly inside one code block, the clipboard's characters
 go in as text, line endings normalised to `\n`, nothing linked or parsed. Edit →
@@ -134,7 +134,7 @@ it), so it gets two rules of its own:
    text); so does a press on its frame or a drag across it (see below). A delete
    key never selects the block it is pressed inside.
 
-`codeBlockDeleteKeymap` (`src/codeBlockDelete.ts`) sits before `baseKeymap`:
+`codeBlockDeleteKeymap` (`frontend/codeBlockDelete.ts`) sits before `baseKeymap`:
 
 | Caret | Key | Result |
 | --- | --- | --- |
@@ -189,7 +189,7 @@ exactly as `content`. These are not frame:
 - the run output and formula diagnostics, whose text a reader selects to copy.
 
 **A drag treats the block as one thing** (`codeBlockMousePlugin`,
-`src/codeBlockMouse.ts`), in both directions:
+`frontend/codeBlockMouse.ts`), in both directions:
 
 1. *Into the block from the text.* Chromium does not carry a drag's selection
    from the outer contenteditable into CodeMirror's nested one, so on its own
@@ -226,7 +226,7 @@ its start, so it must reach the page, and a line that has not ended yet must
 show. Windows has no pty, so both streams are pipes there and most tools print
 without color.
 
-**The page draws a terminal screen** (`src/terminal.ts`). `TerminalScreen`
+**The page draws a terminal screen** (`frontend/terminal.ts`). `TerminalScreen`
 reads the text, escape sequences included, into lines of styled cells:
 
 - SGR sets color and attributes: the 16 colors (CSS variables `--term-0` …
@@ -261,13 +261,13 @@ extend into the highlighted block it sits in and select the whole block.
 
 Copying that selection cannot go through the editor, whose selection is still
 wherever it was before the drag. `runOutputSelectionText`
-(`src/runOutputSelection.ts`) answers when both ends of the browser selection
+(`frontend/runOutputSelection.ts`) answers when both ends of the browser selection
 are in one output, and Copy (`Ctrl+C`, Edit → Copy, the context menu), Copy as
 Markdown and "is anything selected" ask it before the editor; Cut does nothing
 there, and the context menu disables it.
 
 **A right-click in the output opens the context menu without moving focus**
-(`preserveFocus`, `onContextMenu` in `src/main.ts`), as one in a spreadsheet
+(`preserveFocus`, `onContextMenu` in `frontend/main.ts`), as one in a spreadsheet
 cell's input does. The menu otherwise takes focus and hands it back when an item
 is picked, and the editor getting focus back writes its own selection into the
 page: the reader's selection goes, and QtWebEngine scrolls to the editor's caret,
@@ -275,7 +275,7 @@ which is usually the top of the document. Chromium does not scroll there, so the
 window test covers it
 (`test_copying_run_output_from_the_context_menu_keeps_the_view_and_the_selection`).
 
-**A finished run is kept with its tab** (`src/runResults.ts`). Switching tabs
+**A finished run is kept with its tab** (`frontend/runResults.ts`). Switching tabs
 swaps the editor state, which rebuilds every node view, and the output lived only
 in the view. So a run, when it ends, is recorded in plugin state: its raw output
 (escape sequences included), its status lines, whether it failed, and the code it
@@ -294,15 +294,15 @@ and its output is not kept.
 
 | Behaviour | Unit (jsdom) | Real input (`npm run test:browser`) |
 | --- | --- | --- |
-| Paste into a code block | `src/paste.test.ts` | — |
-| Typing a fence and a shebang | `src/blockstart.test.ts` | `tests/browser/edit-blocks.browser.test.ts` |
-| Renderer switch and caret handoff | — | `tests/browser/edit-blocks.browser.test.ts` |
-| Backspace / Delete / Esc | `src/codeBlockDelete.test.ts` | `tests/browser/edit-blocks.browser.test.ts` (`code block keys`) |
-| Raw blocks and raw inline code: parse, serialize, paste | `src/markdown.test.ts`, `src/schema.test.ts` | `tests/browser/code-block-keys.browser.test.ts`, `tests/browser/code-block-mouse.browser.test.ts` (`raw block`) |
-| Frame press and drags | — | `tests/browser/code-block-mouse.browser.test.ts` |
-| Run output: colors, `\r` and cursor moves, the error mark | `src/terminal.test.ts`, `src/runnable-block.test.ts` | — (the run's terminal: `tests/test_exec.py`) |
-| Selecting and copying run output | `src/runOutputSelection.test.ts` | `tests/browser/run-output.browser.test.ts`; the scroll in QtWebEngine: `tests/window/test_window.py` |
-| Run output kept across a tab switch | `src/runnable-block.test.ts` (`a finished run kept with its tab`) | — |
+| Paste into a code block | `frontend/paste.test.ts` | — |
+| Typing a fence and a shebang | `frontend/blockstart.test.ts` | `frontend/tests/browser/edit-blocks.browser.test.ts` |
+| Renderer switch and caret handoff | — | `frontend/tests/browser/edit-blocks.browser.test.ts` |
+| Backspace / Delete / Esc | `frontend/codeBlockDelete.test.ts` | `frontend/tests/browser/edit-blocks.browser.test.ts` (`code block keys`) |
+| Raw blocks and raw inline code: parse, serialize, paste | `frontend/markdown.test.ts`, `frontend/schema.test.ts` | `frontend/tests/browser/code-block-keys.browser.test.ts`, `frontend/tests/browser/code-block-mouse.browser.test.ts` (`raw block`) |
+| Frame press and drags | — | `frontend/tests/browser/code-block-mouse.browser.test.ts` |
+| Run output: colors, `\r` and cursor moves, the error mark | `frontend/terminal.test.ts`, `frontend/runnable-block.test.ts` | — (the run's terminal: `tests/test_exec.py`) |
+| Selecting and copying run output | `frontend/runOutputSelection.test.ts` | `frontend/tests/browser/run-output.browser.test.ts`; the scroll in QtWebEngine: `tests/window/test_window.py` |
+| Run output kept across a tab switch | `frontend/runnable-block.test.ts` (`a finished run kept with its tab`) | — |
 
 The focus, caret and pointer behaviour only exists with real layout and input,
 which is why most of it is tested in the browser project and not in jsdom. A

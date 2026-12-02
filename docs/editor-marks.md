@@ -1,6 +1,6 @@
 # Inline marks
 
-`src/markExit.ts` owns one rule:
+`frontend/markExit.ts` owns one rule:
 
 > A mark ends at its closing delimiter or when you walk out of it with an
 > arrow key. Both are about the *next* character, never about the text already
@@ -9,7 +9,7 @@
 `**bold** and more` is a sentence with two bold words in it, not a bold block.
 Neither the delimiter path nor the arrow path touches the document:
 
-- `stopMarking` (wrapped onto every inline input rule in `src/editor.ts`)
+- `stopMarking` (wrapped onto every inline input rule in `frontend/editor.ts`)
   writes `storedMarks`;
 - `markExitPlugin` does the same for `ArrowRight`/`ArrowLeft`.
 
@@ -18,15 +18,15 @@ opening delimiter's own marks plus its mark, so `` `x` `` typed inside bold is
 bold code, not a hole in the bold.
 
 This started as a code-span rule and was generalized. The tests are in
-`src/markExit.test.ts`, and the same paths typed with real keys are in
-`tests/browser/edit-marks.browser.test.ts`.
+`frontend/markExit.test.ts`, and the same paths typed with real keys are in
+`frontend/tests/browser/edit-marks.browser.test.ts`.
 
 ## Typed spaces
 
-The editor is `white-space: normal` (see `src/styles/editor.css`), so Blink
+The editor is `white-space: normal` (see `frontend/styles/editor.css`), so Blink
 types a space that would collapse (end of line, edge of an inline element) as
 U+00A0, and ProseMirror keeps it. Two known consequences are pinned as
-`it.fails` in `tests/browser/edit-whitespace.browser.test.ts`: a U+00A0 after an
+`it.fails` in `frontend/tests/browser/edit-whitespace.browser.test.ts`: a U+00A0 after an
 inline span reaches the saved markdown, and a mark toggled right after a space
 (`a `, `Mod+B`, `bold`) takes the space into the mark (`a** bold**`, which is
 not strong emphasis on reload).
@@ -97,7 +97,7 @@ groups already exclude their own character.
 `Ctrl+Alt+C` (`Alt-Mod-c` in `formattingKeymap`) is the only keyboard shortcut
 for inline code. `formattingKeymap` also has `Mod-b`/`Mod-i`.
 
-`Mod-Shift-C` is **copy selection as Markdown** in `src/editController.ts`,
+`Mod-Shift-C` is **copy selection as Markdown** in `frontend/editController.ts`,
 not a formatting toggle. Copy file path is `Ctrl+Alt+Shift+C`, and `Mod-L` and
 `Ctrl-G` are Go to Line ([line-numbers.md](line-numbers.md)). Do not reach for
 any of them when adding an inline-mark shortcut, nor for `Mod-Shift-L`, which

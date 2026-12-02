@@ -3,7 +3,7 @@
 Edi is often the reader of files that an agent or another tool writes, and those
 files change while Edi has them open. Edi notices such a change, keeps it out
 of reach of an accidental save, and lets the reader choose what to keep. The
-backend is `backend/watcher.py`; the page is `src/diskChanges.ts`.
+backend is `backend/watcher.py`; the page is `frontend/diskChanges.ts`.
 
 ## What Edi knows about a file
 
@@ -136,7 +136,7 @@ will write it again, with a Dismiss button.
 
 **A deleted file that comes back**, typically from switching to a branch
 without it and back, is settled straight away, whether its tab is in view or
-not (`restored` in `src/diskChanges.ts`). The page reads it: back exactly as
+not (`restored` in `frontend/diskChanges.ts`). The page reads it: back exactly as
 the base, the deletion is forgotten. The bar and marker go, unsaved edits stay,
 and the status bar says "… is back on disk". Back different, it is handled like
 any other change: a reload, or the bar if there are unsaved edits.
@@ -168,7 +168,7 @@ nothing; the bar is where decisions are made.
   deleted), and a note in the status bar while that tab is in view: "Changed on
   disk at 14:32", or "… (3 changes)" when several arrived before it was
   dismissed.
-- **Where it lives.** It's `SessionMeta.diskNote` in `src/state.ts`, so the
+- **Where it lives.** It's `SessionMeta.diskNote` in `frontend/state.ts`, so the
   tab strip draws it on its own.
 - **When it clears.** The reader is evidently done with it when any of these
   happens, so a document that's only read, never edited, doesn't keep a stale
@@ -188,7 +188,7 @@ does not clear the marker it has just earned.
 
 Only the markdown file is watched; the images it references are not. Changed
 images are picked up by **File › Revert**: it bumps a reload generation
-(`bumpImageReload` in `src/image.ts`), which the resolver appends to every
+(`bumpImageReload` in `frontend/image.ts`), which the resolver appends to every
 `file://` image URL as `?edi-reload=N`, and re-resolves the rendered images.
 Without the new URL, the engine's image cache keeps serving the old pixels for
 the same `file://` URL.

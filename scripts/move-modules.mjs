@@ -13,8 +13,15 @@
  * `foo.test.ts` (and `foo.view.test.ts` and the like) to `bar.test.ts`, unless
  * the table moves them itself.
  *
- *   node scripts/move-modules.mjs <table.json>           report only
- *   node scripts/move-modules.mjs <table.json> --apply   move and rewrite
+ *   node scripts/move-modules.mjs <table.json>                  report only
+ *   node scripts/move-modules.mjs <table.json> --apply          move and rewrite
+ *   node scripts/move-modules.mjs <table.json> --fix-mentions   after --apply
+ *
+ * `--fix-mentions` replaces each mention of a moved file's old path, in docs
+ * and comments, with its new one: a whole path, never part of a longer one.
+ * The plan, the move tables and this script name old paths on purpose and are
+ * left alone. Mentions of a moved *folder* (`src/node/`) are not file paths,
+ * so they are not touched; they are few and fixed by hand.
  *
  * What it rewrites is only **module specifiers**, read off TypeScript's own
  * syntax tree, never a text search: `import … from`, `export … from`, a bare
@@ -30,10 +37,9 @@
  * rewriting it checks that every changed line holds a rewritten specifier and
  * nothing else changed.
  *
- * It does not rewrite Python imports, which are few and edited by hand, or
- * paths in docs and comments. For those it prints every remaining mention of
- * a moved file's old path (and, for Python, its dotted module name) to fix in
- * the same commit.
+ * It does not rewrite Python imports, which are few and edited by hand. It
+ * prints every remaining mention of a moved file's old path (and, for Python,
+ * its dotted module name), which `--fix-mentions` then rewrites.
  */
 
 import { execFileSync } from 'node:child_process'
@@ -57,15 +63,22 @@ function trackedFiles() {
   return git('ls-files', '-z').split('\0').filter(Boolean)
 }
 
-/** The table's rows, folders expanded and tests paired, as old → new repo paths. */
-function expandMoves(table, tracked) {
+/**
+ * The table's rows, folders expanded and tests paired, as old → new repo paths.
+ * With `moved`, the table has already been applied: rows are read from their
+ * new side, so the mentions of old paths can still be fixed afterwards.
+ */
+function expandMoves(table, tracked, moved = false) {
   const moves = new Map()
   for (const [from, to] of table.moves) {
-    const under = tracked.filter((file) => file.startsWith(`${from}/`))
-    if (tracked.includes(from)) moves.set(from, to)
-    else if (under.length > 0) for (const file of under) moves.set(file, to + file.slice(from.length))
-    else throw new Error(`nothing tracked at ${from}`)
+    const [here, there] = moved ? [to, from] : [from, to]
+    const under = tracked.filter((file) => file.startsWith(`${here}/`))
+    const add = (file, other) => (moved ? moves.set(other, file) : moves.set(file, other))
+    if (tracked.includes(here)) add(here, there)
+    else if (under.length > 0) for (const file of under) add(file, there + file.slice(here.length))
+    else throw new Error(`nothing tracked at ${here}`)
   }
+  if (moved) return moves
   for (const [from, to] of [...moves]) {
     if (!/\.ts$/.test(from) || /\.test\.ts$/.test(from)) continue
     const dir = path.posix.dirname(from)
@@ -197,22 +210,32 @@ function checkOnlySpecifiersChanged(file, before, after, changes) {
   })
 }
 
-/** Remaining mentions of moved files' old paths, for fixing by hand. */
-function leftovers(moves) {
+/** The files that name old paths on purpose: the move's own record. */
+function describesTheMove(file) {
+  return file.startsWith('scripts/moves/') || file === 'scripts/move-modules.mjs' || file === 'docs/plans/restructure.md'
+}
+
+/**
+ * Mentions of moved files' old paths in the tracked files: each old path (and,
+ * for a Python module, its dotted name) with what replaces it. With `fix`,
+ * each mention is replaced in place.
+ */
+function leftovers(moves, fix = false) {
   const needles = []
-  for (const from of moves.keys()) {
-    needles.push(from)
-    if (from.endsWith('.py')) needles.push(from.slice(0, -3).replaceAll('/', '.'))
+  for (const [from, to] of moves) {
+    needles.push([from, to])
+    if (from.endsWith('.py')) needles.push([from.slice(0, -3).replaceAll('/', '.'), to.slice(0, -3).replaceAll('/', '.')])
   }
   // A whole path, not the tail of a longer one (`src/node/table.ts` is not a
   // mention of `node/table.ts`).
-  const patterns = needles.map((needle) => ({
+  const patterns = needles.map(([needle, replacement]) => ({
     needle,
-    pattern: new RegExp(`(^|[^\\w./-])${escapeRegExp(needle)}(?![\\w-])`),
+    replacement,
+    pattern: new RegExp(`(^|[^\\w./-])${escapeRegExp(needle)}(?![\\w-])`, 'g'),
   }))
   const found = []
   for (const file of trackedFiles()) {
-    if (NO_REPORT.has(path.posix.basename(file))) continue
+    if (NO_REPORT.has(path.posix.basename(file)) || describesTheMove(file)) continue
     let text
     try {
       text = readFileSync(path.join(ROOT, file), 'utf8')
@@ -220,23 +243,38 @@ function leftovers(moves) {
       continue // Removed by this move, or not text.
     }
     if (text.includes('\0')) continue
-    text.split('\n').forEach((line, k) => {
-      for (const { needle, pattern } of patterns) {
-        if (line.includes(needle) && pattern.test(line)) found.push(`${file}:${k + 1}: ${needle}`)
+    const lines = text.split('\n')
+    let changed = false
+    lines.forEach((line, k) => {
+      for (const { needle, replacement, pattern } of patterns) {
+        if (!line.includes(needle) || !line.match(pattern)) continue
+        found.push(`${file}:${k + 1}: ${needle}`)
+        if (fix) {
+          line = line.replace(pattern, (_match, before) => before + replacement)
+          changed = true
+        }
       }
+      lines[k] = line
     })
+    if (changed) writeFileSync(path.join(ROOT, file), lines.join('\n'))
   }
   return found
 }
 
 function main() {
   const [tablePath, flag] = process.argv.slice(2)
-  if (!tablePath || (flag && flag !== '--apply')) {
-    console.error('usage: node scripts/move-modules.mjs <table.json> [--apply]')
+  if (!tablePath || (flag && flag !== '--apply' && flag !== '--fix-mentions')) {
+    console.error('usage: node scripts/move-modules.mjs <table.json> [--apply | --fix-mentions]')
     process.exit(2)
   }
-  const apply = flag === '--apply'
   const table = JSON.parse(readFileSync(path.resolve(tablePath), 'utf8'))
+  if (flag === '--fix-mentions') {
+    const fixed = leftovers(expandMoves(table, trackedFiles(), true), true)
+    console.log(`${fixed.length} mentions of old paths rewritten:`)
+    for (const line of fixed) console.log(`  ${line}`)
+    return
+  }
+  const apply = flag === '--apply'
   const { moves, edits } = plan(table)
 
   console.log(`${moves.size} files move:`)

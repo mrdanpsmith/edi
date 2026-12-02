@@ -12,7 +12,7 @@ source/commit rules.
 A kanban drag moves the real card — or the whole column — and the indicator is
 drawn *under* it.
 
-`armDragGroup` in `src/mermaid-edit.ts` (via `armCardDrag` / `armColumnDrag`)
+`armDragGroup` in `frontend/mermaid-edit.ts` (via `armCardDrag` / `armColumnDrag`)
 registers itself with `session.start('drag', …)`. The session is what ends it.
 A render between the press and the first movement takes the drawing the drag is
 measured against *and* the window listeners that move it. A drag that outlived
@@ -251,12 +251,12 @@ platform is a stale frame and will lie.
 **A board is authored from the board, and its chrome is quiet until the pointer
 asks.**
 
-`attachKanbanChrome` in `src/mermaid-edit.ts` builds the whole layer in one
+`attachKanbanChrome` in `frontend/mermaid-edit.ts` builds the whole layer in one
 pass: per real column, a `mermaid-kanban-menu` `⋯` (`<column> column actions`).
 
 All of them share `KANBAN_BUTTON_CLASS` (`mermaid-kanban-btn`). The open menu
 list and every composer are inside `KANBAN_CHROME_CLASS`. Those are the classes
-`src/node/mermaid.ts` `stopEvent` and `blockModePlugin`'s gesture handler
+`frontend/node/mermaid.ts` `stopEvent` and `blockModePlugin`'s gesture handler
 recognise as chrome, so a press or an Alt+click on any of them is the control's
 own and never reaches the diagram under it.
 
@@ -386,7 +386,7 @@ sibling — fails it.
 A board's shape is obvious while you are looking at it and not at all once it
 is a paragraph of source. So the places to add are *drawn*.
 
-`kanbanAuthoringSource` in `src/mermaid-edit.ts`:
+`kanbanAuthoringSource` in `frontend/mermaid-edit.ts`:
 
 - appends a `__edi_slot_c<n>` card to every column;
 - appends a `__edi_slot_n` column to the end;
@@ -700,7 +700,7 @@ the *preview* too, which moved the field, which changed the room measured. The
 pad flipped between two values and every flip scrolled the editor again: in a
 scrolled document the page crept down a few pixels a frame for as long as the
 field was open. For the same reason `place()` adds the preview's `scrollTop` as
-well as its `scrollLeft`. `tests/browser/kanban-compose.browser.test.ts` ("holds
+well as its `scrollLeft`. `frontend/tests/browser/kanban-compose.browser.test.ts` ("holds
 still while it grows…") pins it.
 
 It takes the rect as a *function* when the caller has one
@@ -742,7 +742,7 @@ height, with the field's `min-height` and `height` taken off for the reading, an
 the textarea is built with `rows = 1`. Read inside the field (which is the card's
 height at least) or at a textarea's two-row default, a one-word title measured
 taller than the card and grew it out of the bottom of its column on the first
-keystroke. `tests/browser/kanban-compose.browser.test.ts` pins it.
+keystroke. `frontend/tests/browser/kanban-compose.browser.test.ts` pins it.
 
 **Enter is the commit key and Shift+Enter is refused, not committed.**
 Shift+Enter is how a textarea normally starts a new line, and a mermaid card
@@ -755,7 +755,7 @@ the value the user has.
 **A delete asks first, and says what it is taking.**
 
 Deleting a card or a column runs `promptForKanbanDelete(subject, consequence)`
-in `src/urlDialog.ts`:
+in `frontend/urlDialog.ts`:
 
 - `Cancel`/`Delete`, with Delete in `toolbar-danger`;
 - a note naming what goes and, for a column with cards, how many go with it;
@@ -764,7 +764,7 @@ in `src/urlDialog.ts`:
 It is a dialog rather than a `window.confirm` because a board is the user's
 document and a delete is undoable; the note says so.
 
-`removeKanbanCard` / `removeKanbanColumn` in `src/mermaid-edit.ts` are the pure
+`removeKanbanCard` / `removeKanbanColumn` in `frontend/mermaid-edit.ts` are the pure
 patchers that answer it:
 
 - the first removes one card line;
@@ -812,7 +812,7 @@ editor has always used.
 
 **A new board is `insertKanban` end to end.**
 
-`buildKanbanSource(columns)` (pure, in `src/mermaid-edit.ts`) turns names into a
+`buildKanbanSource(columns)` (pure, in `frontend/mermaid-edit.ts`) turns names into a
 runnable diagram:
 
 ```text
@@ -824,11 +824,11 @@ runnable diagram:
 Unwritable names are dropped, repeats are suffixed ` (2)`, and it returns `''`
 when nothing survives.
 
-`promptForKanbanColumns()` in `src/urlDialog.ts` asks for the names, one per
+`promptForKanbanColumns()` in `frontend/urlDialog.ts` asks for the names, one per
 line. It is a textarea, so plain Enter is a *newline* and Ctrl/Cmd+Enter (or
 Add) confirms.
 
-`insertKanbanSource()` in `src/node/mermaid.ts` does the insert as **one**
+`insertKanbanSource()` in `frontend/node/mermaid.ts` does the insert as **one**
 transaction with the mode already set (`openDiagramEditIn()`, shared with
 `enterDiagramEditMode`), so one undo takes the whole board away.
 
@@ -910,7 +910,7 @@ This was a refusal first, on the belief that a quote was unrepresentable. The
 belief was never tested, and it was wrong. Do not re-derive it from the grammar
 docs.
 
-`src/mermaid-kanban-escaping.test.ts` renders every case through **real**
+`frontend/mermaid-kanban-escaping.test.ts` renders every case through **real**
 mermaid; every other test here mocks `mermaid.render`, which is how the wrong
 belief survived. The label walk in `tests/test_mermaid_templates.py`
 (`-k "label_renames and Kanban"`) walks the escaped spellings through the real

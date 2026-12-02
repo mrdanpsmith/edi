@@ -3,7 +3,7 @@
 Every save of a document records a version of it. **File › Version History…**
 lists them, shows what changed between a version and the document as it is now,
 and restores one. The store is `backend/history.py`; the dialog is
-`src/historyDialog.ts`.
+`frontend/historyDialog.ts`.
 
 ## One git repository per document, kept away from it
 
@@ -197,7 +197,7 @@ never its plaintext.
   the one timeline, against throwaway repositories made with dulwich in
   `tmp_path`.
 - `tests/test_bridge.py` covers the bridge wiring and grants.
-- `src/historyDialog.test.ts` and `src/editor-replacemarkdown.test.ts` cover
+- `frontend/historyDialog.test.ts` and `frontend/editor-replacemarkdown.test.ts` cover
   the page.
 
 ## Clearing one document's history

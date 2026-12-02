@@ -31,7 +31,7 @@ EXEC_TIMEOUT_SECONDS = 30
 TERMINAL_COLUMNS = 80
 TERMINAL_ROWS = 24
 
-# What the output area draws (`src/terminal.ts`): 16, 256 and 24-bit color, and
+# What the output area draws (`frontend/terminal.ts`): 16, 256 and 24-bit color, and
 # the cursor moves progress output uses. It is the run's terminal, so it is
 # described here rather than inherited from the terminal Edi was started from.
 _TERMINAL_ENV = {"TERM": "xterm-256color", "COLORTERM": "truecolor"}
@@ -264,7 +264,7 @@ def run_code_block_streamed(
     written, and tools that color only a terminal (``ls``, ``grep``, test
     runners, progress bars) color their output. Chunks are sent as they are
     read, not a line at a time, with ``\\r`` kept, so a progress line that
-    rewrites itself shows each rewrite; the page draws them (``src/terminal.ts``).
+    rewrites itself shows each rewrite; the page draws them (``frontend/terminal.ts``).
     On Windows there is no pty, so both stream over ordinary pipes instead.
     """
     program, args, env = _resolve_run(shebang)

@@ -8,7 +8,7 @@ tree uncommitted and unbranched; the user reviews and commits them. Do not run
 branch, implement the changes on the current branch and stop.
 
 **Rebuild `dist/` before handing a frontend change over.** After changing
-`src/`, run `npm run build` before asking the user to try it in the real app,
+`frontend/`, run `npm run build` before asking the user to try it in the real app,
 and tell them to restart Edi. `run_edi.py` loads `dist/`, and the browser
 tests don't rebuild it.
 
@@ -109,7 +109,7 @@ real application is `run_edi.py`.
 
 - `npm run check` is the local frontend gate. Run it before backend work.
 - Frontend behaviour that needs real layout or input, but not Python, belongs
-  in `tests/browser/` (`npm run test:browser`), not `tests/window/`.
+  in `frontend/tests/browser/` (`npm run test:browser`), not `tests/window/`.
 - `pytest tests/` needs `dist/` plus the window-test harness; build both with
   `npm run build:test` first. `npm run build` is the app bundle alone, which
   is what ships: test code never goes into `dist/` for a release.
@@ -140,7 +140,7 @@ the container-specific quirks are in [docs/development.md](docs/development.md).
 
 | Path | Contents |
 | --- | --- |
-| `src/` | TypeScript frontend; `entry.ts` is the page entry point and `main.ts` owns `init` plus the app shell. |
+| `frontend/` | TypeScript frontend; `entry.ts` is the page entry point and `main.ts` owns `init` plus the app shell. Its browser tests and the window-test harness are in `frontend/tests/`. |
 | `backend/` | Python shell, bridge, menus, file IO, execution and preferences. |
 | `shared/edi-contract.json` | Cross-language names and preference defaults. |
 | `tests/` | Python tests, including real-WebEngine tests in `test_window.py`. |

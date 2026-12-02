@@ -15,7 +15,7 @@ export default defineConfig({
     rolldownOptions: {
       input:
         process.env.VITE_HARNESS === '1'
-          ? { harness: resolve(import.meta.dirname, 'tests/harness/index.ts') }
+          ? { harness: resolve(import.meta.dirname, 'frontend/tests/harness/index.ts') }
           : { main: resolve(import.meta.dirname, 'index.html') },
       output: {
         codeSplitting: false,

@@ -87,7 +87,8 @@ The artifact ships the directories rather than the two XML paths because the
 badges job reads both Cobertura files out of the same download. One upload
 serves both consumers, and the HTML report needs the directories anyway.
 
-The frontend denominator is **every `src/**` file**. Vitest 4 removed
+The frontend denominator is **every `frontend/**` file** outside
+`frontend/tests/` (the browser tests' helpers and the harness). Vitest 4 removed
 `coverage.all`; the v8 provider globs `coverage.include` after a full run and
 reports files it never loaded at 0%. Do not "fix" that with `all: true`; the
 key is gone and the setting is inert.
@@ -96,7 +97,7 @@ Two consequences of the same path:
 
 - a single-file re-run skips the report (`cleanOnRerun`), so `npm run
   coverage` is the report that counts;
-- `src/test-setup.ts` is missing by accident rather than by rule (the runner
+- `frontend/tests/unit-setup.ts` is missing by accident rather than by rule (the runner
   loads it uninstrumented, so it is in neither bucket). Keep
   `coverage.exclude` unset; replacing the default list would pull all the
   `*.test.ts` files into the report.

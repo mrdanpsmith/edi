@@ -29,11 +29,11 @@ it is not the app.
 | --- | --- |
 | `npm run check` | Typecheck, ESLint, frontend unit tests and the duplicate-code scan. The local full frontend gate. |
 | `npm run build` | Node version check, `tsc --noEmit`, Vite build of the app into `dist/`. This is what ships. |
-| `npm run build:harness` | Adds the window-test harness, `dist/harness.js` (`tests/harness/index.ts`), to an existing `dist/`. Test-only. |
+| `npm run build:harness` | Adds the window-test harness, `dist/harness.js` (`frontend/tests/harness/index.ts`), to an existing `dist/`. Test-only. |
 | `npm run build:test` | `build` then `build:harness`: everything `pytest tests/` needs. |
 | `npm run coverage` | Frontend unit tests with the Cobertura and HTML coverage reports. |
 | `npm run test:browser` | Browser-mode tests in headless Chromium (see [Browser tests](#browser-tests)). Not part of `npm run check`. |
-| `npm run dupcheck` | `jscpd .` at the 5% threshold in `.jscpd.json`. It scans Python and scripts too, not just `src/`. |
+| `npm run dupcheck` | `jscpd .` at the 5% threshold in `.jscpd.json`. It scans Python and scripts too, not just `frontend/`. |
 | `npm run audit` | `scripts/audit.mjs` (needs network): npm's audit at `high`. See [The npm audit gate](#the-npm-audit-gate). The Vitest toolchain is pinned to patched 4.1.11, so do not drift below it. `package.json` `overrides` forces `minimatch ^11.0.10` (GHSA-g3hv-75wg-m249, and GHSA-cf2h-pxjq-68xw in 11.0.0–11.0.6) under ESLint, whose releases still ask for `^10`; drop it once they don't. |
 | `.venv/bin/pytest tests/` | Python tests (needs `npm run build:test`; see below). |
 | `./scripts/version.sh check` | Version agreement plus the Python-pin guard (pins only in `requirements*.txt`). |
@@ -115,12 +115,12 @@ There are three tiers of tests, from cheapest to most faithful:
 
 | Tier | Where | Runs in | Use it for |
 | --- | --- | --- | --- |
-| Unit | `src/**/*.test.ts` | Vitest + jsdom (`unit` project) | Logic, document transforms, anything without layout. |
-| Browser | `tests/browser/*.browser.test.ts` | Vitest browser mode, headless Chromium via Playwright (`browser` project) | Frontend behaviour that needs real layout or input: hit tests (`posAtCoords`), geometry, Mermaid/kanban drawing, real mouse buttons and keys. |
+| Unit | `frontend/**/*.test.ts` | Vitest + jsdom (`unit` project) | Logic, document transforms, anything without layout. |
+| Browser | `frontend/tests/browser/*.browser.test.ts` | Vitest browser mode, headless Chromium via Playwright (`browser` project) | Frontend behaviour that needs real layout or input: hit tests (`posAtCoords`), geometry, Mermaid/kanban drawing, real mouse buttons and keys. |
 | Window | `tests/window/` | pytest + real QtWebEngine | Anything that needs the Python shell: the bridge, menus, dialogs, file IO, preferences, QtWebEngine-specific behaviour. |
 
 Prefer the cheapest tier that can observe the behaviour. jsdom has no layout,
-which is why `src/test-setup.ts` stubs `elementFromPoint`, `scrollIntoView`
+which is why `frontend/tests/unit-setup.ts` stubs `elementFromPoint`, `scrollIntoView`
 and `ResizeObserver`; a test that needs those to be real belongs in the browser
 tier, not in `test_window.py`.
 
@@ -132,10 +132,10 @@ npx playwright install --only-shell chromium   # once per Playwright version
 npm run test:browser
 ```
 
-`tests/browser/app.ts` boots the real page: the `index.html` shell markup,
-the shipped stylesheets and `init` from `src/main.ts`. Only Python is
+`frontend/tests/browser/app.ts` boots the real page: the `index.html` shell markup,
+the shipped stylesheets and `init` from `frontend/main.ts`. Only Python is
 replaced. It sets `window.bridge` to a fake before `init` runs, so
-`src/bridge.ts` uses it instead of opening a QWebChannel. Use it like this:
+`frontend/bridge.ts` uses it instead of opening a QWebChannel. Use it like this:
 
 ```ts
 let app: BootedApp
@@ -166,7 +166,7 @@ it('opens a link on click', async () => {
   modifiers: ['Alt'] })`, `move`, `wheel`, and a drag that can be inspected
   before it lands (`startDrag`, `dragTo`, `release`). Read coordinates with
   `getBoundingClientRect` or `center(element)`. It is backed by the `input`
-  command in `tests/browser/commands.ts`, which runs Playwright's
+  command in `frontend/tests/browser/commands.ts`, which runs Playwright's
   `page.mouse`/`page.keyboard` on the Node side and translates the test
   iframe's coordinates into page coordinates.
 - `settle()` waits two frames and a short timer after input, like the window
@@ -329,7 +329,7 @@ double click.
 
 The app boots a home screen (`#app[data-view='home']`) rather than a welcome
 tab. The smoke loads the page with `?selftest=1` (the backend adds the query
-when `EDI_SELFTEST=1`), and `init` in `src/main.ts` opens the Welcome document
+when `EDI_SELFTEST=1`), and `init` in `frontend/main.ts` opens the Welcome document
 so `__selftest.title` still reads `Untitled — Edi`.
 
 A 45-second watchdog prints `SELFTEST_TIMEOUT` and exits 1. The smoke uses

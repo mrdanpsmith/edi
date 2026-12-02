@@ -54,8 +54,8 @@ Non-goals:
 Each has a recommendation; the tree below assumes them.
 
 1. **How separate is the frontend?**
-    - (a) *Recommended.* A `frontend/` folder holds the TypeScript source,
-      `index.html` and the frontend tests. `package.json`, the lockfile and
+    - (a) *Recommended.* A `frontend/` folder holds the TypeScript source
+      and the frontend tests. `package.json`, the lockfile and
       the Vite, Vitest, TypeScript and ESLint configs stay at the root,
       pointed at `frontend/`. Every `npm run …` command works as today, from
       the root.
@@ -112,7 +112,8 @@ Each has a recommendation; the tree below assumes them.
 
 ```text
 edi/
-├── frontend/      the page: TypeScript, index.html, frontend tests
+├── frontend/      the page: TypeScript and the frontend tests
+├── index.html     at the root: see below
 ├── backend/       the shell: Python package, backend tests
 ├── shared/        edi-contract.json, read by both halves
 ├── scripts/       build, packaging, release and dev scripts
@@ -125,6 +126,12 @@ edi/
 The top-level `tests/` goes away. Build output (`dist/`, `dist-app/`,
 `coverage*/`) stays where it is.
 
+`index.html` stays at the root (decided in step 2). Vite treats the folder
+holding `index.html` as its project root, so moving it into `frontend/` would
+move the build's root, its output folder and every test glob Vitest resolves
+from that root, for one file that holds no code. It loads
+`/frontend/entry.ts`.
+
 ### Frontend
 
 One folder per feature. Each line is *new path ← old path*; a file with no
@@ -133,7 +140,6 @@ with their module and take its new name.
 
 ```text
 frontend/
-├── index.html
 ├── styles.css                      the cascade: imports every sheet, in order
 ├── app/                            boot, the window's chrome, app state
 │   ├── entry.ts, main.ts

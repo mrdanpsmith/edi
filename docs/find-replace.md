@@ -1,7 +1,7 @@
 # Find and replace
 
-`src/search.ts` is the ProseMirror plugin and pure matching layer.
-`src/searchPanel.ts` is the `#edi-search-bar` UI.
+`frontend/search.ts` is the ProseMirror plugin and pure matching layer.
+`frontend/searchPanel.ts` is the `#edi-search-bar` UI.
 
 ## What is searched
 
@@ -38,9 +38,9 @@ The document focus follows the search:
 - `SearchPanel.refresh()` re-applies only after a document swap;
 - Enter and Shift+Enter step through matches;
 - spreadsheet and plain-view tables scroll the cell under the match into view
-  (`onSearchChange`/`scrollActiveCellIntoView` in `src/node/table.ts`).
+  (`onSearchChange`/`scrollActiveCellIntoView` in `frontend/node/table.ts`).
 
 Esc closes the bar. `Ctrl+F` opens find (the replace row hidden),
 `Ctrl+H` opens find and replace. The
-bindings are wired in `src/main.ts` and `src/menus.ts`, and the Edit menu in
+bindings are wired in `frontend/main.ts` and `frontend/menus.ts`, and the Edit menu in
 `backend/menubar.py` mirrors them.
