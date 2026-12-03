@@ -12,6 +12,13 @@ branch, implement the changes on the current branch and stop.
 and tell them to restart Edi. `run_edi.py` loads `dist/`, and the browser
 tests don't rebuild it.
 
+**"Make X behave like Y" usually means X should be indistinguishable from Y.**
+Ask once, up front, whether X should simply *be* Y (reuse its node type or
+node view) rather than widening each Y-only check to accept X; widened checks
+leave visual gaps one at a time. Before handing over, screenshot X and Y at
+rest, hovered and selected, and compare them
+([docs/development.md](docs/development.md), Browser tests).
+
 Keep the docs honest. When behaviour changes, update the topic document in
 `docs/` rather than growing this file; `AGENTS.md` is the entry point, not the
 manual.

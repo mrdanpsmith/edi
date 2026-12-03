@@ -186,6 +186,10 @@ it('opens a link on click', async () => {
 - The viewport is 1280×900 (`vitest.config.ts`), not Vitest's phone-sized
   default. A failure saves a screenshot in a `__screenshots__`
   folder beside the test file (gitignored; it only exists after a failure).
+- To compare how two things look, write a throwaway
+  `frontend/tests/browser/probe-*.browser.test.ts` that calls
+  `page.screenshot()` for each state (at rest, hovered, selected). The images
+  land in the same `__screenshots__` folder. Delete the probe afterwards.
 - `npm run coverage` covers only the unit tier.
 
 Playwright's Chromium is newer than QtWebEngine's. Keep a test in the window
