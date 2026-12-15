@@ -86,7 +86,7 @@ async function copyPlainText(text: string): Promise<void> {
  * none of that: the cluster already reveals itself and already holds a row of
  * buttons, so Copy is one of them and the collision cannot happen.
  *
- * `revealedCopyButton` below is the floating kind, for the one control that
+ * `outputActions` below holds the floating kind, for the one control that
  * genuinely floats over something the reader is looking at — and **that one keeps
  * its word**. A floating pill over the run output is 8px from the text it copies
  * and has room for a word; the cluster's Copy is a 24px square in the page gutter,
@@ -144,49 +144,72 @@ function paintRunButton(button: HTMLButtonElement, running: boolean): void {
   button.title = running ? 'Stop the run' : 'Run this block'
 }
 
+interface OutputActions {
+  /** The floating row, Clear then Copy. */
+  dom: HTMLElement
+  copy: HTMLButtonElement
+  clear: HTMLButtonElement
+}
+
 /**
- * A Copy button that floats over the area it copies, revealed by hovering that
- * area — which is the run output, and only the run output: it appears over text
- * the reader is in the middle of, so it must not sit there once its job is done.
+ * The run output's own controls, **Clear** and **Copy**, a row floating over the
+ * output's top-right corner and revealed by hovering the output — and only the
+ * output: they appear over text the reader is in the middle of, so they must not
+ * sit there once their job is done.
  *
- * The reveal is JS-driven rather than CSS `:hover` so that after a copy the button
+ * The reveal is JS-driven rather than CSS `:hover` so that after a copy the row
  * stays hidden even while the cursor is still over the area, until the pointer
  * leaves and comes back. `elementFromPoint` is what tells the output apart from
- * the source, since the button itself floats over it.
+ * the source, since the row itself floats over it. Hidden, the row takes no
+ * clicks, so a click on the output while it fades cannot land on Clear.
+ *
+ * Copy is the rightmost, where it was before Clear joined it.
  */
-function revealedCopyButton(
+function outputActions(
   getText: () => string,
+  onClear: () => void,
   root: HTMLElement,
   revealSelector: string,
-): HTMLButtonElement {
+): OutputActions {
+  const dom = document.createElement('div')
+  dom.className = 'exec-output-actions'
   let locked = false
-  const btn = copyButton(getText, () => {
-    btn.classList.add('code-copy-fade')
-    btn.classList.remove('code-copy-show')
+  const copy = copyButton(getText, () => {
+    dom.classList.add('exec-output-actions-fade')
+    dom.classList.remove('exec-output-actions-show')
     locked = true
     window.setTimeout(() => {
-      btn.classList.remove('code-copy-fade')
+      dom.classList.remove('exec-output-actions-fade')
       locked = false
     }, 500)
   }, true)
-  btn.classList.add('code-copy-float')
+  copy.classList.add('exec-output-action')
+
+  const clear = document.createElement('button')
+  clear.type = 'button'
+  clear.className = 'exec-clear exec-output-action'
+  clear.textContent = 'Clear'
+  clear.title = 'Clear the output'
+  // As Copy does: keep the caret where it was and out of the button's label.
+  clear.addEventListener('mousedown', (e) => e.preventDefault())
+  clear.addEventListener('click', onClear)
+
+  dom.append(clear, copy)
   let x = 0
   let y = 0
   const refresh = (): void => {
     if (locked) return
     const under = document.elementFromPoint(x, y)
-    const over =
-      under instanceof Element &&
-      (under === btn || !!under.closest(revealSelector))
-    btn.classList.toggle('code-copy-show', over)
+    const over = under instanceof Element && !!under.closest(revealSelector)
+    dom.classList.toggle('exec-output-actions-show', over)
   }
   root.addEventListener('mousemove', (e) => {
     x = e.clientX
     y = e.clientY
     refresh()
   })
-  root.addEventListener('mouseleave', () => btn.classList.remove('code-copy-show'))
-  return btn
+  root.addEventListener('mouseleave', () => dom.classList.remove('exec-output-actions-show'))
+  return { dom, copy, clear }
 }
 
 /** Issues reported against one `edi-formula` block, resolved through the
@@ -220,6 +243,8 @@ class RunnableBlockNodeView implements NodeView {
   /** The kept run `output` is showing (`frontend/code/run-results.ts`), or null. */
   private shownRecord: RunRecord | null = null
   private outputCopy: HTMLButtonElement | null = null
+  /** Shown only beside a finished run's output: Stop is the control during one. */
+  private outputClear: HTMLButtonElement | null = null
   private controlsLayer: HTMLElement | null = null
   private controls: BlockControls | null = null
   private shebang: string | null
@@ -361,13 +386,17 @@ class RunnableBlockNodeView implements NodeView {
 
     const outputWrap = document.createElement('div')
     outputWrap.className = 'exec-output-wrap'
-    this.outputCopy = revealedCopyButton(
+    const outputRow = outputActions(
       () => output.textContent ?? '',
+      () => this.clearOutput(),
       this.dom,
       '.exec-output-wrap',
     )
-    outputWrap.append(output, this.outputCopy)
+    this.outputCopy = outputRow.copy
+    this.outputClear = outputRow.clear
+    outputWrap.append(output, outputRow.dom)
     this.outputCopy.style.display = 'none'
+    this.outputClear.style.display = 'none'
 
     layer.appendChild(outputWrap)
     this.dom.appendChild(layer)
@@ -482,6 +511,7 @@ class RunnableBlockNodeView implements NodeView {
     this.terminal = null
     this.shownRecord = null
     this.outputCopy = null
+    this.outputClear = null
   }
 
   private setRunState(running: boolean): void {
@@ -515,6 +545,7 @@ class RunnableBlockNodeView implements NodeView {
     const terminal = new TerminalOutput(this.output)
     this.terminal = terminal
     if (this.outputCopy) this.outputCopy.style.display = ''
+    if (this.outputClear) this.outputClear.style.display = 'none'
     this.setRunState(true)
     let handle: StreamHandle<CodeResult> | null = null
     try {
@@ -537,8 +568,7 @@ class RunnableBlockNodeView implements NodeView {
       // The reader said no in the shell's prompt: nothing ran, so there is
       // nothing to show.
       if (error instanceof BridgeError && error.code === 'runDeclined') {
-        this.output.hidden = true
-        if (this.outputCopy) this.outputCopy.style.display = 'none'
+        this.hideOutput()
         return
       }
       this.showOutput({ error: error instanceof Error ? error.message : String(error) })
@@ -588,6 +618,7 @@ class RunnableBlockNodeView implements NodeView {
     // (stopped or timed out, so no exit code), or never started.
     const failed = 'error' in cached || cached.exitCode !== 0
     out.classList.toggle('exec-error', failed)
+    if (this.outputClear) this.outputClear.style.display = ''
     // Kept with the editor state, so the output outlives this view: a tab
     // switch rebuilds every node view (`frontend/code/run-results.ts`).
     const pos = this.getPos()
@@ -606,6 +637,7 @@ class RunnableBlockNodeView implements NodeView {
     if (record === null) return
     this.output.hidden = false
     if (this.outputCopy) this.outputCopy.style.display = ''
+    if (this.outputClear) this.outputClear.style.display = ''
     const terminal = new TerminalOutput(this.output)
     terminal.write(record.output)
     terminal.appendStatus(record.status)
@@ -631,10 +663,30 @@ class RunnableBlockNodeView implements NodeView {
       this.restoreOutput()
       return
     }
+    this.hideOutput()
+  }
+
+  /**
+   * **Clear**: the block goes back to how it looked before it ever ran, and its
+   * kept run is forgotten, so a tab switch does not bring the output back. Like
+   * recording a run, forgetting one is plugin state: it neither dirties the file
+   * nor enters undo.
+   */
+  private clearOutput(): void {
+    if (this.running) return
+    this.hideOutput()
+    const pos = this.getPos()
+    if (pos !== undefined) recordRun(this.view, pos, null)
+  }
+
+  /** Empty and hide the output area and its controls. */
+  private hideOutput(): void {
+    if (!this.output) return
     this.output.hidden = true
     this.output.textContent = ''
     this.output.classList.remove('exec-error')
     if (this.outputCopy) this.outputCopy.style.display = 'none'
+    if (this.outputClear) this.outputClear.style.display = 'none'
     this.terminal = null
     this.shownRecord = null
   }

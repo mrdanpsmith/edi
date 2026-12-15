@@ -86,11 +86,11 @@ second border around one button was what it had before, and a second set of
 metrics with it, so it stood 3px taller than its neighbour and made the row
 taller than the bar the row sits on.
 
-Only the one copy that genuinely floats keeps a look and a fade:
-`.code-copy-float`, the run output, revealed by hovering the output because it
-appears over text the reader is in the middle of. `copyButton` takes an
-`onCopied` callback, and the floating kind is the only one that asks to fade
-out of the way.
+Only the one copy that genuinely floats keeps a look and a fade: the run
+output's, in `.exec-output-actions` beside its Clear button, revealed by
+hovering the output because it appears over text the reader is in the middle
+of. `copyButton` takes an `onCopied` callback, and the floating kind is the
+only one that asks to fade out of the way.
 
 ### Row geometry
 

@@ -130,7 +130,51 @@ describe.each([
 
     expect(copiedTexts()).toEqual(['output line\nsecond'])
   })
+
+  it('is cleared by the Clear button its hover reveals beside Copy', async () => {
+    const block = app.editor.querySelector('.runnable-block')!
+    await runBlock(block)
+    const row = block.querySelector<HTMLElement>('.exec-output-actions')!
+    const clear = row.querySelector<HTMLElement>('.exec-clear')!
+    const copy = row.querySelector<HTMLElement>('.code-copy')!
+
+    await pointer.move(inOutput(block, 'second output line', 3))
+    await settle()
+    expect(row.classList.contains('exec-output-actions-show')).toBe(true)
+    // Side by side on one line, Copy rightmost.
+    const [clearBox, copyBox] = [clear.getBoundingClientRect(), copy.getBoundingClientRect()]
+    expect(Math.round(clearBox.top)).toBe(Math.round(copyBox.top))
+    expect(clearBox.right).toBeLessThanOrEqual(copyBox.left)
+
+    await pointer.press(centerOf(clear))
+    await settle()
+    const output = block.querySelector<HTMLElement>('.exec-output')!
+    expect(output.hidden).toBe(true)
+    expect(output.textContent).toBe('')
+    expect(getComputedStyle(clear).display).toBe('none')
+  })
+
+  it('takes no click on Clear while the row fades after a copy', async () => {
+    const block = app.editor.querySelector('.runnable-block')!
+    await runBlock(block)
+    const row = block.querySelector<HTMLElement>('.exec-output-actions')!
+    const clear = row.querySelector<HTMLElement>('.exec-clear')!
+
+    await pointer.move(inOutput(block, 'second output line', 3))
+    await settle()
+    const at = centerOf(clear)
+    await pointer.press(centerOf(row.querySelector<HTMLElement>('.code-copy')!))
+    await settle()
+    expect(row.classList.contains('exec-output-actions-fade')).toBe(true)
+
+    expect(document.elementFromPoint(at.x, at.y)?.closest('.exec-clear')).toBeNull()
+  })
 })
+
+function centerOf(element: Element): Point {
+  const box = element.getBoundingClientRect()
+  return { x: box.left + box.width / 2, y: box.top + box.height / 2 }
+}
 
 const MOD = navigator.platform.includes('Mac') ? 'Meta' : 'Control'
 

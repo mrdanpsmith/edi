@@ -158,10 +158,29 @@
    so it stood 3px taller than its neighbours and made the row itself taller than
    the bar the row sat on. */
 
-/* The floating one is positioned, JS-revealed (`.code-copy-show`) and carries the
-   look, so all three stay scoped to it. It is the one Copy that keeps its word:
-   it floats over the output it copies, 8px from the text, and has the room. */
-.ProseMirror .code-copy-float {
+/* The run output's own row, Clear then Copy, floats over the output's top-right
+   corner and is JS-revealed (`.exec-output-actions-show`, `outputActions` in
+   code-block-view.ts). Hidden, it takes no clicks. Its buttons carry the look,
+   and Copy is the one that keeps its word: it is 8px from the text it copies and
+   has the room. */
+.ProseMirror .exec-output-actions {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms;
+  z-index: 2;
+}
+
+.ProseMirror .exec-output-actions.exec-output-actions-show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ProseMirror .exec-output-action {
   font: inherit;
   font-size: 11px;
   line-height: 1.4;
@@ -170,27 +189,21 @@
   border: 1px solid var(--border);
   border-radius: 5px;
   padding: 2px 8px;
-  position: absolute;
-  top: 6px;
-  right: 8px;
-  opacity: 0;
-  transition: opacity 120ms;
-  z-index: 2;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
-.ProseMirror .code-copy-float.code-copy-show {
-  opacity: 1;
-}
-
-.ProseMirror .code-copy-float:hover {
+.ProseMirror .exec-output-action:hover {
   background: var(--bg);
 }
 
-/* Only the floating one fades, and only because it is over the reader's text; the
-   cluster's copy keeps its slot and its label (`copyButton` in code-block-view.ts
-   is where that split is made). */
-.ProseMirror .code-copy-float.code-copy-fade {
+/* Only the floating row fades after a copy, and only because it is over the
+   reader's text; the cluster's copy keeps its slot and its label (`copyButton`
+   in code-block-view.ts is where that split is made). */
+.ProseMirror .exec-output-actions.exec-output-actions-fade {
   opacity: 0 !important;
+  pointer-events: none;
   transition: opacity 500ms;
 }
 

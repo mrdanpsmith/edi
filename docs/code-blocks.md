@@ -254,6 +254,12 @@ marks the output as an error (`exec-error`, a red top edge): a non-zero exit, a
 run that was stopped or timed out, or one that never started. Output on stderr
 does not, because tools write progress bars and logs there.
 
+Hovering the output reveals its own row of controls in its top-right corner:
+**Copy**, and beside it **Clear**, which is there only once a run has ended
+(Stop is the control during one). Clear hides the output, as if the block had
+never run, and forgets the kept run (below), so a tab switch does not bring it
+back. Like recording a run, that neither dirties the file nor enters undo.
+
 The output's text is the reader's to select, with a drag or a double-click, and
 the selection is the browser's own. `codeBlockMousePlugin` does not count a press
 in `.exec-output` as a drag from the document's text, which would otherwise
@@ -303,6 +309,7 @@ and its output is not kept.
 | Run output: colors, `\r` and cursor moves, the error mark | `frontend/code/terminal.test.ts`, `frontend/code/runnable-block.test.ts` | — (the run's terminal: `backend/tests/running/test_exec.py`) |
 | Selecting and copying run output | `frontend/code/run-output-selection.test.ts` | `frontend/tests/browser/code/run-output.browser.test.ts`; the scroll in QtWebEngine: `backend/tests/window/test_editing.py` |
 | Run output kept across a tab switch | `frontend/code/runnable-block.test.ts` (`a finished run kept with its tab`) | — |
+| Clearing run output | `frontend/code/runnable-block.test.ts` (`clearing run output`) | — |
 
 The focus, caret and pointer behaviour only exists with real layout and input,
 which is why most of it is tested in the browser project and not in jsdom. A

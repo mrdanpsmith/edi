@@ -416,6 +416,104 @@ describe('runnable code block node view', () => {
     })
   })
 
+  describe('clearing run output', () => {
+    const DOC = '```\n#!/bin/sh\necho hi\n```'
+
+    function setUp() {
+      const host = document.createElement('div')
+      document.body.appendChild(host)
+      const onChange = vi.fn()
+      const editor = createBlockEditor(host, '', { onChange })
+      editor.setMarkdown(DOC)
+      const output = () => host.querySelector('.exec-output') as HTMLElement
+      const clear = () => host.querySelector('.exec-output-actions .exec-clear') as HTMLButtonElement
+      const copy = () => host.querySelector('.exec-output-actions .code-copy') as HTMLButtonElement
+      return { host, editor, onChange, output, clear, copy }
+    }
+
+    function startRun(host: HTMLElement, exitCode = 0) {
+      const handle = streamHandle({ exitCode, stdout: 'hi\n', stderr: '', timedOut: false })
+      invokeStreamMock.mockReturnValueOnce(handle)
+      ;(host.querySelector('.exec-run') as HTMLButtonElement).click()
+      handle._emit({ id: handle.id, kind: 'output', stream: 'stdout', text: 'hi\n' })
+      return handle
+    }
+
+    it('sits beside the output copy, and only once a run has ended', async () => {
+      const { host, editor, clear, copy } = setUp()
+      expect(clear()).toBeTruthy()
+      expect(clear().style.display).toBe('none')
+      // Clear, then Copy, which stays rightmost.
+      expect([...clear().parentElement!.children]).toEqual([clear(), copy()])
+      expect(host.querySelector('.block-controls')?.contains(clear())).toBe(false)
+
+      const handle = startRun(host)
+      // Stop is the control during a run.
+      expect(copy().style.display).toBe('')
+      expect(clear().style.display).toBe('none')
+
+      handle._finish()
+      await new Promise((r) => setTimeout(r, 0))
+      expect(clear().style.display).toBe('')
+      editor.destroy()
+    })
+
+    it('hides the output and its controls, the error mark included', async () => {
+      const { host, editor, output, clear, copy } = setUp()
+      startRun(host, 1)._finish()
+      await new Promise((r) => setTimeout(r, 0))
+      expect(output().classList.contains('exec-error')).toBe(true)
+
+      clear().click()
+      expect(output().hidden).toBe(true)
+      expect(output().textContent).toBe('')
+      expect(output().classList.contains('exec-error')).toBe(false)
+      expect(clear().style.display).toBe('none')
+      expect(copy().style.display).toBe('none')
+      editor.destroy()
+    })
+
+    it('forgets the kept run, so a tab switch does not bring it back', async () => {
+      const { host, editor, output, clear } = setUp()
+      startRun(host)._finish()
+      await new Promise((r) => setTimeout(r, 0))
+
+      clear().click()
+      const tab = editor.getState()
+      editor.setMarkdown('# another file')
+      editor.applyState(tab)
+      expect(output().hidden).toBe(true)
+      expect(output().textContent).toBe('')
+      editor.destroy()
+    })
+
+    it('neither dirties the file nor enters undo', async () => {
+      const { host, editor, onChange, clear } = setUp()
+      startRun(host)._finish()
+      await new Promise((r) => setTimeout(r, 0))
+      onChange.mockClear()
+
+      clear().click()
+      expect(onChange).not.toHaveBeenCalled()
+      expect(undoDepth(editor.getState())).toBe(0)
+      editor.destroy()
+    })
+
+    it('leaves the block runnable again', async () => {
+      const { host, editor, output, clear } = setUp()
+      startRun(host)._finish()
+      await new Promise((r) => setTimeout(r, 0))
+      clear().click()
+
+      startRun(host)._finish()
+      await new Promise((r) => setTimeout(r, 0))
+      expect(output().hidden).toBe(false)
+      expect(output().textContent).toBe('hi')
+      expect(clear().style.display).toBe('')
+      editor.destroy()
+    })
+  })
+
   it('stops the backend process when switching documents mid-run', async () => {
     invokeMock.mockResolvedValue(undefined)
     const host = document.createElement('div')
@@ -537,7 +635,7 @@ describe('code block copy buttons', () => {
       expect([...cluster.querySelectorAll('button')].map((b) => b.getAttribute('aria-label')))
         .toEqual(['Copy', ...(md.includes('#!') ? ['Run'] : []), 'Source'])
       // Nothing is left floating over the code, and nothing reserves room for it.
-      expect(view.dom.querySelectorAll('.code-copy-float').length)
+      expect(view.dom.querySelectorAll('.exec-output-action.code-copy').length)
         .toBeLessThanOrEqual(1)
       expect(view.dom.querySelector('.source-has-copy')).toBeNull()
       view.destroy()
@@ -557,9 +655,9 @@ describe('code block copy buttons', () => {
     handle._finish()
     await new Promise((r) => setTimeout(r, 0))
 
-    const out = view.dom.querySelector('.exec-output-wrap > .code-copy') as HTMLButtonElement
+    const out = view.dom.querySelector('.exec-output-wrap > .exec-output-actions > .code-copy') as HTMLButtonElement
     expect(out).toBeTruthy()
-    expect(out.classList.contains('code-copy-float')).toBe(true)
+    expect(out.classList.contains('exec-output-action')).toBe(true)
     // ...and it is not in the cluster, which is at the *top* of the block.
     expect(view.dom.querySelector('.block-controls')?.contains(out)).toBe(false)
     view.destroy()
@@ -601,15 +699,14 @@ describe('code block copy buttons', () => {
     // control getting out of the reader's way, and in the cluster it did the
     // opposite: the row kept the button's width, so the copy left a hole with
     // nothing in it and the row snapped back when the label came back.
-    expect(btn.classList.contains('code-copy-fade')).toBe(false)
-    expect(btn.classList.contains('code-copy-show')).toBe(false)
+    expect(btn.closest('.exec-output-actions')).toBeNull()
+    expect(btn.classList.contains('exec-output-action')).toBe(false)
     expect(btn.getAttribute('aria-label')).toBe('Copied')
     expect(cluster.contains(btn)).toBe(true)
     expect(btn.offsetWidth).toBe(widthBefore)
 
     await vi.advanceTimersByTimeAsync(500)
     expect(btn.getAttribute('aria-label')).toBe('Copy')
-    expect(btn.classList.contains('code-copy-fade')).toBe(false)
     expect(btn.offsetWidth).toBe(widthBefore)
     view.destroy()
   })
@@ -625,16 +722,18 @@ describe('code block copy buttons', () => {
     handle._finish()
     await new Promise((r) => setTimeout(r, 0))
 
-    const outCopy = view.dom.querySelector('.exec-output-wrap .code-copy') as HTMLButtonElement
+    const row = view.dom.querySelector('.exec-output-actions') as HTMLElement
+    const outCopy = row.querySelector('.code-copy') as HTMLButtonElement
     vi.useFakeTimers()
-    outCopy.classList.add('code-copy-show')
+    row.classList.add('exec-output-actions-show')
     outCopy.click()
     await vi.advanceTimersByTimeAsync(0)
 
     // The one control that is genuinely floating keeps both halves of getting out
     // of the way, so the split is pinned at both ends and not just the cluster's.
-    expect(outCopy.classList.contains('code-copy-fade')).toBe(true)
-    expect(outCopy.classList.contains('code-copy-show')).toBe(false)
+    // The row fades as one, so Clear goes with it.
+    expect(row.classList.contains('exec-output-actions-fade')).toBe(true)
+    expect(row.classList.contains('exec-output-actions-show')).toBe(false)
     view.destroy()
   })
 

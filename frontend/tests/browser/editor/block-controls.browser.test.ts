@@ -80,7 +80,7 @@ describe('a code block cluster', () => {
     for (const block of [plain, runnable]) {
       // The only floating copy is the run output's, and with no output it is
       // not drawn: nothing is left over the code.
-      const floats = [...block.querySelectorAll<HTMLElement>('.code-copy-float')]
+      const floats = [...block.querySelectorAll<HTMLElement>('.exec-output-action')]
       expect(floats.filter((f) => f.getClientRects().length > 0)).toEqual([])
       const row = await revealControls(block)
       const buttons = [...row.querySelectorAll('button')]
