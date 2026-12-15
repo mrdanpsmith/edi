@@ -172,7 +172,7 @@ Without the split, the row was drawn in the one region of the page no `:hover`
 covers: the pointer left the block on its way to the buttons, the row faded
 under the hand, and the controls were unreachable. It was reported as
 *sometimes impossible to click … on hover on the content instead of on the band
-of the content*, and was certain on the board in `pm/edi-pm.md` (measured at
+of the content*, and was certain on a tall kanban board (measured at
 1280×900: a 1617px block whose row is a 28px box at its top, so the pointer
 crosses the block's right edge hundreds of pixels below the row).
 

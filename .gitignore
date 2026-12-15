@@ -26,6 +26,9 @@ __pycache__/
 .DS_Store
 *.log
 
+# The project-management file; it lives on the `pm` branch (scripts/pm.sh)
+/pm.md
+
 # Local environment
 .env
 .env.local

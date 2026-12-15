@@ -263,6 +263,35 @@ is when the release pipeline runs. Skip it once with `git push --no-verify` or
 `SKIP_CI_SIM=1`; without Docker it warns and lets the push through, and CI
 still runs the gate.
 
+## Project management
+
+The board, bugs and ideas are one file, `pm.md`, on an orphan branch `pm`. The
+branch holds only that file and shares no history with the code, so a board
+edit is never a commit on a code branch. `pm` is pushed only to the private
+remote, never to GitHub: every branch on the public repository is readable by
+anyone, `badges` included.
+
+`scripts/pm.sh` moves the file in and out of the branch without checking it
+out, so it works the same from every clone and worktree. `pm.md` sits at the
+root of whichever checkout you are in, and `.gitignore` keeps it out of the
+code branches.
+
+```sh
+git fetch origin pm:pm            # pick up edits pushed from elsewhere
+./scripts/pm.sh open              # write the tip of pm to ./pm.md
+./scripts/pm.sh save "<message>"  # commit ./pm.md onto pm
+git push origin pm
+```
+
+`save` commits on top of the commit `open` started from. If `pm` has moved
+since then (a save from another worktree, or a fetch), it refuses rather than
+overwrite those edits: copy yours aside, `open` again and reapply them. `open`
+likewise refuses to replace a `pm.md` holding unsaved edits. `./scripts/pm.sh
+status` shows the tip, what was opened and whether the file has changed.
+
+Agents edit `pm.md` and leave `save` and the push to the user, as with any
+other commit. How to work the board is written in `pm.md` itself.
+
 ## Testing quirks
 
 ### Headless Qt

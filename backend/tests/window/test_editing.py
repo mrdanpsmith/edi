@@ -806,7 +806,7 @@ def test_a_blocks_controls_are_beside_it_and_never_over_its_text(window):
 # — can the row be **reached**? A second question about the same box, and the one the
 # row's own geometry cannot answer: the row is drawn outside the block, in a region no
 # `:hover` covers, so the pointer that goes to fetch it leaves the block on the way.
-# Measured on the reported board (`pm/edi-pm.md`'s kanban): the row appeared at the
+# Measured on the reported board (a tall kanban): the row appeared at the
 # top-right of a 600px board and could not be pressed at all, because the pointer
 # crossed the block's right edge 500px below the row and every element that could
 # have kept the row alive was behind it.
@@ -880,7 +880,7 @@ def test_a_blocks_controls_can_be_reached_with_the_pointer(window):
 
     The report: *it's sometimes impossible to click on the buttons … on hover on the
     content instead of on the band of the content*, and the case that made it
-    certain was the kanban board in `pm/edi-pm.md`. The row is drawn outside the
+    certain was a tall kanban board. The row is drawn outside the
     block — that is what keeps it off the text — so the reveal is keyed to the
     block's `:hover`, and a pointer leaving the block for the buttons takes the
     reveal away with it. On a one-line paragraph the row is within a few pixels of

@@ -53,7 +53,7 @@ real application is `run_edi.py`.
 | [docs/spreadsheets.md](docs/spreadsheets.md) | Formulas, the evaluator, document-local functions. |
 | [docs/mermaid.md](docs/mermaid.md) | Diagram rendering, label editing, `DiagramSession`. |
 | [docs/mermaid-kanban.md](docs/mermaid-kanban.md) | Kanban authoring, drag/drop, the bin, composers. |
-| [docs/development.md](docs/development.md) | Setup, commands, local CI, testing quirks. |
+| [docs/development.md](docs/development.md) | Setup, commands, local CI, testing quirks, the `pm` branch. |
 | [docs/distribution.md](docs/distribution.md) | PyInstaller builds, packaging and platform constraints. |
 | [docs/macos-installer.md](docs/macos-installer.md) | The curl installer, file associations, open-document events. |
 | [docs/ci.md](docs/ci.md) | GitHub Actions, coverage, builder images, release DAG. |
@@ -151,8 +151,8 @@ the container-specific quirks are in [docs/development.md](docs/development.md).
 | `backend/` | The Python shell, one package per job. Its tests, including the real-WebEngine tests in `backend/tests/window/`, are in `backend/tests/`. |
 | `shared/edi-contract.json` | Cross-language names and preference defaults. |
 | `scripts/` | Setup, build, packaging and release scripts, with their tests in `scripts/tests/`. |
-| `pm/` | Product specification and design history. |
 | `docs/` | Detailed developer documentation. |
+| `pm.md` | The board, bugs and ideas, when present (gitignored; it lives on the `pm` branch). Edit it, but never run `scripts/pm.sh save`: the user commits it. See [docs/development.md](docs/development.md), Project management. |
 
 What each feature folder owns is in the repository map in
 [docs/architecture.md](docs/architecture.md).

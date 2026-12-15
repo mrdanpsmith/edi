@@ -226,7 +226,6 @@ side has one folder per feature and keeps its tests to itself.
 | `shared/edi-contract.json` | The menu-command, bridge-method and preference names, and the preference defaults. |
 | `index.html` | The page. It sits at the root because Vite's project root is wherever `index.html` is. |
 | `scripts/` | Developer, build, packaging and release scripts. Their tests, and the docs-path check, are in `scripts/tests/`. |
-| `pm/` | Product specification and design history. |
 | `docs/` | These developer documents. |
 
 ## Build outputs
