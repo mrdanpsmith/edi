@@ -97,7 +97,10 @@ def test_save_refuses_when_pm_moved_since_open(started: Path, tmp_path: Path):
     result = _pm(other, "save", "Second")
 
     assert result.returncode == 1
-    assert "pm moved since pm.md was opened" in result.stderr
+    assert result.stderr.endswith(
+        f"pm is now {_git(started, 'rev-parse', '--short', 'pm')}); "
+        "copy your edits aside, open, and apply them again\n"
+    )
     assert _git(started, "rev-parse", "pm") == moved_to
 
 
@@ -129,7 +132,10 @@ def test_init_refuses_when_pm_exists(started: Path):
 
 
 def test_status_reports_unsaved_edits(started: Path):
-    assert "as opened" in _ok(started, "status")
+    short = _git(started, "rev-parse", "--short", "pm")
+    assert _ok(started, "status") == (
+        f"pm tip:  {short} Start the board\nopened:  {short}\npm.md:   as opened\n"
+    )
     (started / "pm.md").write_text("changed\n")
     assert "unsaved edits" in _ok(started, "status")
 

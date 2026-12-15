@@ -107,7 +107,9 @@ cmd_save() {
   [[ -n "$opened" ]] || die "$FILE was not opened with this script; run open first"
   now="$(tip)"
   if [[ "$now" != "$opened" ]]; then
-    die "pm moved since $FILE was opened (opened $(git rev-parse --short "$opened"), pm is now ${now:+$(git rev-parse --short "$now")}${now:-gone}); copy your edits aside, open, and apply them again"
+    local where=gone
+    [[ -n "$now" ]] && where="$(git rev-parse --short "$now")"
+    die "pm moved since $FILE was opened (opened $(git rev-parse --short "$opened"), pm is now $where); copy your edits aside, open, and apply them again"
   fi
   if [[ "$(blob_of_file)" == "$(blob_at "$opened")" ]]; then
     printf 'pm: nothing to save\n'
@@ -124,8 +126,11 @@ cmd_status() {
   local opened now
   opened="$(base)"
   now="$(tip)"
-  printf 'pm tip:  %s\n' "${now:+$(git log -1 --format='%h %s' "$now")}${now:-none}"
-  printf 'opened:  %s\n' "${opened:+$(git rev-parse --short "$opened")}${opened:-never}"
+  local tip_line=none opened_line=never
+  [[ -n "$now" ]] && tip_line="$(git log -1 --format='%h %s' "$now")"
+  [[ -n "$opened" ]] && opened_line="$(git rev-parse --short "$opened")"
+  printf 'pm tip:  %s\n' "$tip_line"
+  printf 'opened:  %s\n' "$opened_line"
   if [[ ! -f "$file" ]]; then
     printf '%s:   absent\n' "$FILE"
   elif has_unsaved_edits; then
