@@ -33,7 +33,7 @@ it is not the app.
 | `npm run build:test` | `build` then `build:harness`: everything `pytest` needs. |
 | `npm run coverage` | Frontend unit tests with the Cobertura and HTML coverage reports. |
 | `npm run test:browser` | Browser-mode tests in headless Chromium (see [Browser tests](#browser-tests)). Not part of `npm run check`. |
-| `npm run dupcheck` | `jscpd .` at the 5% threshold in `.jscpd.json`. It scans Python and scripts too, not just `frontend/`. |
+| `npm run dupcheck` | `scripts/dupcheck.mjs`: `jscpd .`, held to the clone and line counts in `.jscpd-ratchet.json`. See [The duplicate-code ratchet](#the-duplicate-code-ratchet). It scans Python and scripts too, not just `frontend/`. |
 | `npm run audit` | `scripts/audit.mjs` (needs network): npm's audit at `high`. See [The npm audit gate](#the-npm-audit-gate). The Vitest toolchain is pinned to patched 4.1.11, so do not drift below it. `package.json` `overrides` forces `minimatch ^11.0.10` (GHSA-g3hv-75wg-m249, and GHSA-cf2h-pxjq-68xw in 11.0.0–11.0.6) under ESLint, whose releases still ask for `^10`; drop it once they don't. |
 | `.venv/bin/pytest` | Python tests, `backend/tests/` and `scripts/tests/` (needs `npm run build:test`; see below). |
 | `./scripts/version.sh check` | Version agreement plus the Python-pin guard (pins only in `requirements*.txt`). |
@@ -89,6 +89,26 @@ the update. `scripts/simulate-ci-test.sh` runs it with `CI=true`, like CI.
 
 npm's own suggested fix for an allowlisted advisory can be a downgrade
 (`npm audit fix --force` offers Vitest 3.x for GHSA-fc5q-39xc-vjpf); never take it.
+
+### The duplicate-code ratchet
+
+`npm run dupcheck` (`scripts/dupcheck.mjs`) runs `jscpd .` with the settings in
+`.jscpd.json` and holds the result to `.jscpd-ratchet.json`: the number of
+clones and the number of lines they cover. A percentage would let duplication
+grow with the codebase; held counts only go down. Both are held because each
+catches what the other misses: a new small clone raises the count, an existing
+clone grown longer raises the lines.
+
+| Condition | Result |
+| --- | --- |
+| Either number went up | fails, and the file is left alone; jscpd's report above the failure lists every clone, new and old |
+| Neither went up and one went down | locally, the file is **lowered automatically** and the run says so, so the drop is committed with the change that made it; under `CI`, a note and a pass |
+| The file is missing | locally, written from the scan; under `CI`, fails |
+
+To accept more duplication on purpose, raise the numbers in the file by hand.
+The JSON report the numbers come from is kept in `build/dupcheck/`.
+`scripts/simulate-ci-test.sh` runs it with `CI=true`, like CI, so the pre-push
+hook never rewrites the file after the commit.
 
 ## Tests
 

@@ -135,7 +135,8 @@ npm run lint
 echo "[sim] npm run typecheck"
 npm run typecheck
 echo "[sim] npm run dupcheck"
-npm run dupcheck
+# As in CI: a drop is noted, not written into the tree being pushed.
+CI=true npm run dupcheck
 echo "[sim] npm run coverage"
 npm run coverage
 echo "[sim] npm run test:browser (baked headless Chromium)"

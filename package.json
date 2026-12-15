@@ -14,7 +14,7 @@
     "coverage": "vitest run --project unit --coverage",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "dupcheck": "jscpd .",
+    "dupcheck": "node scripts/dupcheck.mjs",
     "audit": "node scripts/audit.mjs",
     "check": "npm run typecheck && npm run lint && npm run test && npm run dupcheck",
     "pyright": "npx pyright"
