@@ -2,8 +2,13 @@ import json
 
 import pytest
 
-from backend.shell.window import DIST_DIR, MainWindow
-from backend.tests.window.mermaid_render import _pump_until
+from backend.tests.window.mermaid_render import (
+    _open_window,
+    _pump_until,
+    _set_scheme,
+    _wait_baked,
+    relative_luminance,
+)
 
 C4 = 'C4Context\nPerson(user, "User")\nSystem(app, "App")\nRel(user, app, "Uses")'
 TREE = 'treeView-beta\nRoot\n  Child\n    Grandchild'
@@ -14,21 +19,6 @@ C4_MARKER = "[...s.querySelectorAll('text')].some(t => t.textContent === 'User')
 TREE_MARKER = "!!s.querySelector('.treeView-node-label')"
 WARDLEY_MARKER = "s.querySelectorAll('text').length >= 2"
 FLOW_MARKER = "s.querySelectorAll('text, foreignObject').length >= 1"
-
-
-def _set_scheme(win, dark):
-    win.push_event({"type": "colorScheme", "dark": dark})
-    js = win._web.page().runJavaScript
-    got = {"v": None}
-
-    def read(v):
-        got["v"] = v
-
-    def probe():
-        js("document.documentElement.dataset.colorScheme", read)
-        return got["v"] == ("dark" if dark else "light")
-
-    assert _pump_until(probe, timeout=10), f"scheme never became dark={dark}: {got}"
 
 
 def _load(win, code, marker, dark):
@@ -58,20 +48,6 @@ def _load(win, code, marker, dark):
     assert _pump_until(probe, timeout=30), f"diagram never rendered: {out}"
 
 
-def _wait_baked(win, timeout=30):
-    js = win._web.page().runJavaScript
-    out = {"v": False}
-
-    def read(v):
-        out["v"] = bool(v)
-
-    def probe():
-        js("!!document.querySelector('.mermaid img.mermaid-img')", read)
-        return out["v"]
-
-    return _pump_until(probe, timeout=timeout)
-
-
 def _peek(win, expr):
     js = win._web.page().runJavaScript
     out = {"v": False}
@@ -90,21 +66,7 @@ def _dump(win, script):
 
 @pytest.fixture(scope="module")
 def win(qapp):
-    assert (DIST_DIR / "index.html").is_file()
-    w = MainWindow()
-    w.resize(1280, 800)
-    w.show()
-    js = w._web.page().runJavaScript
-    ready = {"v": False}
-
-    def probe_ready():
-        js(
-            "!!window.bridge && typeof window.bridge.invoke === 'function'",
-            lambda v: ready.__setitem__("v", bool(v)),
-        )
-        return ready["v"]
-
-    assert _pump_until(probe_ready, timeout=15), "bridge never ready"
+    w = _open_window()
     yield w
     w.close()
     w.deleteLater()
@@ -244,16 +206,3 @@ def test_flowchart_untouched(win, capsys):
         assert relative_luminance(t["f"]) > 0.4, (t, dark)  # theme-driven = already readable
     for t in light["texts"]:
         assert relative_luminance(t["f"]) < 0.6, (t, light)
-
-
-def relative_luminance(color: str) -> float:
-    m = __import__("re").match(r"rgb\((\d+),\s*(\d+),\s*(\d+)\)", color or "")
-    if not m:
-        return -1.0
-    chan = [int(c) / 255 for c in m.groups()]
-
-    def linear(c):
-        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
-
-    l = [linear(c) for c in chan]
-    return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]

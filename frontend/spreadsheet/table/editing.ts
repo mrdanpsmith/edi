@@ -480,7 +480,12 @@ export class CellEditingController implements InlineCellHost {
     if (!input || !this.editing) return
     const { row, col } = this.editing
     this.teardownEdit()
-    const raw = input.value
+    this.commitCellValue(row, col, input.value)
+    this.host.grid()?.focus()
+  }
+
+  /** Write `raw` into the cell, or only repaint the selection when it is unchanged. */
+  private commitCellValue(row: number, col: number, raw: string): void {
     if (raw !== (this.host.rows()[row]?.[col] ?? '')) {
       const next = this.host.rows().map((r) => [...r])
       next[row]![col] = raw
@@ -488,7 +493,6 @@ export class CellEditingController implements InlineCellHost {
     } else {
       this.host.renderSelection()
     }
-    this.host.grid()?.focus()
   }
 
   cancelCellEdit(): void {
@@ -561,13 +565,7 @@ export class CellEditingController implements InlineCellHost {
     const { row, col } = active
     const raw = input.value
     this.clearPointRange()
-    if (raw !== (this.host.rows()[row]?.[col] ?? '')) {
-      const next = this.host.rows().map((r) => [...r])
-      next[row]![col] = raw
-      this.host.commitRows(next, { row, col }, { row, col })
-    } else {
-      this.host.renderSelection()
-    }
+    this.commitCellValue(row, col, raw)
   }
 
   closeSuggestions(): void {

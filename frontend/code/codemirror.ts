@@ -211,6 +211,10 @@ export function createBlockCodeMirror(
     view.dispatch({ selection: EditorSelection.cursor(initialPos) })
   }
 
+  return wrapView(view)
+}
+
+function wrapView(view: EditorView): BlockCodeMirror {
   return {
     view,
     getValue() {
@@ -275,19 +279,5 @@ export function createCodeEditor(
     parent,
   })
 
-  return {
-    view,
-    getValue() {
-      return view.state.doc.toString()
-    },
-    setDoc(text: string) {
-      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } })
-    },
-    focus() {
-      view.focus()
-    },
-    destroy() {
-      view.destroy()
-    },
-  }
+  return wrapView(view)
 }

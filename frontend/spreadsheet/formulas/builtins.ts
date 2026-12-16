@@ -281,21 +281,27 @@ function trimCall(args: readonly CellValue[]): CellValue {
   return text(value.replace(/\s+/g, ' ').trim())
 }
 
-function leftCall(args: readonly CellValue[]): CellValue {
+/** The text and the optional character count (default 1) that LEFT and RIGHT
+ * take, or the error either argument makes. */
+function textAndCount(args: readonly CellValue[]): { value: string; count: number } | CellValue {
   const value = firstText(args)
   if (typeof value !== 'string') return value
   const count = intArg(args, 1, 1, 'Expected a character count')
   if (typeof count !== 'number') return count
   if (count < 0) return err('#VALUE!', 'Character count cannot be negative')
-  return text(value.slice(0, count))
+  return { value, count }
+}
+
+function leftCall(args: readonly CellValue[]): CellValue {
+  const parsed = textAndCount(args)
+  if (!('count' in parsed)) return parsed
+  return text(parsed.value.slice(0, parsed.count))
 }
 
 function rightCall(args: readonly CellValue[]): CellValue {
-  const value = firstText(args)
-  if (typeof value !== 'string') return value
-  const count = intArg(args, 1, 1, 'Expected a character count')
-  if (typeof count !== 'number') return count
-  if (count < 0) return err('#VALUE!', 'Character count cannot be negative')
+  const parsed = textAndCount(args)
+  if (!('count' in parsed)) return parsed
+  const { value, count } = parsed
   if (count === 0) return text('')
   return text(value.slice(-count))
 }
@@ -770,19 +776,32 @@ function wildcardRegex(pattern: string): RegExp {
   return new RegExp(`^${out}$`, 'i')
 }
 
-function sumIfCall(args: readonly CellValue[]): CellValue {
+/**
+ * The numbers SUMIF and AVERAGEIF combine: for each cell of the first range
+ * the criteria match, the paired cell of the third range (or the cell itself
+ * without one). Non-numeric paired cells are ignored, as in Excel.
+ */
+function matchedNumbers(args: readonly CellValue[]): number[] | CellValue {
   const predicate = parseCriteriaFromArgs(args)
   if (typeof predicate !== 'function') return predicate
   if (args[0]?.kind === 'error') return args[0]
   if (args[2]?.kind === 'error') return args[2]
   const pred = pairTable(args[0])
-  const sum = args[2] === undefined ? pred : pairTable(args[2])
-  let total = 0
+  const values = args[2] === undefined ? pred : pairTable(args[2])
+  const out: number[] = []
   for (let i = 0; i < pred.items.length; i++) {
     if (!predicate(pred.items[i]!)) continue
-    const n = toNumber(pairedCell(pred, sum, i))
-    if (n !== null) total += n // non-numeric sum cells are ignored, as in Excel
+    const n = toNumber(pairedCell(pred, values, i))
+    if (n !== null) out.push(n)
   }
+  return out
+}
+
+function sumIfCall(args: readonly CellValue[]): CellValue {
+  const numbers = matchedNumbers(args)
+  if (!Array.isArray(numbers)) return numbers
+  let total = 0
+  for (const n of numbers) total += n
   return num(total)
 }
 
@@ -799,24 +818,12 @@ function countIfCall(args: readonly CellValue[]): CellValue {
 }
 
 function averageIfCall(args: readonly CellValue[]): CellValue {
-  const predicate = parseCriteriaFromArgs(args)
-  if (typeof predicate !== 'function') return predicate
-  if (args[0]?.kind === 'error') return args[0]
-  if (args[2]?.kind === 'error') return args[2]
-  const pred = pairTable(args[0])
-  const avg = args[2] === undefined ? pred : pairTable(args[2])
+  const numbers = matchedNumbers(args)
+  if (!Array.isArray(numbers)) return numbers
+  if (numbers.length === 0) return err('#DIV/0!', 'No cells matched the criteria')
   let total = 0
-  let count = 0
-  for (let i = 0; i < pred.items.length; i++) {
-    if (!predicate(pred.items[i]!)) continue
-    const n = toNumber(pairedCell(pred, avg, i))
-    if (n !== null) {
-      total += n
-      count++
-    }
-  }
-  if (count === 0) return err('#DIV/0!', 'No cells matched the criteria')
-  return num(total / count)
+  for (const n of numbers) total += n
+  return num(total / numbers.length)
 }
 
 /** The criteria text shared by the SUMIF family, parsed once. */

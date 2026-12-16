@@ -91,67 +91,50 @@ function renderArt() {
 // rounded corners keep a semi-transparent AA edge.
 function areaResize(src, srcSize, dstSize) {
   const ratio = srcSize / dstSize
+  // Rows first: each source row shrinks to dstSize columns.
   const pass = new Float32Array(srcSize * dstSize * 4)
   for (let y = 0; y < srcSize; y++) {
     for (let x = 0; x < dstSize; x++) {
-      const s0 = x * ratio
-      const s1 = (x + 1) * ratio
-      let r = 0
-      let g = 0
-      let b = 0
-      let a = 0
-      let weight = 0
-      for (let i = Math.floor(s0); i < Math.ceil(s1); i++) {
-        const lo = Math.max(i, s0)
-        const hi = Math.min(i + 1, s1)
-        if (hi <= lo) continue
-        const w = hi - lo
-        const o = (y * srcSize + i) * 4
-        r += src[o] * w
-        g += src[o + 1] * w
-        b += src[o + 2] * w
-        a += src[o + 3] * w
-        weight += w
-      }
-      const o = (y * dstSize + x) * 4
-      const inv = 1 / weight
-      pass[o] = r * inv
-      pass[o + 1] = g * inv
-      pass[o + 2] = b * inv
-      pass[o + 3] = a * inv
+      averageSpan(src, x * ratio, (x + 1) * ratio, (i) => (y * srcSize + i) * 4, pass, (y * dstSize + x) * 4, false)
     }
   }
+  // Then columns: each of those columns shrinks to dstSize rows.
   const dst = new Uint8Array(dstSize * dstSize * 4)
   for (let y = 0; y < dstSize; y++) {
-    const s0 = y * ratio
-    const s1 = (y + 1) * ratio
     for (let x = 0; x < dstSize; x++) {
-      let r = 0
-      let g = 0
-      let b = 0
-      let a = 0
-      let weight = 0
-      for (let i = Math.floor(s0); i < Math.ceil(s1); i++) {
-        const lo = Math.max(i, s0)
-        const hi = Math.min(i + 1, s1)
-        if (hi <= lo) continue
-        const w = hi - lo
-        const o = (i * dstSize + x) * 4
-        r += pass[o] * w
-        g += pass[o + 1] * w
-        b += pass[o + 2] * w
-        a += pass[o + 3] * w
-        weight += w
-      }
-      const o = (y * dstSize + x) * 4
-      const inv = 1 / weight
-      dst[o] = Math.round(r * inv)
-      dst[o + 1] = Math.round(g * inv)
-      dst[o + 2] = Math.round(b * inv)
-      dst[o + 3] = Math.round(a * inv)
+      averageSpan(pass, y * ratio, (y + 1) * ratio, (i) => (i * dstSize + x) * 4, dst, (y * dstSize + x) * 4, true)
     }
   }
   return dst
+}
+
+// Write into out[o..o+3] the RGBA average of the source pixels covering
+// [s0, s1) along one axis, each weighted by how much of it the span covers.
+// `offsetOf(i)` is where source pixel i starts in `from`.
+function averageSpan(from, s0, s1, offsetOf, out, o, round) {
+  let r = 0
+  let g = 0
+  let b = 0
+  let a = 0
+  let weight = 0
+  for (let i = Math.floor(s0); i < Math.ceil(s1); i++) {
+    const lo = Math.max(i, s0)
+    const hi = Math.min(i + 1, s1)
+    if (hi <= lo) continue
+    const w = hi - lo
+    const p = offsetOf(i)
+    r += from[p] * w
+    g += from[p + 1] * w
+    b += from[p + 2] * w
+    a += from[p + 3] * w
+    weight += w
+  }
+  const inv = 1 / weight
+  const value = round ? Math.round : (v) => v
+  out[o] = value(r * inv)
+  out[o + 1] = value(g * inv)
+  out[o + 2] = value(b * inv)
+  out[o + 3] = value(a * inv)
 }
 
 function pngFor(rgba, size) {

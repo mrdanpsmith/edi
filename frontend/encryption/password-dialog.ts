@@ -111,6 +111,36 @@ function labelledInput(box: HTMLElement, text: string, type: 'text' | 'password'
   return input
 }
 
+/** A labelled password input with a Show/Hide button beside it. */
+function revealableInput(box: HTMLElement, text: string): HTMLInputElement {
+  const label = document.createElement('label')
+  label.className = 'edi-dialog-label'
+  label.textContent = text
+  box.append(label)
+  const row = document.createElement('div')
+  row.className = 'edi-dialog-input-row'
+  const input = document.createElement('input')
+  input.className = 'edi-dialog-input'
+  input.type = 'password'
+  input.autocomplete = 'off'
+  labelControl(label, input)
+  row.append(input)
+  const toggle = document.createElement('button')
+  toggle.type = 'button'
+  toggle.className = 'toolbar-btn edi-dialog-reveal-toggle'
+  toggle.textContent = 'Show'
+  toggle.addEventListener('mousedown', (e) => e.preventDefault())
+  toggle.addEventListener('click', () => {
+    const showing = input.type === 'text'
+    input.type = showing ? 'password' : 'text'
+    toggle.textContent = showing ? 'Show' : 'Hide'
+    input.focus()
+  })
+  row.append(toggle)
+  box.append(row)
+  return input
+}
+
 function dialogActions(box: HTMLElement, okText: string): { cancel: HTMLButtonElement; ok: HTMLButtonElement } {
   const actions = document.createElement('div')
   actions.className = 'edi-dialog-actions'
@@ -265,35 +295,7 @@ export function promptForPassword(
     title.textContent = opts?.title ?? `Enter password for ${context}`
     box.append(title)
 
-    const label = document.createElement('label')
-    label.className = 'edi-dialog-label'
-    label.textContent = 'Password'
-    box.append(label)
-
-    const row = document.createElement('div')
-    row.className = 'edi-dialog-input-row'
-
-    const input = document.createElement('input')
-    input.className = 'edi-dialog-input'
-    input.type = 'password'
-    input.autocomplete = 'off'
-    labelControl(label, input)
-    row.append(input)
-
-    const toggle = document.createElement('button')
-    toggle.type = 'button'
-    toggle.className = 'toolbar-btn edi-dialog-reveal-toggle'
-    toggle.textContent = 'Show'
-    toggle.addEventListener('mousedown', (e) => e.preventDefault())
-    toggle.addEventListener('click', () => {
-      const showing = input.type === 'text'
-      input.type = showing ? 'password' : 'text'
-      toggle.textContent = showing ? 'Show' : 'Hide'
-      input.focus()
-    })
-    row.append(toggle)
-
-    box.append(row)
+    const input = revealableInput(box, 'Password')
 
     const error = errorLine()
     box.append(error)
@@ -402,33 +404,9 @@ export function promptForEncrypt(request: EncryptRequest): Promise<EncryptResult
 
     let valueInput: HTMLInputElement | null = null
     if (isField) {
-      const valueText = document.createElement('label')
-      valueText.className = 'edi-dialog-label'
-      valueText.textContent = 'Secret value'
-      box.append(valueText)
-      const row = document.createElement('div')
-      row.className = 'edi-dialog-input-row'
-      const input = document.createElement('input')
-      input.className = 'edi-dialog-input'
-      input.type = 'password'
-      input.autocomplete = 'off'
+      const input = revealableInput(box, 'Secret value')
       input.placeholder = 'value stored encrypted'
       input.value = request.initialValue ?? ''
-      labelControl(valueText, input)
-      row.append(input)
-      const toggle = document.createElement('button')
-      toggle.type = 'button'
-      toggle.className = 'toolbar-btn edi-dialog-reveal-toggle'
-      toggle.textContent = 'Show'
-      toggle.addEventListener('mousedown', (e) => e.preventDefault())
-      toggle.addEventListener('click', () => {
-        const showing = input.type === 'text'
-        input.type = showing ? 'password' : 'text'
-        toggle.textContent = showing ? 'Show' : 'Hide'
-        input.focus()
-      })
-      row.append(toggle)
-      box.append(row)
       valueInput = input
     }
 

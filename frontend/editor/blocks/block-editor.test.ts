@@ -40,6 +40,20 @@ vi.mock('mermaid', () => ({
 
 import * as mermaidModule from 'mermaid'
 
+/** Two macrotask turns: long enough for the mocked mermaid render to land. */
+async function flushRenders(): Promise<void> {
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
+  await flush()
+  await flush()
+}
+
+/** The paragraph reading "After the diagram", not one of the diagram's own `<p>` labels. */
+function paragraphAfterDiagram(view: EditorView): HTMLElement {
+  return Array.from(view.dom.querySelectorAll<HTMLElement>('p')).find(
+    (el) => el.textContent === 'After the diagram' && el.closest('.mermaid') === null,
+  )!
+}
+
 function createEditor(initialMarkdown: string, extraPlugins: Plugin[] = []) {
   const doc = markdownToProse(initialMarkdown, schema)
   const nodeViewPlugin = new Plugin({
@@ -738,9 +752,7 @@ describe('mermaid visual mode rendering', () => {
   it('renders the diagram at natural size with only the mode controls', async () => {
     const view = createEditor('```mermaid\ngraph TD\n  A-->B\n```')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
     const block = view.dom.querySelector<HTMLElement>('.mermaid')
     expect(block).not.toBeNull()
@@ -765,9 +777,7 @@ describe('mermaid visual mode rendering', () => {
     vi.mocked(mermaidModule.default.render).mockRejectedValue(new Error('syntax error near line 1'))
     const view = createEditor('```mermaid\ngraph TD\n  A-->B\n```')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
     const error = view.dom.querySelector<HTMLElement>('.mermaid-error')
     expect(error).not.toBeNull()
@@ -780,9 +790,7 @@ describe('mermaid visual mode rendering', () => {
     mockFlowchart()
     const view = createEditor('```mermaid\ngraph TD\n  A[Alpha]\n```')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
     const preview = view.dom.querySelector<HTMLElement>('.mermaid-preview')!
     enterDiagramEditMode(view, firstBlockPos(view))
@@ -826,9 +834,7 @@ describe('mermaid visual mode rendering', () => {
     })
     const view = createEditor('```mermaid\ngraph TD\n  A[Alpha]\n```', [probe])
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
     enterDiagramEditMode(view, firstBlockPos(view))
     expect(await rendered(view, '.mermaid-editables')).toBe(true)
 
@@ -852,9 +858,7 @@ describe('mermaid visual mode rendering', () => {
     })
     const view = createEditor('```mermaid\ngraph TD\n  A[Alpha]\n```')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
     const preview = view.dom.querySelector<HTMLElement>('.mermaid-preview')!
     expect(preview.querySelector('svg')).not.toBeNull()
 
@@ -864,8 +868,7 @@ describe('mermaid visual mode rendering', () => {
         value: 'graph TD\n  A[',
       }),
     )
-    await flush()
-    await flush()
+    await flushRenders()
 
     expect(view.dom.querySelector('.mermaid-preview')).toBe(preview)
     expect(preview.querySelector('svg')).not.toBeNull()
@@ -881,9 +884,7 @@ describe('mermaid visual mode rendering', () => {
     mockFlowchart()
     const view = createEditor('```mermaid\ngraph TD\n  A[Alpha]\n```')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
     const block = view.dom.querySelector<HTMLElement>('.mermaid')!
     expect(editModeOf(view)).toBe(false)
@@ -898,9 +899,7 @@ describe('mermaid visual mode rendering', () => {
     mockFlowchart()
     const view = createEditor('```mermaid\ngraph TD\n  A[Alpha]\n```')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
     editToggle(view).dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0 }))
     expect(editModeOf(view)).toBe(true)
@@ -924,9 +923,7 @@ describe('mermaid visual mode rendering', () => {
     mockFlowchart()
     const view = createEditor('```mermaid\ngraph TD\n  A[Alpha]\n```')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
     const preview = view.dom.querySelector<HTMLElement>('.mermaid-preview')!
     altClick(preview)
@@ -980,9 +977,7 @@ describe('mermaid visual mode rendering', () => {
     mockFlowchart()
     const view = createEditor('```mermaid\ngraph TD\n  A[Alpha]\n```')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
     const preview = view.dom.querySelector<HTMLElement>('.mermaid-preview')!
     enterDiagramEditMode(view, firstBlockPos(view))
@@ -1019,9 +1014,7 @@ describe('mermaid visual mode rendering', () => {
     mockFlowchart()
     const view = createEditor('```mermaid\ngraph TD\n  A[Alpha]\n```\n\n```mermaid\ngraph TD\n  B[Beta]\n```')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
     enterDiagramEditMode(view, allBlockPositions(view)[0]!)
     expect(await rendered(view, '.mermaid-editables')).toBe(true)
@@ -1047,9 +1040,7 @@ describe('mermaid visual mode rendering', () => {
     mockFlowchart()
     const view = createEditor('```mermaid\ngraph TD\n  A[Alpha]\n```\n\nAfter the diagram')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
     // Alt+click answers for the block it lands on, so a press on any other block
     // is a request about that block and nothing to do with the diagram: the
@@ -1057,11 +1048,7 @@ describe('mermaid visual mode rendering', () => {
     // taking it necessarily finishes the diagram's edit mode:
     // the same outcome the old "finish whatever is editing" fallback reached, but
     // by answering the block the press was aimed at instead of discarding it.
-    // The diagram's own labels are `<p>` elements too, and a click on one of
-    // those is a request about the diagram, so pick the one outside it.
-    const paragraph = Array.from(view.dom.querySelectorAll<HTMLElement>('p')).find(
-      (el) => el.textContent === 'After the diagram' && el.closest('.mermaid') === null,
-    )!
+    const paragraph = paragraphAfterDiagram(view)
     const paragraphPos = firstBlockPos(view) + (view.state.doc.nodeAt(firstBlockPos(view))!.nodeSize)
 
     enterDiagramEditMode(view, firstBlockPos(view))
@@ -1097,9 +1084,7 @@ describe('mermaid visual mode rendering', () => {
     // a press names no block, which is what the gesture now closes.
     const view = createEditor('```mermaid\ngraph TD\n  A[Alpha]\n```')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
     const space = view.dom.parentElement!
     expect(space.contains(view.dom)).toBe(true)
@@ -1135,16 +1120,11 @@ describe('mermaid visual mode rendering', () => {
     mockFlowchart()
     const view = createEditor('```mermaid\ngraph TD\n  A[Alpha]\n```\n\nAfter the diagram')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
-    // The paragraph after the diagram. The diagram's own labels are `<p>`
-    // elements too, and a double click on one of those is a request about the
-    // diagram, so pick the one that is not inside a `.mermaid` block.
-    const paragraph = Array.from(view.dom.querySelectorAll<HTMLElement>('p')).find(
-      (el) => el.textContent === 'After the diagram' && el.closest('.mermaid') === null,
-    )!
+    // A double click on one of the diagram's own labels would be a request
+    // about the diagram, so this is the paragraph outside it.
+    const paragraph = paragraphAfterDiagram(view)
     paragraph.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, button: 0 }))
 
     expect(editModeOf(view)).toBe(false)
@@ -1157,9 +1137,7 @@ describe('mermaid visual mode rendering', () => {
     mockFlowchart()
     const view = createEditor('```mermaid\ngraph TD\n  A[Alpha]\n```')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
     // Source and mode land in the same step, as an undo of a failed edit can.
     const pos = firstBlockPos(view)
@@ -1182,9 +1160,7 @@ describe('mermaid visual mode rendering', () => {
     mockFlowchart()
     const view = createEditor('```mermaid\ngraph TD\n  A[Alpha]\n```\n\n```mermaid\ngraph TD\n  B[Beta]\n```')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
     const [first, second] = allBlockPositions(view)
     enterDiagramEditMode(view, second)
@@ -1203,9 +1179,7 @@ describe('mermaid visual mode rendering', () => {
     mockFlowchart()
     const view = createEditor('```mermaid\ngraph TD\n  A[Alpha]\n```\n\nAfter the diagram')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
     // Selecting the block is how the user got to the Edit button in the first
     // place. A selection left in place would let the next keystroke replace the
@@ -1252,9 +1226,7 @@ describe('mermaid visual mode rendering', () => {
     })
     const view = createEditor('```mermaid\n' + KANBAN_BOARD + '\n```', [history(), counted])
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
     enterDiagramEditMode(view, firstBlockPos(view))
     expect(await rendered(view, '.mermaid-kanban-slot')).toBe(true)
@@ -1286,8 +1258,7 @@ describe('mermaid visual mode rendering', () => {
     expect(view.dom.querySelector('.mermaid-edit-input')).toBeNull()
     // One transaction for the whole insert, so undo takes it back in one step.
     expect(transactions).toBe(1)
-    await flush()
-    await flush()
+    await flushRenders()
     // The board is *drawn* with somewhere to add: the rendered source is the
     // patched board plus its slots, which is why the document above is not it.
     expect(vi.mocked(mermaidModule.default.render).mock.calls.at(-1)?.[1]).toBe(
@@ -1320,9 +1291,7 @@ describe('mermaid visual mode rendering', () => {
     mockKanban()
     const view = createEditor('```mermaid\n' + KANBAN_BOARD + '\n```')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
     enterDiagramEditMode(view, firstBlockPos(view))
     expect(await rendered(view, '.mermaid-kanban-slot')).toBe(true)
@@ -1343,9 +1312,7 @@ describe('mermaid visual mode rendering', () => {
     mockKanban()
     const view = createEditor('```mermaid\n' + KANBAN_BOARD + '\n```\n\nAfter the board')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
     enterDiagramEditMode(view, firstBlockPos(view))
     expect(await rendered(view, '.mermaid-kanban-slot')).toBe(true)
@@ -1376,9 +1343,7 @@ describe('mermaid visual mode rendering', () => {
     mockFlowchart()
     const view = createEditor('```mermaid\ngraph TD\n  A[Alpha]\n```')
 
-    const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
-    await flush()
-    await flush()
+    await flushRenders()
 
     enterDiagramEditMode(view, firstBlockPos(view))
     expect(await rendered(view, '.mermaid-editables')).toBe(true)

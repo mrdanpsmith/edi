@@ -16,6 +16,7 @@
  * Settings › Forget Allowed Image Sites… takes the answers back. Outside the shell
  * (`vite dev` in a browser) nothing is held back.
  */
+import { createNoticeBar } from '../documents/notice-bar'
 import { inNativeShell, invoke } from '../shell/bridge'
 import { BLOCKED_IMAGE_SRC, remoteImageHost } from './image'
 
@@ -104,26 +105,14 @@ export function createRemoteImagesBar(options: RemoteImagesBarOptions): RemoteIm
 
   function show(hosts: string[], count: number): void {
     hide()
-    bar = document.createElement('div')
-    bar.className = 'edi-disk-bar edi-remote-images-bar'
-    bar.setAttribute('role', 'status')
-    const message = document.createElement('span')
-    message.className = 'edi-disk-bar-message'
+    const notice = createNoticeBar('edi-remote-images-bar')
+    const { message, button } = notice
+    bar = notice.bar
     const images = count === 1 ? 'an image' : `${count} images`
     message.textContent = `This document has ${images} from ${describeHosts(hosts)}. Loading them tells ${
       hosts.length === 1 ? 'that site' : 'those sites'
     } that you opened it.`
     message.title = hosts.join('\n')
-    const actions = document.createElement('span')
-    actions.className = 'edi-disk-bar-actions'
-    const button = (label: string, onClick: () => void, primary = false): void => {
-      const element = document.createElement('button')
-      element.type = 'button'
-      element.className = primary ? 'toolbar-btn toolbar-primary' : 'toolbar-btn'
-      element.textContent = label
-      element.addEventListener('click', onClick)
-      actions.append(element)
-    }
     button('Load images', () => void allow(hosts, false), true)
     button(hosts.length === 1 ? 'Always load from this site' : 'Always load from these sites', () => void allow(hosts, true))
     button('Not now', () => {
@@ -131,7 +120,6 @@ export function createRemoteImagesBar(options: RemoteImagesBarOptions): RemoteIm
       if (id) dismissed.add(id)
       hide()
     })
-    bar.append(message, actions)
     options.container.parentElement?.insertBefore(bar, options.container)
   }
 

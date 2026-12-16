@@ -76,9 +76,9 @@ export function civilFromDays(z: number): [number, number, number] {
   return [y + (m <= 2 ? 1 : 0), m, d]
 }
 
-/** Excel-style date serial → local `Date` (`+25569` days past the 1899-12-30
- * epoch); the fractional part is the local time of day. */
-export function serialToDate(serial: number): Date {
+/** A date serial's calendar day and its time of day in whole seconds,
+ * rounded to the nearest second. */
+function splitSerial(serial: number): { year: number; month: number; day: number; seconds: number } {
   const totalSeconds = Math.floor(serial * 86400 + 0.5)
   let days = Math.floor(totalSeconds / 86400)
   let seconds = totalSeconds - days * 86400
@@ -87,6 +87,13 @@ export function serialToDate(serial: number): Date {
     seconds += 86400
   }
   const [year, month, day] = civilFromDays(days - UNIX_EPOCH_SERIAL)
+  return { year, month, day, seconds }
+}
+
+/** Excel-style date serial → local `Date` (`+25569` days past the 1899-12-30
+ * epoch); the fractional part is the local time of day. */
+export function serialToDate(serial: number): Date {
+  const { year, month, day, seconds } = splitSerial(serial)
   const hour = Math.floor(seconds / 3600)
   const minute = Math.floor((seconds % 3600) / 60)
   return new Date(year, month - 1, day, hour, minute, seconds % 60, 0)
@@ -105,14 +112,7 @@ export function dateToSerial(date: Date): number {
 /** Display form of a date serial: `YYYY-MM-DD`, or `YYYY-MM-DD HH:MM:SS` when
  * the serial carries a fractional (time-of-day) part. */
 export function formatDate(serial: number): string {
-  const totalSeconds = Math.floor(serial * 86400 + 0.5)
-  let days = Math.floor(totalSeconds / 86400)
-  let seconds = totalSeconds - days * 86400
-  if (seconds < 0) {
-    days -= 1
-    seconds += 86400
-  }
-  const [year, month, day] = civilFromDays(days - UNIX_EPOCH_SERIAL)
+  const { year, month, day, seconds } = splitSerial(serial)
   const pad = (n: number): string => String(n).padStart(2, '0')
   let out = `${year}-${pad(month)}-${pad(day)}`
   if (seconds !== 0) {

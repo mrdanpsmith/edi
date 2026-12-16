@@ -134,6 +134,21 @@ interface ButtonSpec {
 const GRID_PICKER_MAX_COLS = 5
 const GRID_PICKER_MAX_ROWS = 5
 
+/** A toolbar button showing the spec's icon markup, or its label without one. */
+function toolbarButton(spec: { label: string; title: string; className?: string; markup?: string }): HTMLButtonElement {
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = spec.className ? `toolbar-btn ${spec.className}` : 'toolbar-btn'
+  button.title = spec.title
+  button.ariaLabel = spec.title
+  if (spec.markup) {
+    button.innerHTML = spec.markup
+  } else {
+    button.textContent = spec.label
+  }
+  return button
+}
+
 function buildGridPicker(
   host: HTMLElement,
   label: HTMLElement,
@@ -577,16 +592,7 @@ export class Toolbar {
   private build(): void {
     if (this.fileActions.length > 0) {
       for (const spec of this.fileActions) {
-        const button = document.createElement('button')
-        button.type = 'button'
-        button.className = spec.className ? `toolbar-btn ${spec.className}` : 'toolbar-btn'
-        button.title = spec.title
-        button.ariaLabel = spec.title
-        if (spec.markup) {
-          button.innerHTML = spec.markup
-        } else {
-          button.textContent = spec.label
-        }
+        const button = toolbarButton(spec)
         // File actions run directly; unlike format buttons they must not steal
         // focus from the editor (a menu-driven Open/Save prompt is modal anyway).
         button.addEventListener('click', () => {
@@ -692,16 +698,7 @@ export class Toolbar {
         this.bar.append(select)
         continue
       }
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.className = spec.className ? `toolbar-btn ${spec.className}` : 'toolbar-btn'
-      button.title = spec.title
-      button.ariaLabel = spec.title
-      if (spec.markup) {
-        button.innerHTML = spec.markup
-      } else {
-        button.textContent = spec.label
-      }
+      const button = toolbarButton(spec)
       // The Link button needs the cell's live edit selection, but the dialog
       // (and the button's own focus change) blur and commit the in-cell editor
       // first. Snapshot the host and its link context on mousedown so the cell

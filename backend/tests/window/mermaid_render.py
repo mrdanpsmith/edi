@@ -6,6 +6,7 @@ share this code and pass the window in. Nothing here collects tests itself.
 """
 
 import json
+import re
 import time
 
 import pytest
@@ -63,6 +64,40 @@ def _dump(win, script):
     return out
 
 
+def _open_window():
+    """A shown 1280×800 ``MainWindow`` whose page has its bridge up."""
+    from backend.shell.window import DIST_DIR, MainWindow
+
+    assert (DIST_DIR / "index.html").is_file()
+    w = MainWindow()
+    w.resize(1280, 800)
+    w.show()
+    js = w._web.page().runJavaScript
+    ready = {"v": False}
+
+    def probe_ready():
+        js(
+            "!!window.bridge && typeof window.bridge.invoke === 'function'",
+            lambda v: ready.__setitem__("v", bool(v)),
+        )
+        return ready["v"]
+
+    assert _pump_until(probe_ready, timeout=15), "bridge never ready"
+    return w
+
+
+def relative_luminance(color: str) -> float:
+    """WCAG relative luminance of an ``rgb(r, g, b)`` color, or -1 for anything else."""
+    m = re.match(r"rgb\((\d+),\s*(\d+),\s*(\d+)\)", color or "")
+    if not m:
+        return -1.0
+    chan = [int(c) / 255 for c in m.groups()]
+
+    def linear(c):
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+    l = [linear(c) for c in chan]
+    return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]
 
 
 def _set_scheme(win, dark):

@@ -4,6 +4,7 @@ import { TextSelection } from 'prosemirror-state'
 import { createBlockEditor } from '../editor'
 import { markdownToProse, proseToMarkdown } from '../../markdown/markdown'
 import { currentBlockMode } from './block-modes'
+import { dispatchKeydown } from '../../tests/support/view-input'
 
 /** The position the single block-mode record names, or null. */
 function sourcePos(view: EditorView): number | null {
@@ -41,19 +42,6 @@ function typeText(view: EditorView, str: string): void {
       view.dispatch(view.state.tr.insertText(ch, pos, pos))
     }
   }
-}
-
-function dispatchKeydown(view: EditorView, key: string, opts: KeyboardEventInit = {}): boolean {
-  const event = new KeyboardEvent('keydown', { key, bubbles: true, ...opts })
-  let handled = false
-  view.someProp('handleKeyDown', (fn) => {
-    if (fn(view, event)) {
-      handled = true
-      return true
-    }
-    return false
-  })
-  return handled
 }
 
 function firstBlock(view: EditorView): import('prosemirror-model').Node {

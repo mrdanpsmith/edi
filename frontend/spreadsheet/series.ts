@@ -160,6 +160,72 @@ function referenceGuard(formula: string): (match: string, offset: number) => boo
   }
 }
 
+/** One A1 reference: its column and row, 1-based, and their `$` markers. */
+interface CellRef {
+  colAbs: string
+  col: number
+  rowAbs: string
+  row: number
+}
+
+/**
+ * Replace every A1 reference in `formula` with what `rewrite` returns for it,
+ * leaving function names, string literals and longer names untouched.
+ */
+function rewriteRefs(formula: string, rewrite: (ref: CellRef, match: string) => string): string {
+  const isReference = referenceGuard(formula)
+  return formula.replace(REF_TOKEN, (match, colAbs: string, letters: string, rowAbs: string, digits: string, offset: number) => {
+    if (FORMULA_FUNCTIONS.has(letters.toUpperCase())) return match
+    if (!isReference(match, offset)) return match
+    return rewrite({ colAbs, col: lettersToCol(letters), rowAbs, row: Number(digits) }, match)
+  })
+}
+
+/**
+ * An A1 reference or `A1:B2` range. A lone reference has `single` set, and
+ * its second corner repeats the first with no `$` markers of its own.
+ */
+interface RangeRef {
+  single: boolean
+  colAbs: string
+  c1: number
+  rowAbs: string
+  r1: number
+  colAbs2: string | undefined
+  c2: number
+  rowAbs2: string | undefined
+  r2: number
+}
+
+/** {@link rewriteRefs} for references and ranges together. */
+function rewriteRangeRefs(formula: string, rewrite: (ref: RangeRef, match: string) => string): string {
+  const isReference = referenceGuard(formula)
+  return formula.replace(
+    REF_RANGE_TOKEN,
+    (
+      match,
+      colAbs: string,
+      letters: string,
+      rowAbs: string,
+      digits: string,
+      colAbs2: string | undefined,
+      letters2: string | undefined,
+      rowAbs2: string | undefined,
+      digits2: string | undefined,
+      offset: number,
+    ) => {
+      if (FORMULA_FUNCTIONS.has(letters.toUpperCase())) return match
+      if (!isReference(match, offset)) return match
+      const single = digits2 === undefined
+      const r1 = Number(digits)
+      const c1 = lettersToCol(letters)
+      const r2 = single ? r1 : Number(digits2)
+      const c2 = single ? c1 : lettersToCol(letters2!)
+      return rewrite({ single, colAbs, c1, rowAbs, r1, colAbs2, c2, rowAbs2, r2 }, match)
+    },
+  )
+}
+
 /**
  * Shift the A1-style references in a formula by `dr` rows and `dc` columns so
  * a formula cell copied by the fill handle keeps pointing at the same
@@ -168,12 +234,7 @@ function referenceGuard(formula: string): (match: string, offset: number) => boo
  * exist here, but `ROUND`, `MIN`, …) are never treated as references.
  */
 export function shiftFormulaRefs(formula: string, dr: number, dc: number): string {
-  const isReference = referenceGuard(formula)
-  return formula.replace(REF_TOKEN, (match, colAbs: string, letters: string, rowAbs: string, digits: string, offset: number) => {
-    if (FORMULA_FUNCTIONS.has(letters.toUpperCase())) return match
-    if (!isReference(match, offset)) return match
-    const col = lettersToCol(letters)
-    const row = Number(digits)
+  return rewriteRefs(formula, ({ colAbs, col, rowAbs, row }) => {
     const newCol = colAbs === '$' ? col : col + dc
     const newRow = rowAbs === '$' ? row : row + dr
     // Filled past the table's edge: there is no cell to point at, as in a
@@ -205,12 +266,7 @@ export interface SourceRect {
  * because the referenced cell itself moved.
  */
 export function remapFormulaRefs(formula: string, src: SourceRect, dr: number, dc: number): string {
-  const isReference = referenceGuard(formula)
-  return formula.replace(REF_TOKEN, (match, colAbs: string, letters: string, rowAbs: string, digits: string, offset: number) => {
-    if (FORMULA_FUNCTIONS.has(letters.toUpperCase())) return match
-    if (!isReference(match, offset)) return match
-    const col = lettersToCol(letters)
-    const row = Number(digits)
+  return rewriteRefs(formula, ({ colAbs, col, rowAbs, row }, match) => {
     if (row < src.r1 || row > src.r2 || col < src.c1 || col > src.c2) return match
     return `${colAbs}${colToLetters(Math.max(1, col + dc))}${rowAbs}${Math.max(1, row + dr)}`
   })
@@ -232,50 +288,28 @@ const REF_RANGE_TOKEN =
  * `SUM(B2:D2)` is not a column of data — so it moves like a single reference.
  */
 export function insertFormulaRefs(formula: string, axis: 'row' | 'col', at: number): string {
-  const isReference = referenceGuard(formula)
-  return formula.replace(
-    REF_RANGE_TOKEN,
-    (
-      match,
-      colAbs: string,
-      letters: string,
-      rowAbs: string,
-      digits: string,
-      colAbs2: string | undefined,
-      letters2: string | undefined,
-      rowAbs2: string | undefined,
-      digits2: string | undefined,
-      offset: number,
-    ) => {
-      if (FORMULA_FUNCTIONS.has(letters.toUpperCase())) return match
-      if (!isReference(match, offset)) return match
-      const single = digits2 === undefined
-      const r1 = Number(digits)
-      const c1 = lettersToCol(letters)
-      if (single) {
-        const newCol = axis === 'col' && c1 >= at ? c1 + 1 : c1
-        const newRow = axis === 'row' && r1 >= at ? r1 + 1 : r1
-        if (newCol === c1 && newRow === r1) return match
-        return `${colAbs}${colToLetters(newCol)}${rowAbs}${newRow}`
-      }
-      const r2 = Number(digits2)
-      const c2 = lettersToCol(letters2!)
-      // Inserting before the range shifts it; inserting within it or directly
-      // against an end grows it instead.
-      const grow = (low: number, high: number): [number, number] => {
-        if (low === high) return at <= low ? [low + 1, high + 1] : [low, high]
-        if (at < low) return [low + 1, high + 1]
-        if (at <= high + 1) return [low, high + 1]
-        return [low, high]
-      }
-      if (axis === 'row') {
-        const [low, high] = grow(Math.min(r1, r2), Math.max(r1, r2))
-        return rebuildRef(colAbs, c1, rowAbs, r1 <= r2 ? low : high, colAbs2, c2, rowAbs2, r1 <= r2 ? high : low)
-      }
-      const [low, high] = grow(Math.min(c1, c2), Math.max(c1, c2))
-      return rebuildRef(colAbs, c1 <= c2 ? low : high, rowAbs, r1, colAbs2, c1 <= c2 ? high : low, rowAbs2, r2)
-    },
-  )
+  return rewriteRangeRefs(formula, ({ single, colAbs, c1, rowAbs, r1, colAbs2, c2, rowAbs2, r2 }, match) => {
+    if (single) {
+      const newCol = axis === 'col' && c1 >= at ? c1 + 1 : c1
+      const newRow = axis === 'row' && r1 >= at ? r1 + 1 : r1
+      if (newCol === c1 && newRow === r1) return match
+      return `${colAbs}${colToLetters(newCol)}${rowAbs}${newRow}`
+    }
+    // Inserting before the range shifts it; inserting within it or directly
+    // against an end grows it instead.
+    const grow = (low: number, high: number): [number, number] => {
+      if (low === high) return at <= low ? [low + 1, high + 1] : [low, high]
+      if (at < low) return [low + 1, high + 1]
+      if (at <= high + 1) return [low, high + 1]
+      return [low, high]
+    }
+    if (axis === 'row') {
+      const [low, high] = grow(Math.min(r1, r2), Math.max(r1, r2))
+      return rebuildRef(colAbs, c1, rowAbs, r1 <= r2 ? low : high, colAbs2, c2, rowAbs2, r1 <= r2 ? high : low)
+    }
+    const [low, high] = grow(Math.min(c1, c2), Math.max(c1, c2))
+    return rebuildRef(colAbs, c1 <= c2 ? low : high, rowAbs, r1, colAbs2, c1 <= c2 ? high : low, rowAbs2, r2)
+  })
 }
 
 /**
@@ -314,44 +348,25 @@ export function deleteFormulaRefs(
     if (role === 'single') return null
     return role === 'start' ? shifted : shifted - 1
   }
-  const isReference = referenceGuard(formula)
-  return formula.replace(
-    REF_RANGE_TOKEN,
-    (
-      match,
-      colAbs: string,
-      letters: string,
-      rowAbs: string,
-      digits: string,
-      colAbs2: string | undefined,
-      letters2: string | undefined,
-      rowAbs2: string | undefined,
-      digits2: string | undefined,
-      offset: number,
-    ) => {
-      if (FORMULA_FUNCTIONS.has(letters.toUpperCase())) return match
-      if (!isReference(match, offset)) return match
-      const single = digits2 === undefined
-      const r1 = Number(digits)
-      const c1 = lettersToCol(letters)
-      const r2 = single ? r1 : Number(digits2)
-      const c2 = single ? c1 : lettersToCol(letters2!)
-      if (axis === 'row') {
-        const low = Math.min(r1, r2)
-        const high = Math.max(r1, r2)
-        const lowNew = map(low, single ? 'single' : 'start')
-        const highNew = single ? lowNew : map(high, 'end')
-        if (lowNew === null || highNew === null || lowNew > highNew) return '#REF!'
-        return rebuildRef(colAbs, c1, rowAbs, r1 <= r2 ? lowNew : highNew, colAbs2, c2, rowAbs2, single ? undefined : r1 <= r2 ? highNew : lowNew)
-      }
-      const low = Math.min(c1, c2)
-      const high = Math.max(c1, c2)
-      const lowNew = map(low, single ? 'single' : 'start')
-      const highNew = single ? lowNew : map(high, 'end')
-      if (lowNew === null || highNew === null || lowNew > highNew) return '#REF!'
-      return rebuildRef(colAbs, c1 <= c2 ? lowNew : highNew, rowAbs, r1, colAbs2, c1 <= c2 ? highNew : lowNew, rowAbs2, single ? undefined : r2)
-    },
-  )
+  return rewriteRangeRefs(formula, ({ single, colAbs, c1, rowAbs, r1, colAbs2, c2, rowAbs2, r2 }) => {
+    // The new [low, high] span along the axis, or null when it is gone.
+    const remap = (a: number, b: number): [number, number] | null => {
+      const lowNew = map(Math.min(a, b), single ? 'single' : 'start')
+      const highNew = single ? lowNew : map(Math.max(a, b), 'end')
+      if (lowNew === null || highNew === null || lowNew > highNew) return null
+      return [lowNew, highNew]
+    }
+    if (axis === 'row') {
+      const span = remap(r1, r2)
+      if (span === null) return '#REF!'
+      const [lowNew, highNew] = span
+      return rebuildRef(colAbs, c1, rowAbs, r1 <= r2 ? lowNew : highNew, colAbs2, c2, rowAbs2, single ? undefined : r1 <= r2 ? highNew : lowNew)
+    }
+    const span = remap(c1, c2)
+    if (span === null) return '#REF!'
+    const [lowNew, highNew] = span
+    return rebuildRef(colAbs, c1 <= c2 ? lowNew : highNew, rowAbs, r1, colAbs2, c1 <= c2 ? highNew : lowNew, rowAbs2, single ? undefined : r2)
+  })
 }
 
 function rebuildRef(

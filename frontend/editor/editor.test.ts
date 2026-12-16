@@ -7,36 +7,11 @@ import { closeHistory, undo } from 'prosemirror-history'
 import { createBlockEditor } from './editor'
 import { proseToMarkdown } from '../markdown/markdown'
 import { currentBlockMode, enterSourceMode, exitBlockMode } from './blocks/block-modes'
+import { dispatchKeydown, typeText } from '../tests/support/view-input'
 
 beforeEach(() => {
   document.body.innerHTML = ''
 })
-
-function dispatchKeydown(view: EditorView, key: string, opts: KeyboardEventInit = {}): boolean {
-  const event = new KeyboardEvent('keydown', { key, bubbles: true, ...opts })
-  let handled = false
-  view.someProp('handleKeyDown', (fn) => {
-    if (fn(view, event)) {
-      handled = true
-      return true
-    }
-    return false
-  })
-  return handled
-}
-
-function typeText(view: EditorView, text: string): void {
-  for (const char of text) {
-    const { from, to } = view.state.selection
-    let handled = false
-    view.someProp('handleTextInput', (fn) => {
-      if (fn(view, from, to, char, () => view.state.tr)) handled = true
-    })
-    if (!handled) {
-      view.dispatch(view.state.tr.insertText(char))
-    }
-  }
-}
 
 function cursorInsideLastBlock(view: EditorView, offset = 0): void {
   const { doc } = view.state

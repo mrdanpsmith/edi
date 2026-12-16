@@ -1,6 +1,7 @@
 import { readTextFile } from './files'
 import { fileTextForDisplay, fileTextToMarkdown } from './document-format'
 import { renderDiff } from './history-dialog'
+import { createNoticeBar } from './notice-bar'
 import {
   describeDiskNote,
   findSessionByPath,
@@ -118,21 +119,9 @@ export function createDiskController(ctx: AppContext): DiskController {
 
   function showBar(path: string, pending: Exclude<Pending, null>): void {
     hideBar()
-    bar = document.createElement('div')
-    bar.className = 'edi-disk-bar'
-    bar.setAttribute('role', 'status')
-    const message = document.createElement('span')
-    message.className = 'edi-disk-bar-message'
-    const actions = document.createElement('span')
-    actions.className = 'edi-disk-bar-actions'
-    const button = (label: string, onClick: () => void, primary = false): void => {
-      const element = document.createElement('button')
-      element.type = 'button'
-      element.className = primary ? 'toolbar-btn toolbar-primary' : 'toolbar-btn'
-      element.textContent = label
-      element.addEventListener('click', onClick)
-      actions.append(element)
-    }
+    const notice = createNoticeBar()
+    const { message, button } = notice
+    bar = notice.bar
     if (pending === 'changed') {
       message.textContent = `${nameOf(path)} was changed on disk while you were editing it.`
       button('Compare…', () => void compare(path), true)
@@ -145,7 +134,6 @@ export function createDiskController(ctx: AppContext): DiskController {
         hideBar()
       })
     }
-    bar.append(message, actions)
     const container = ctx.roots.editorContainer
     container.parentElement?.insertBefore(bar, container)
   }

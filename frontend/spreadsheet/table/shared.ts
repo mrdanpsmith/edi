@@ -2,7 +2,7 @@ import { type EditorState } from 'prosemirror-state'
 import type { Node as ProseNode } from 'prosemirror-model'
 import type { EditorView } from 'prosemirror-view'
 import { blockFormMode, blockModeFor, setBlockForm } from '../../editor/blocks/block-modes'
-import { listMaskedTokens, isDelimiterRow } from '../pipe-table'
+import { listMaskedTokens, isDelimiterRow, parsePipes, parsePipesAlign, type TableAlign } from '../pipe-table'
 import { formulaParts, SPREADSHEET_PREFIX, type CellSolution, isFormula } from '../spreadsheet'
 import { fillTextValues, shiftFormulaRefs } from '../series'
 import { getSearchState, searchMatchesInText } from '../../find/search'
@@ -494,6 +494,38 @@ export function searchActiveCell(
   const span =
     cellSpansInValue(value).find((s) => match.from < s.to && match.to > s.from) ?? null
   return { span, text: value.slice(match.from, match.to) }
+}
+
+/** Scroll the rendered cell holding the active search match into view.
+ * Deferred a frame so ProseMirror's own block-level scroll for the
+ * NodeSelection (which aligns the whole table, not the cell) applies first. */
+export function scrollSearchCellIntoView(
+  view: EditorView,
+  node: ProseNode,
+  getPos: () => number | undefined,
+  cells: readonly (readonly HTMLElement[])[],
+): void {
+  const active = searchActiveCell(view, node, getPos)
+  if (!active?.span) return
+  const td = cells[active.span.row]?.[active.span.col]
+  if (!td) return
+  requestAnimationFrame(() => td.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }))
+}
+
+/** The rows and alignment of a table node, or null when they match what the
+ * view already shows (so an attribute-only update needs no rebuild). */
+export function changedPipes(
+  node: ProseNode,
+  rows: string[][],
+  align: TableAlign[],
+): { rows: string[][]; align: TableAlign[] } | null {
+  const value = String(node.attrs.value ?? '')
+  const nextRows = parsePipes(value)
+  const nextAlign = parsePipesAlign(value)
+  if (JSON.stringify(nextRows) === JSON.stringify(rows) && JSON.stringify(nextAlign) === JSON.stringify(align)) {
+    return null
+  }
+  return { rows: nextRows, align: nextAlign }
 }
 
 export function highlightTableCell(

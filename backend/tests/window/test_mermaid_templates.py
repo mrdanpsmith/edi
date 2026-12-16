@@ -38,7 +38,6 @@ from pathlib import Path
 
 import pytest
 
-from backend.shell.window import DIST_DIR, MainWindow
 from backend.tests.window.mermaid_render import (
     LABEL_INVENTORY,
     LABEL_STATE,
@@ -46,11 +45,13 @@ from backend.tests.window.mermaid_render import (
     _dump,
     _enter_edit_mode,
     _native_text_fills,
+    _open_window,
     _pump_until,
     _render,
     _set_scheme,
     _type_and_confirm,
     _wait_baked,
+    relative_luminance,
 )
 
 FIXTURES = Path(__file__).parent / "fixtures" / "mermaid-templates.md"
@@ -69,21 +70,8 @@ def load_fixtures():
 
 @pytest.fixture(scope="module")
 def win(qapp):
-    assert (DIST_DIR / "index.html").is_file()
-    w = MainWindow()
-    w.resize(1280, 800)
-    w.show()
+    w = _open_window()
     js = w._web.page().runJavaScript
-    ready = {"v": False}
-
-    def probe_ready():
-        js(
-            "!!window.bridge && typeof window.bridge.invoke === 'function'",
-            lambda v: ready.__setitem__("v", bool(v)),
-        )
-        return ready["v"]
-
-    assert _pump_until(probe_ready, timeout=15), "bridge never ready"
 
     from backend.tests.window.harness_loader import harness_js
 
@@ -102,19 +90,6 @@ def win(qapp):
     w.set_dirty(False)
     w.close()
     w.deleteLater()
-
-
-def relative_luminance(color: str) -> float:
-    m = re.match(r"rgb\((\d+),\s*(\d+),\s*(\d+)\)", color or "")
-    if not m:
-        return -1.0
-    chan = [int(c) / 255 for c in m.groups()]
-
-    def linear(c):
-        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
-
-    l = [linear(c) for c in chan]
-    return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]
 
 
 def contrast_between(color: str, bg: str) -> float:

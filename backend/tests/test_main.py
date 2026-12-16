@@ -357,26 +357,17 @@ def test_run_selftest_waits_for_page_load(monkeypatch, capsys):
     assert exits == [0]
 
 
-def test_run_selftest_failure_exits_nonzero(monkeypatch, capsys):
+@pytest.mark.parametrize(
+    "snapshot",
+    [
+        pytest.param("not json", id="not-json"),
+        pytest.param("null", id="non-object"),
+    ],
+)
+def test_run_selftest_bad_snapshot_exits_nonzero(monkeypatch, capsys, snapshot):
     app = _app()
     exits = _patch_selftest_harness(monkeypatch)
-    page = _FakePage(snapshot="not json")
-    monkeypatch.setattr(main_module, "load_app_icon", lambda: object())
-
-    main_module._run_selftest(app, _FakeWindow(page))
-    page.loadFinished.emit(True)
-    _FakeQTimer.drain()
-
-    out = capsys.readouterr().out
-    payload = json.loads(out[len("SELFTEST ") :])
-    assert payload.get("editor") is not True
-    assert exits == [1]
-
-
-def test_run_selftest_tolerates_non_object_snapshot(monkeypatch, capsys):
-    app = _app()
-    exits = _patch_selftest_harness(monkeypatch)
-    page = _FakePage(snapshot="null")
+    page = _FakePage(snapshot=snapshot)
     monkeypatch.setattr(main_module, "load_app_icon", lambda: object())
 
     main_module._run_selftest(app, _FakeWindow(page))

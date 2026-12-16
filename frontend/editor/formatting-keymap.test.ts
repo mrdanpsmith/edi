@@ -3,23 +3,11 @@ import type { EditorView } from 'prosemirror-view'
 import { createBlockEditor } from './editor'
 import { proseToMarkdown } from '../markdown/markdown'
 import { TextSelection } from 'prosemirror-state'
+import { dispatchKeydown } from '../tests/support/view-input'
 
 beforeEach(() => {
   document.body.innerHTML = ''
 })
-
-function dispatchKeydown(view: EditorView, key: string, opts: KeyboardEventInit = {}): boolean {
-  const event = new KeyboardEvent('keydown', { key, bubbles: true, ...opts })
-  let handled = false
-  view.someProp('handleKeyDown', (fn) => {
-    if (fn(view, event)) {
-      handled = true
-      return true
-    }
-    return false
-  })
-  return handled
-}
 
 function selectText(view: EditorView, needle: string): void {
   const { doc } = view.state

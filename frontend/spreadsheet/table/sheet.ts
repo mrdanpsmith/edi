@@ -35,9 +35,10 @@ import {
   fillPreviewText as previewFill,
   fillSelectionDown as fillRowsDown,
   fillSelectionRight as fillRowsRight,
+  changedPipes,
   ensureInlineFocusListeners,
   formControl,
-  searchActiveCell,
+  scrollSearchCellIntoView,
   tableFormAt,
 } from './shared'
 
@@ -218,15 +219,11 @@ export class TableNodeView implements NodeView, InlineCellHost {
     // in place instead of rebuilding — a rebuild would reset the active cell
     // to A1 and drop the in-progress edit.
     if (this.resolveInput) this.resolveInput.checked = Boolean(node.attrs._resolved)
-    const value = String(node.attrs.value ?? '')
-    const rows = parsePipes(value)
-    const align = parsePipesAlign(value)
-    if (
-      JSON.stringify(rows) !== JSON.stringify(this.rows) ||
-      JSON.stringify(align) !== JSON.stringify(this.align)
-    ) {
+    const changed = changedPipes(node, this.rows, this.align)
+    if (changed) {
+      const { rows } = changed
       this.rows = rows
-      this.align = align
+      this.align = changed.align
       // Keep the active cell put (clamped to the new bounds) so an undo/redo or
       // any other external change doesn't jump the selection back to A1.
       this.rebuildForCommit(
@@ -277,15 +274,8 @@ export class TableNodeView implements NodeView, InlineCellHost {
     this.scrollActiveCellIntoView()
   }
 
-  /** Scroll the spreadsheet so the cell carrying the current search match is
-   * visible. Deferred a frame so ProseMirror's own block-level scroll for the
-   * NodeSelection (which aligns the whole grid, not the cell) applies first. */
   private scrollActiveCellIntoView(): void {
-    const active = searchActiveCell(this.view, this.node, this.getPos)
-    if (!active?.span) return
-    const td = this.cells[active.span.row]?.[active.span.col]
-    if (!td) return
-    requestAnimationFrame(() => td.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }))
+    scrollSearchCellIntoView(this.view, this.node, this.getPos, this.cells)
   }
 
   renderSelection(): void {

@@ -4,7 +4,8 @@
   background: var(--border);
 }
 
-.ss-ac-list {
+.ss-ac-list,
+.emoji-suggest {
   position: fixed;
   z-index: 1000;
   box-sizing: border-box;
@@ -81,21 +82,7 @@
   color: var(--text-secondary);
 }
 
-/* Emoji `:` autocomplete (same card as the formula list, emoji rows) */
-.emoji-suggest {
-  position: fixed;
-  z-index: 1000;
-  box-sizing: border-box;
-  padding: 4px;
-  font-family: var(--font-sans);
-  font-size: 0.85em;
-  color: var(--text-primary);
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
-}
-
+/* Emoji `:` autocomplete: the formula list's card (`.ss-ac-list` above), emoji rows */
 .emoji-suggest-items {
   display: flex;
   flex-direction: column;

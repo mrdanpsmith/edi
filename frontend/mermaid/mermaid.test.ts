@@ -433,15 +433,64 @@ describe('diagramNeedsBake', () => {
   })
 })
 
-describe('bakeDiagram', () => {
-  const PNG_BYTES = new Uint8Array([
-    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
-  ])
+/** Minimal valid PNG header bytes; content is irrelevant for the tests. */
+const PNG_BYTES = new Uint8Array([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+])
 
+interface CanvasContextStub {
+  fillStyle: string
+  fillRect: ReturnType<typeof vi.fn>
+  drawImage: ReturnType<typeof vi.fn>
+}
+
+/** Stub the canvas, its PNG blob and `Image` so rasterizing an svg succeeds in jsdom. */
+function stubRasterization(): { ctx: CanvasContextStub } {
+  const ctx: CanvasContextStub = {
+    fillStyle: '',
+    fillRect: vi.fn(),
+    drawImage: vi.fn(),
+  }
+  const blob = { arrayBuffer: () => Promise.resolve(PNG_BYTES.buffer as ArrayBuffer) }
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+    ctx as unknown as CanvasRenderingContext2D,
+  )
+  vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(
+    (callback: BlobCallback) => callback(blob as Blob),
+  )
+  vi.stubGlobal(
+    'Image',
+    class FakeImage {
+      src = ''
+      decode = async (): Promise<void> => undefined
+    },
+  )
+  return { ctx }
+}
+
+/** A 100×60 svg whose displayed box jsdom reports as that size. */
+function sizedSvg(): SVGSVGElement {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  svg.setAttribute('viewBox', '0 0 100 60')
+  vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
+    width: 100,
+    height: 60,
+    x: 0,
+    y: 0,
+    top: 0,
+    right: 100,
+    bottom: 60,
+    left: 0,
+    toJSON: () => ({}),
+  } as DOMRect)
+  return svg
+}
+
+describe('bakeDiagram', () => {
   function makeBlock(text = '<text fill="#FFFFFF">label</text>'): {
     holder: HTMLElement
     svg: SVGSVGElement
-    ctx: { fillStyle: string; fillRect: ReturnType<typeof vi.fn>; drawImage: ReturnType<typeof vi.fn> }
+    ctx: CanvasContextStub
   } {
     const holder = document.createElement('div')
     holder.className = 'mermaid'
@@ -453,25 +502,7 @@ describe('bakeDiagram', () => {
     svg.innerHTML = text
     preview.appendChild(svg)
     holder.appendChild(preview)
-    const ctx = {
-      fillStyle: '',
-      fillRect: vi.fn(),
-      drawImage: vi.fn(),
-    }
-    const blob = { arrayBuffer: () => Promise.resolve(PNG_BYTES.buffer as ArrayBuffer) }
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
-      ctx as unknown as CanvasRenderingContext2D,
-    )
-    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(
-      (callback: BlobCallback) => callback(blob as Blob),
-    )
-    vi.stubGlobal(
-      'Image',
-      class FakeImage {
-        src = ''
-        decode = async (): Promise<void> => undefined
-      },
-    )
+    const { ctx } = stubRasterization()
     return { holder, svg, ctx }
   }
 
@@ -570,60 +601,6 @@ describe('bakeDiagram', () => {
 })
 
 describe('copyMermaidAsImage', () => {
-  function sizedSvg(): SVGSVGElement {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-    svg.setAttribute('viewBox', '0 0 100 60')
-    vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
-      width: 100,
-      height: 60,
-      x: 0,
-      y: 0,
-      top: 0,
-      right: 100,
-      bottom: 60,
-      left: 0,
-      toJSON: () => ({}),
-    } as DOMRect)
-    return svg
-  }
-
-  /** Minimal valid PNG header bytes; content is irrelevant for the tests. */
-  const PNG_BYTES = new Uint8Array([
-    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
-  ])
-
-  interface CanvasStub {
-    ctx: {
-      fillStyle: string
-      fillRect: ReturnType<typeof vi.fn>
-      drawImage: ReturnType<typeof vi.fn>
-    }
-    blob: { arrayBuffer: () => Promise<ArrayBuffer> }
-  }
-
-  function stubRasterization(): CanvasStub {
-    const ctx = {
-      fillStyle: '',
-      fillRect: vi.fn(),
-      drawImage: vi.fn(),
-    }
-    const blob = { arrayBuffer: () => Promise.resolve(PNG_BYTES.buffer as ArrayBuffer) }
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
-      ctx as unknown as CanvasRenderingContext2D,
-    )
-    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(
-      (callback: BlobCallback) => callback(blob as Blob),
-    )
-    vi.stubGlobal(
-      'Image',
-      class FakeImage {
-        src = ''
-        decode = async (): Promise<void> => undefined
-      },
-    )
-    return { ctx, blob }
-  }
-
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
@@ -690,43 +667,6 @@ describe('copyMermaidAsImage', () => {
 })
 
 describe('saveMermaidAsImage', () => {
-  function sizedSvg(): SVGSVGElement {
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
-    svg.setAttribute('viewBox', '0 0 100 60')
-    vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue({
-      width: 100,
-      height: 60,
-      x: 0,
-      y: 0,
-      top: 0,
-      right: 100,
-      bottom: 60,
-      left: 0,
-      toJSON: () => ({}),
-    } as DOMRect)
-    return svg
-  }
-
-  const PNG_BYTES = new Uint8Array([
-    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
-  ])
-
-  function stubRasterization(): void {
-    const ctx = {
-      fillStyle: '',
-      fillRect: vi.fn(),
-      drawImage: vi.fn(),
-    }
-    const blob = { arrayBuffer: () => Promise.resolve(PNG_BYTES.buffer as ArrayBuffer) }
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
-      ctx as unknown as CanvasRenderingContext2D,
-    )
-    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(
-      (callback: BlobCallback) => callback(blob as Blob),
-    )
-    vi.stubGlobal('Image', class FakeImage { decode = async () => undefined })
-  }
-
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.restoreAllMocks()

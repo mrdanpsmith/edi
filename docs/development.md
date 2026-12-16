@@ -147,7 +147,9 @@ There are three tiers of tests, from cheapest to most faithful:
 Prefer the cheapest tier that can observe the behaviour. jsdom has no layout,
 which is why `frontend/tests/unit-setup.ts` stubs `elementFromPoint`, `scrollIntoView`
 and `ResizeObserver`; a test that needs those to be real belongs in the browser
-tier, not in `backend/tests/window/`.
+tier, not in `backend/tests/window/`. A unit test that presses keys or types
+into an editor view takes `dispatchKeydown` and `typeText` from
+`frontend/tests/support/view-input.ts` rather than writing its own.
 
 `install-deps.sh` downloads the browser. After a Playwright upgrade, or on a
 checkout set up before this existed, fetch it again:

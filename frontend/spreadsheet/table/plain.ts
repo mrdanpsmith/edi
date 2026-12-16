@@ -23,9 +23,11 @@ import {
   TABLE_TYPE,
   bindMaskedPillsIn,
   cellTitle,
+  changedPipes,
   formControl,
   highlightTableCell,
   onNativeSelectionChange,
+  scrollSearchCellIntoView,
   searchActiveCell,
   tableFormAt,
 } from './shared'
@@ -276,15 +278,7 @@ export class TablePlainView implements NodeView {
   /** The search state moved: repaint + bring the matching cell into view. */
   private onSearchChange(): void {
     this.renderBody()
-    this.scrollActiveCellIntoView()
-  }
-
-  private scrollActiveCellIntoView(): void {
-    const active = searchActiveCell(this.view, this.node, this.getPos)
-    if (!active?.span) return
-    const td = this.cells[active.span.row]?.[active.span.col]
-    if (!td) return
-    requestAnimationFrame(() => td.scrollIntoView?.({ block: 'nearest', inline: 'nearest' }))
+    scrollSearchCellIntoView(this.view, this.node, this.getPos, this.cells)
   }
 
   update(node: ProseNode): boolean {
@@ -294,15 +288,10 @@ export class TablePlainView implements NodeView {
     // having stopped being text.
     if (tableFormAt(this.view.state, this.getPos()) === 'sheet') return false
     this.node = node
-    const value = String(node.attrs.value ?? '')
-    const rows = parsePipes(value)
-    const align = parsePipesAlign(value)
-    if (
-      JSON.stringify(rows) !== JSON.stringify(this.rows) ||
-      JSON.stringify(align) !== JSON.stringify(this.align)
-    ) {
-      this.rows = rows
-      this.align = align
+    const changed = changedPipes(node, this.rows, this.align)
+    if (changed) {
+      this.rows = changed.rows
+      this.align = changed.align
       this.renderBody()
     }
     return true
